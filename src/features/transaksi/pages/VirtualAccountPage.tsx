@@ -86,7 +86,25 @@ export default function VirtualAccountPage() {
   // Handle Filter Change from FilterDataVirtualAccountCard
   const handleFilter = (newFilters: FilterValues) => {
     setFilters(newFilters);
+    if (newFilters.penerimaTagihan === "Pendaftar" && searchCategory === "NIM") {
+      setSearchCategory("Kode Pendaftar");
+    } else if (
+      newFilters.penerimaTagihan !== "Pendaftar" &&
+      searchCategory === "Kode Pendaftar"
+    ) {
+      setSearchCategory("NIM");
+    }
   };
+
+  const searchCategoryOptions = useMemo(
+    () => [
+      "-- Semua --",
+      "Kode VA",
+      filters.penerimaTagihan === "Pendaftar" ? "Kode Pendaftar" : "NIM",
+      "Nama",
+    ],
+    [filters.penerimaTagihan]
+  );
 
   // Filter Data Client-Side
   const filteredData = useMemo(() => {
@@ -96,7 +114,7 @@ export default function VirtualAccountPage() {
         const query = activeSearch.toLowerCase();
         if (searchCategory === "Kode VA") {
           if (!item.kodeVA?.toLowerCase().includes(query)) return false;
-        } else if (searchCategory === "NIM") {
+        } else if (searchCategory === "NIM" || searchCategory === "Kode Pendaftar") {
           if (!item.nim?.toLowerCase().includes(query)) return false;
         } else if (searchCategory === "Nama") {
           if (!item.nama?.toLowerCase().includes(query)) return false;
@@ -296,7 +314,7 @@ export default function VirtualAccountPage() {
           {/* Sisi Kiri: Dropdown Category & Search Input & Search/Refresh Buttons */}
           <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 items-stretch sm:items-center">
             <Dropdown
-              options={["-- Semua --", "Kode VA", "NIM", "Nama"]}
+              options={searchCategoryOptions}
               value={searchCategory}
               defaultValue="-- Semua --"
               onChange={(value) => setSearchCategory(value)}
@@ -338,7 +356,9 @@ export default function VirtualAccountPage() {
               variant="success"
               className="text-xs sm:text-sm cursor-pointer"
               onClick={() => {
-                navigate(ROUTES.TRANSAKSI.DATA_TRANSAKSI_VA);
+                navigate(ROUTES.TRANSAKSI.DATA_TRANSAKSI_VA, {
+                  state: { penerima: filters.penerimaTagihan },
+                });
               }}
             />
             <IconButton
@@ -356,6 +376,7 @@ export default function VirtualAccountPage() {
         <VirtualAccountTable
           data={filteredData}
           loading={loading}
+          penerima={filters.penerimaTagihan}
           onSelectionChange={setSelectedVAs}
           onView={(item) => {
             navigate(`${ROUTES.TRANSAKSI.DETAIL_DATA_TRANSAKSI_VA}?id=${item.id}`);

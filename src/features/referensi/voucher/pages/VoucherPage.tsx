@@ -5,7 +5,8 @@ import Dropdown from "../../../../components/inputs/Dropdown";
 import TextField from "../../../../components/inputs/TextField";
 import VoucherTable, {
   type Voucher,
-  initialVouchers,
+  deleteMockVoucher,
+  getMockVouchers,
 } from "../components/VoucherTable";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../../common/routes/routes";
@@ -16,8 +17,8 @@ export default function VoucherPage() {
   document.title = "Voucher - Daftar Voucher";
 
   const navigate = useNavigate();
-  const [data, setData] = useState<Voucher[]>(initialVouchers);
-  const [filteredData, setFilteredData] = useState<Voucher[]>(initialVouchers);
+  const [data, setData] = useState<Voucher[]>(() => getMockVouchers());
+  const [filteredData, setFilteredData] = useState<Voucher[]>(() => getMockVouchers());
   const [searchCategory, setSearchCategory] = useState<string>("-- Semua --");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedVouchers, setSelectedVouchers] = useState<Voucher[]>([]);
@@ -69,8 +70,8 @@ export default function VoucherPage() {
 
   // Confirm Batch Delete
   const handleConfirmBatchDelete = () => {
-    const selectedIds = new Set(selectedVouchers.map((v) => v.id));
-    const remaining = data.filter((item) => !selectedIds.has(item.id));
+    const selectedIds = selectedVouchers.map((v) => v.id);
+    const remaining = deleteMockVoucher(selectedIds);
     setData(remaining);
 
     // Apply current search filter on remaining data
@@ -95,7 +96,7 @@ export default function VoucherPage() {
 
   // Single Row Delete Handler
   const handleRowDelete = (item: Voucher) => {
-    const remaining = data.filter((v) => v.id !== item.id);
+    const remaining = deleteMockVoucher(item.id);
     setData(remaining);
     setFilteredData((prev) => prev.filter((v) => v.id !== item.id));
     setSelectedVouchers((prev) => prev.filter((v) => v.id !== item.id));

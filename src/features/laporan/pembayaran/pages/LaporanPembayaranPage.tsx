@@ -31,6 +31,7 @@ import {
   exportPembayaranToPdf,
   exportPembayaranToExcel,
 } from "../utils/exportLaporanPembayaran";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanPembayaranPage() {
   document.title = "Laporan Pembayaran - Sistem Informasi Keuangan UIKA";
@@ -63,6 +64,7 @@ export default function LaporanPembayaranPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [pembayaranData, setPembayaranData] = useState<PembayaranRowData[]>([]);
 
   // Ref untuk accessibility fokus label Periode
   const periodeSelectRef = useRef<PeriodeAkademikSelectRef>(null);
@@ -105,174 +107,32 @@ export default function LaporanPembayaranPage() {
     }).format(num);
   };
 
-  // Mock data transaksi pembayaran realistis
-  const getMockPembayaranData = (): PembayaranRowData[] => {
-    const rawData: PembayaranRowData[] = [
-      {
-        no: 1,
-        kodePembayaran: "PAY-20261-00821",
-        tanggalBayar: "12-10-2026",
-        nim: "231106040901",
-        nama: "Ahmad Fauzi",
-        prodi: "S1 - Teknik Informatika",
-        periode: selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank BSI",
-        nominal: 4750000,
-        status: "Sukses",
-      },
-      {
-        no: 2,
-        kodePembayaran: "PAY-20261-00822",
-        tanggalBayar: "12-10-2026",
-        nim: "231106040902",
-        nama: "Siti Rahmawati",
-        prodi: "S1 - Manajemen",
-        periode: selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "SevimaPay",
-        channel: "Bank BNI",
-        nominal: 3500000,
-        status: "Sukses",
-      },
-      {
-        no: 3,
-        kodePembayaran: "PAY-20261-00823",
-        tanggalBayar: "13-10-2026",
-        nim: "231106040903",
-        nama: "Budi Santoso",
-        prodi: "S1 - Ilmu Hukum",
-        periode: selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank Mandiri",
-        nominal: 5200000,
-        status: "Sukses",
-      },
-      {
-        no: 4,
-        kodePembayaran: "PAY-20261-00824",
-        tanggalBayar: "13-10-2026",
-        nim: "231106040904",
-        nama: "Dewi Lestari",
-        prodi: "S1 - Akuntansi",
-        periode: selectedPeriods[1] || selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "Transfer Bank",
-        channel: "Bank Muamalat",
-        nominal: 3500000,
-        status: "Sukses",
-      },
-      {
-        no: 5,
-        kodePembayaran: "PAY-20261-00825",
-        tanggalBayar: "14-10-2026",
-        nim: "231106040905",
-        nama: "Eko Prasetyo",
-        prodi: "S1 - Teknik Elektro",
-        periode: selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "QRIS",
-        channel: "Shopee",
-        nominal: 1250000,
-        status: "Sukses",
-      },
-      {
-        no: 6,
-        kodePembayaran: "PAY-20261-00826",
-        tanggalBayar: "14-10-2026",
-        nim: "231106040906",
-        nama: "Fitri Handayani",
-        prodi: "S1 - Pendidikan Agama Islam",
-        periode: selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "Cash / Teller",
-        channel: "Teller Kampus",
-        nominal: 2800000,
-        status: "Batal",
-      },
-      {
-        no: 7,
-        kodePembayaran: "PAY-20261-00827",
-        tanggalBayar: "15-10-2026",
-        nim: "231106040907",
-        nama: "Gilang Ramadhan",
-        prodi: "S1 - Sistem Informasi",
-        periode: selectedPeriods[1] || selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank BRI",
-        nominal: 4750000,
-        status: "Sukses",
-      },
-      {
-        no: 8,
-        kodePembayaran: "PAY-20261-00828",
-        tanggalBayar: "15-10-2026",
-        nim: "231106040908",
-        nama: "Haniifah Nurul",
-        prodi: "S1 - Pendidikan Bahasa Inggris",
-        periode: selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "SevimaPay",
-        channel: "Tokopedia",
-        nominal: 3100000,
-        status: "Sukses",
-      },
-      {
-        no: 9,
-        kodePembayaran: "PAY-20261-00829",
-        tanggalBayar: "16-10-2026",
-        nim: "231106040909",
-        nama: "Ilham Syahputra",
-        prodi: "S1 - Teknik Mesin",
-        periode: selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank BSI",
-        nominal: 4500000,
-        status: "Sukses",
-      },
-      {
-        no: 10,
-        kodePembayaran: "PAY-20261-00830",
-        tanggalBayar: "16-10-2026",
-        nim: "231106040910",
-        nama: "Jasmine Khairunnisa",
-        prodi: "S1 - Kesehatan Masyarakat",
-        periode: selectedPeriods[0] || "2026 Ganjil",
-        metodePembayaran: "Transfer Bank",
-        channel: "Bank BNI",
-        nominal: 4200000,
-        status: "Sukses",
-      },
-    ];
-
-    // Filter berdasarkan opsi aktif jika dipilih
-    return rawData.filter((item) => {
-      if (
-        metodePembayaran &&
-        metodePembayaran !== "-- Semua Metode Pembayaran --" &&
-        item.metodePembayaran !== metodePembayaran
-      ) {
-        return false;
-      }
-      if (
-        channel &&
-        channel !== "-- Pilih Channel --" &&
-        channel !== "Semua Channel" &&
-        item.channel !== channel
-      ) {
-        return false;
-      }
-      if (statusPembatalan === "Batal" && item.status !== "Batal") {
-        return false;
-      }
-      if (
-        statusPembatalan === "Tidak Batal (Aktif)" &&
-        item.status === "Batal"
-      ) {
-        return false;
-      }
-      return true;
+  // Ambil data pembayaran terfilter dari service layer
+  const fetchPembayaranData = async (): Promise<PembayaranRowData[]> => {
+    const res = await laporanApi.getLaporanPembayaran({
+      selectedPeriods,
+      metodePembayaran,
+      channel,
+      tglAwal,
+      tglAkhir,
+      penerima,
+      statusPembatalan,
+      periodeMasuk,
+      jalurPendaftaran,
+      gelombang,
+      sistemKuliah,
+      kelasKuliah,
+      searchPegawai,
     });
+    const rows = res.data ?? [];
+    setPembayaranData(rows);
+    return rows;
   };
 
   // Handler Tampilkan Preview
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
     if (!validateForm()) return;
+    await fetchPembayaranData();
     setShowPreview(true);
     setTimeout(() => {
       document.getElementById("pembayaran-preview-section")?.scrollIntoView({
@@ -285,7 +145,7 @@ export default function LaporanPembayaranPage() {
   const handleLihatTabBaru = async () => {
     if (!validateForm()) return;
 
-    const data = getMockPembayaranData();
+    const data = await fetchPembayaranData();
     const formattedMetode =
       metodePembayaran === "-- Semua Metode Pembayaran --"
         ? ""
@@ -571,7 +431,7 @@ export default function LaporanPembayaranPage() {
           channel={channel}
           penerima={penerima}
           selectedFormat={selectedFormat}
-          data={getMockPembayaranData()}
+          data={pembayaranData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

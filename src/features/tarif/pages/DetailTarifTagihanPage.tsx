@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   IoMdArrowBack,
+  IoMdClose,
   IoMdSave,
   IoMdSearch,
   IoMdAdd,
@@ -42,17 +43,45 @@ export default function DetailTarifTagihanPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const resolveIncomingItem = (state: any): TarifTagihanItem => {
+    const fallback = tarifTagihanService.getAll()[0] || DEFAULT_TARIF_TAGIHAN[0];
+    const incoming = state?.item;
+    const headerInfo = state?.headerInfo;
+    if (!incoming && !headerInfo) return fallback;
+
+    const rawNominal = incoming?.nominalTarif;
+    const numericNominal =
+      typeof rawNominal === "number"
+        ? rawNominal
+        : parseFloat(
+            String(rawNominal || "0")
+              .replace(/\./g, "")
+              .replace(/,/g, "."),
+          ) || 0;
+
+    return {
+      ...fallback,
+      ...incoming,
+      periodeMasuk: incoming?.periodeMasuk || headerInfo?.periode || fallback.periodeMasuk,
+      gelombang: incoming?.gelombang || headerInfo?.gelombang || fallback.gelombang,
+      sistemKuliah: incoming?.sistemKuliah || headerInfo?.sistemKuliah || fallback.sistemKuliah,
+      jalurPendaftaran:
+        incoming?.jalurPendaftaran || headerInfo?.jalurPendaftaran || fallback.jalurPendaftaran,
+      programStudi: incoming?.programStudi || headerInfo?.unit || fallback.programStudi,
+      jenisAkun: incoming?.jenisAkun || fallback.jenisAkun,
+      nominalTarif: numericNominal,
+    };
+  };
+
   // Mode: 'view' | 'create' | 'edit'
-  const [mode, setMode] = useState<"view" | "create" | "edit">("view");
+  const [mode, setMode] = useState<"view" | "create" | "edit">(
+    () => location.state?.mode || "view",
+  );
 
   // Current item being viewed or edited
-  const [currentItem, setCurrentItem] = useState<TarifTagihanItem>(() => {
-    return (
-      location.state?.item ||
-      tarifTagihanService.getAll()[0] ||
-      DEFAULT_TARIF_TAGIHAN[0]
-    );
-  });
+  const [currentItem, setCurrentItem] = useState<TarifTagihanItem>(() =>
+    resolveIncomingItem(location.state),
+  );
 
   // Form input state
   const [formData, setFormData] = useState<DetailTarifTagihanFormData>(initialFormData);
@@ -76,9 +105,10 @@ export default function DetailTarifTagihanPage() {
     if (location.state?.mode) {
       setMode(location.state.mode);
     }
-    if (location.state?.item) {
-      setCurrentItem(location.state.item);
-      populateForm(location.state.item);
+    if (location.state?.item || location.state?.headerInfo) {
+      const resolved = resolveIncomingItem(location.state);
+      setCurrentItem(resolved);
+      populateForm(resolved);
     } else {
       populateForm(currentItem);
     }
@@ -192,9 +222,7 @@ export default function DetailTarifTagihanPage() {
 
       {/* Main Container */}
       <div
-        className={`bg-white rounded-md shadow-md p-6 border-t-4 ${
-          mode === "view" ? "border-t-emerald-600" : "border-t-amber-500"
-        }`}
+        className="bg-white rounded-md shadow-md p-6 border-t-4 border-t-emerald-600"
       >
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
@@ -266,14 +294,40 @@ export default function DetailTarifTagihanPage() {
                 />
               </>
             ) : (
-              /* User requested: button simpan juga ijo */
-              <IconButton
-                icon={<IoMdSave className="text-base" />}
-                text="Simpan"
-                variant="success"
-                className="text-sm cursor-pointer shadow-sm"
-                onClick={handleSave}
-              />
+              <>
+                <IconButton
+                  icon={<IoMdSave className="text-base" />}
+                  text="Simpan"
+                  variant="success"
+                  className="text-sm cursor-pointer shadow-sm"
+                  onClick={handleSave}
+                />
+                {mode === "edit" && (
+                  <>
+                    <IconButton
+                      icon={<IoMdClose className="text-base" />}
+                      text="Batal"
+                      variant="warning"
+                      className="text-sm cursor-pointer shadow-sm"
+                      onClick={() => {
+                        if (currentItem) {
+                          populateForm(currentItem);
+                          setMode("view");
+                        } else {
+                          navigate(ROUTES.TARIF.TAGIHAN);
+                        }
+                      }}
+                    />
+                    <IconButton
+                      icon={<IoTrash className="text-base" />}
+                      text="Hapus"
+                      variant="danger"
+                      className="text-sm cursor-pointer shadow-sm"
+                      onClick={() => setIsDeleteModalOpen(true)}
+                    />
+                  </>
+                )}
+              </>
             )}
           </div>
         </div>

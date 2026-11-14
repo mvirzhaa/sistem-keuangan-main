@@ -3,11 +3,16 @@ import { useNavigate } from "react-router-dom";
 import AutoComplete from "../../../components/inputs/AutoComplete";
 import Dropdown from "../../../components/inputs/Dropdown";
 import { IoMdRefresh, IoMdSearch } from "react-icons/io";
-import { IoList } from "react-icons/io5";
+import { IoCheckmarkCircle, IoClose, IoList } from "react-icons/io5";
 import InformasiMahasiswaCard, {
   type MahasiswaData,
 } from "../components/InformasiMahasiswaCard";
-import TagihanTable from "../components/TagihanTable";
+import InformasiPendaftarCard, {
+  type PendaftarData,
+} from "../components/InformasiPendaftarCard";
+import TagihanTable, {
+  type BayarTagihanPayload,
+} from "../components/TagihanTable";
 import IconButton from "../../../components/button/IconButton";
 import HighlightText from "../../../components/highlightText/HighLightText";
 import { operasionalApi } from "../services/operasional.api";
@@ -20,91 +25,145 @@ export interface Student extends MahasiswaData {
   fullName?: string;
 }
 
+export interface PendaftarPembayaran extends PendaftarData {
+  id?: string;
+  idPendaftar: string;
+  nama: string;
+  periode: string;
+  gelombang: string;
+  jalurPendaftaran: string;
+  sistemKuliah: string;
+  fakultas?: string;
+  programStudi?: string;
+}
+
+type SearchTarget = Student | PendaftarPembayaran;
+
+const isPendaftarTarget = (target: SearchTarget): target is PendaftarPembayaran =>
+  "idPendaftar" in target && Boolean(target.idPendaftar);
+
+const getTargetIdentifier = (target: SearchTarget): string =>
+  isPendaftarTarget(target) ? target.idPendaftar : target.nim;
+
+const getTargetDisplayName = (target: SearchTarget): string =>
+  target.nama ||
+  ("fullName" in target ? target.fullName : undefined) ||
+  ("name" in target ? target.name : undefined) ||
+  "";
+
 export default function PembayaranPage() {
   document.title = "Pembayaran - Tagihan";
   const navigate = useNavigate();
 
-  const [userType, setUserType] = useState("Mahasiswa");
+  const [userType, setUserType] = useState<"Mahasiswa" | "Pendaftar">("Mahasiswa");
   const [searchValue, setSearchValue] = useState("");
-  const [students, setStudents] = useState<Student[]>([]);
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [inquiredStudent, setInquiredStudent] = useState<Student | null>(null);
+  const [searchResults, setSearchResults] = useState<SearchTarget[]>([]);
+  const [selectedTarget, setSelectedTarget] = useState<SearchTarget | null>(null);
+  const [inquiredTarget, setInquiredTarget] = useState<SearchTarget | null>(null);
   const [tagihanData, setTagihanData] = useState<any[]>([]);
   const [loadingTagihan, setLoadingTagihan] = useState(false);
+  const [submittingPayment, setSubmittingPayment] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState<string | null>(null);
 
-  // Server-side search ke database (mock json server) dengan debounce saat user mengetik
+  // Pencarian mahasiswa / pendaftar sesuai tipe pengguna dengan debounce
   useEffect(() => {
+    let isCancelled = false;
     const handler = setTimeout(async () => {
       const query = searchValue.trim();
       try {
-        const response = await operasionalApi.getStudents(query || undefined);
-        if (response && response.data && Array.isArray(response.data)) {
-          setStudents(response.data);
+        const response =
+          userType === "Pendaftar"
+            ? await operasionalApi.getPendaftar(query || undefined)
+            : await operasionalApi.getStudents(query || undefined);
+
+        if (!isCancelled && response?.data && Array.isArray(response.data)) {
+          setSearchResults(response.data);
         }
       } catch (err) {
-        console.error("Gagal melakukan pencarian mahasiswa:", err);
+        console.error(`Gagal melakukan pencarian ${userType.toLowerCase()}:`, err);
       }
     }, 250);
 
-    return () => clearTimeout(handler);
-  }, [searchValue]);
+    return () => {
+      isCancelled = true;
+      clearTimeout(handler);
+    };
+  }, [searchValue, userType]);
 
-  // Handle saat tipe pengguna diganti
+  // Tetap berada di halaman operasional/pembayaran saat tipe pengguna diganti
   const handleUserTypeChange = (type: string) => {
-    setUserType(type);
-    if (type === "Pendaftar") {
-      navigate("/operasional/pembayaran_formulir");
-    }
+    const nextType = type === "Pendaftar" ? "Pendaftar" : "Mahasiswa";
+    setUserType(nextType);
+    setSearchValue("");
+    setSearchResults([]);
+    setSelectedTarget(null);
+    setInquiredTarget(null);
+    setTagihanData([]);
+    setPaymentSuccess(null);
   };
 
-  // Handle saat memilih mahasiswa dari AutoComplete dropdown
-  const handleSelectStudent = (student: Student) => {
-    setSelectedStudent(student);
-    const displayName = student.nama || student.fullName || student.name || "";
-    setSearchValue(`${student.nim} - ${displayName}`);
+  // Handle saat memilih item dari AutoComplete dropdown
+  const handleSelectTarget = (target: SearchTarget) => {
+    setSelectedTarget(target);
+    const identifier = getTargetIdentifier(target);
+    const displayName = getTargetDisplayName(target);
+    setSearchValue(`${identifier} - ${displayName}`);
+    setPaymentSuccess(null);
   };
 
-  // Handle klik tombol Inquiry: ambil data tagihan mahasiswa dari server
+  // Handle klik tombol Inquiry: ambil data tagihan sesuai NIM / ID Pendaftar
   const handleInquiry = async () => {
-    let target = selectedStudent;
+    setPaymentSuccess(null);
+    let target = selectedTarget;
+
     if (!target && searchValue.trim()) {
       const cleanInput = searchValue.trim().toLowerCase();
-      const nimCandidate = searchValue.split(" - ")[0].trim().toLowerCase();
-      target =
-        students.find(
-          (s) =>
-            s.nim.toLowerCase() === nimCandidate ||
-            s.nim.toLowerCase().includes(cleanInput) ||
-            (s.nama && s.nama.toLowerCase().includes(cleanInput)) ||
-            (s.fullName && s.fullName.toLowerCase().includes(cleanInput)) ||
-            (s.name && s.name.toLowerCase().includes(cleanInput))
-        ) || null;
+      const idCandidate = searchValue.split(" - ")[0].trim().toLowerCase();
 
-      // Jika belum ditemukan di list saat ini, lakukan pencarian query langsung ke database/server
+      target =
+        searchResults.find((item) => {
+          const identifier = getTargetIdentifier(item).toLowerCase();
+          const name = getTargetDisplayName(item).toLowerCase();
+          return (
+            identifier === idCandidate ||
+            identifier.includes(cleanInput) ||
+            name.includes(cleanInput)
+          );
+        }) || null;
+
       if (!target) {
         try {
-          const res = await operasionalApi.getStudents(nimCandidate || cleanInput);
+          const res =
+            userType === "Pendaftar"
+              ? await operasionalApi.getPendaftar(idCandidate || cleanInput)
+              : await operasionalApi.getStudents(idCandidate || cleanInput);
           if (res.data && res.data.length > 0) {
             target = res.data[0];
           }
         } catch (e) {
-          console.error("Gagal mencari data mahasiswa:", e);
+          console.error(`Gagal mencari data ${userType.toLowerCase()}:`, e);
         }
       }
     }
 
     if (target) {
-      const completeTarget: Student = {
+      const completeTarget: SearchTarget = {
         ...target,
-        nama: target.nama || target.fullName || target.name || "",
+        nama: getTargetDisplayName(target),
       };
-      setInquiredStudent(completeTarget);
+      setInquiredTarget(completeTarget);
+      if (isPendaftarTarget(completeTarget)) {
+        setTagihanData([]);
+        return;
+      }
       setLoadingTagihan(true);
       try {
-        const res = await operasionalApi.getTagihanPembayaran(target.nim);
+        const res = await operasionalApi.getTagihanPembayaran(
+          getTargetIdentifier(completeTarget),
+        );
         setTagihanData(res.data || []);
       } catch (err) {
-        console.error("Gagal mengambil data tagihan dari server:", err);
+        console.error("Gagal mengambil data tagihan:", err);
         setTagihanData([]);
       } finally {
         setLoadingTagihan(false);
@@ -115,9 +174,10 @@ export default function PembayaranPage() {
   // Handle klik tombol Reset / Refresh: mengembalikan ke kondisi awal
   const handleReset = () => {
     setSearchValue("");
-    setSelectedStudent(null);
-    setInquiredStudent(null);
+    setSelectedTarget(null);
+    setInquiredTarget(null);
     setTagihanData([]);
+    setPaymentSuccess(null);
   };
 
   // Handle klik tombol List: navigasi ke /transaksi/pembayaran
@@ -125,12 +185,50 @@ export default function PembayaranPage() {
     navigate("/transaksi/pembayaran");
   };
 
-  // Render opsi mahasiswa di AutoComplete dropdown
-  const renderStudentOption = (student: Student, inputValue: string) => {
-    const displayName = student.nama || student.fullName || student.name || "";
+  // Handle proses bayar tagihan setelah user konfirmasi "Ya, Bayar"
+  const handleBayarTagihan = async (payload: BayarTagihanPayload) => {
+    if (!inquiredTarget) return;
+    const identifier = getTargetIdentifier(inquiredTarget);
+    const displayName = getTargetDisplayName(inquiredTarget);
+
+    setSubmittingPayment(true);
+    try {
+      const res = await operasionalApi.bayarTagihanPembayaran(
+        identifier,
+        payload.items.map((item) => ({
+          id: item.id,
+          nominalBayar: item.nominalBayar,
+        })),
+        {
+          periodePembayaran: payload.periodePembayaran,
+          metodePembayaran: payload.metodePembayaran,
+          tanggalBayar: payload.tanggalBayar,
+          channel: payload.channel,
+          mataUang: payload.mataUang,
+        },
+      );
+      setTagihanData(res.data || []);
+      const formattedTotal = new Intl.NumberFormat("id-ID", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(payload.totalBayar);
+      setPaymentSuccess(
+        `Pembayaran ${payload.items.length} tagihan untuk ${displayName} (${identifier}) sebesar Rp ${formattedTotal} berhasil diproses.`,
+      );
+    } catch (err) {
+      console.error("Gagal memproses pembayaran tagihan:", err);
+    } finally {
+      setSubmittingPayment(false);
+    }
+  };
+
+  // Render opsi AutoComplete dropdown untuk Mahasiswa maupun Pendaftar
+  const renderSearchOption = (item: SearchTarget, inputValue: string) => {
+    const identifier = getTargetIdentifier(item);
+    const displayName = getTargetDisplayName(item);
     return (
       <div className="flex items-center text-xs sm:text-sm">
-        <span className="mr-1.5 font-medium text-gray-700">{student.nim} -</span>
+        <span className="mr-1.5 font-medium text-gray-700">{identifier} -</span>
         <HighlightText
           text={displayName}
           searchTerm={inputValue}
@@ -164,15 +262,22 @@ export default function PembayaranPage() {
           {/* Search Input AutoComplete + Buttons Group */}
           <div className="flex items-center space-x-1.5 w-full sm:w-auto">
             <AutoComplete
-              data={students}
+              data={searchResults}
               value={searchValue}
-              onChange={setSearchValue}
-              onSelect={handleSelectStudent}
-              getOptionLabel={(student) =>
-                `${student.nim} ${student.nama || student.fullName || student.name || ""}`
+              onChange={(val) => {
+                setSearchValue(val);
+                setSelectedTarget(null);
+              }}
+              onSelect={handleSelectTarget}
+              getOptionLabel={(item) =>
+                `${getTargetIdentifier(item)} ${getTargetDisplayName(item)}`
               }
-              renderOption={renderStudentOption}
-              placeholder="Masukkan NIM / Nama Mahasiswa"
+              renderOption={renderSearchOption}
+              placeholder={
+                userType === "Pendaftar"
+                  ? "Masukkan ID / Nama Pendaftar"
+                  : "Masukkan NIM / Nama Mahasiswa"
+              }
               className="w-full sm:w-[420px]"
             />
 
@@ -200,16 +305,52 @@ export default function PembayaranPage() {
           </div>
         </div>
 
-        {/* Info Mahasiswa Card (Kosong jika belum inquiry, terisi saat sudah inquiry) */}
+        {/* Info Sukses Pembayaran */}
+        {paymentSuccess && (
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-800">
+            <div className="flex items-center gap-2">
+              <IoCheckmarkCircle className="shrink-0 text-emerald-600" size={18} />
+              <span>{paymentSuccess}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPaymentSuccess(null)}
+              className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+              aria-label="Tutup notifikasi"
+            >
+              <IoClose size={16} />
+            </button>
+          </div>
+        )}
+
+        {/* Info Card sesuai tipe pengguna */}
         <div className="mb-4">
-          <InformasiMahasiswaCard data={inquiredStudent || undefined} />
+          {userType === "Pendaftar" ? (
+            <InformasiPendaftarCard
+              data={
+                inquiredTarget && isPendaftarTarget(inquiredTarget)
+                  ? inquiredTarget
+                  : undefined
+              }
+            />
+          ) : (
+            <InformasiMahasiswaCard
+              data={
+                inquiredTarget && !isPendaftarTarget(inquiredTarget)
+                  ? inquiredTarget
+                  : undefined
+              }
+            />
+          )}
         </div>
 
-        {/* Tabel Tagihan Mahasiswa (Kosong jika belum inquiry, terisi saat sudah inquiry) */}
+        {/* Tabel Tagihan (selalu tampil; untuk Pendaftar selalu kosong / tanpa data tagihan) */}
         <div className="text-xs">
           <TagihanTable
-            data={inquiredStudent ? tagihanData : []}
+            data={userType === "Mahasiswa" && inquiredTarget ? tagihanData : []}
             loading={loadingTagihan}
+            submitting={submittingPayment}
+            onBayarTagihan={handleBayarTagihan}
           />
         </div>
       </div>

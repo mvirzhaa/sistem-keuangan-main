@@ -14,7 +14,7 @@ export interface TarifTagihanItem {
   maxDenda?: string | number;
 }
 
-const STORAGE_KEY = "tarif_tagihan_data";
+let tarifTagihanState: TarifTagihanItem[] = [];
 
 export const DEFAULT_TARIF_TAGIHAN: TarifTagihanItem[] = [
   {
@@ -109,36 +109,29 @@ export const DEFAULT_TARIF_TAGIHAN: TarifTagihanItem[] = [
   },
 ];
 
+tarifTagihanState = DEFAULT_TARIF_TAGIHAN.map((item) => ({ ...item }));
+
 export const tarifTagihanService = {
   getAll: (): TarifTagihanItem[] => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored);
-      }
-    } catch (e) {
-      console.error("Failed to load from storage", e);
-    }
-    return DEFAULT_TARIF_TAGIHAN;
+    return [...tarifTagihanState];
   },
 
   getById: (id: string): TarifTagihanItem | undefined => {
-    const list = tarifTagihanService.getAll();
-    return list.find((item) => item.id === id);
+    return tarifTagihanState.find((item) => item.id === id);
   },
 
   save: (item: Partial<TarifTagihanItem> & { id?: string }): TarifTagihanItem => {
-    const list = tarifTagihanService.getAll();
     let savedItem: TarifTagihanItem;
 
-    if (item.id && list.some((i) => i.id === item.id)) {
+    if (item.id && tarifTagihanState.some((i) => i.id === item.id)) {
       // Update
       savedItem = {
-        ...list.find((i) => i.id === item.id)!,
+        ...tarifTagihanState.find((i) => i.id === item.id)!,
         ...item,
       } as TarifTagihanItem;
-      const updatedList = list.map((i) => (i.id === item.id ? savedItem : i));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
+      tarifTagihanState = tarifTagihanState.map((i) =>
+        i.id === item.id ? savedItem : i
+      );
     } else {
       // Create new
       savedItem = {
@@ -157,16 +150,13 @@ export const tarifTagihanService = {
         maxDenda: item.maxDenda ?? "0,00",
         ...item,
       };
-      const updatedList = [savedItem, ...list];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
+      tarifTagihanState = [savedItem, ...tarifTagihanState];
     }
 
     return savedItem;
   },
 
   delete: (id: string): void => {
-    const list = tarifTagihanService.getAll();
-    const updatedList = list.filter((i) => i.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
+    tarifTagihanState = tarifTagihanState.filter((i) => i.id !== id);
   },
 };

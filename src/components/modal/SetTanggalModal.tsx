@@ -104,10 +104,10 @@ const SetTanggalModal: React.FC<SetTanggalModalProps> = ({
 
           <div
             onClick={handleInputBoxClick}
-            className="flex-1 flex items-stretch border border-gray-300 rounded bg-white overflow-hidden cursor-pointer hover:border-gray-400 transition-colors relative"
+            className="flex-1 h-10 flex items-stretch border border-gray-300 rounded bg-white overflow-hidden cursor-pointer hover:border-gray-400 transition-colors relative"
           >
             {/* Kotak Prefix Ikon Kalender */}
-            <div className="bg-[#f8f9fa] border-r border-gray-300 px-3.5 py-2.5 flex items-center justify-center text-gray-500">
+            <div className="bg-[#f8f9fa] border-r border-gray-300 px-3 flex items-center justify-center text-gray-500 shrink-0">
               <IoCalendarOutline size={18} />
             </div>
 
@@ -117,11 +117,12 @@ const SetTanggalModal: React.FC<SetTanggalModalProps> = ({
               type="date"
               value={selectedDate}
               onChange={handleDateChange}
-              className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
+              style={{ position: "absolute" }}
+              className="inset-0 opacity-0 cursor-pointer w-full h-full z-10"
             />
 
             {/* Teks Tanggal yang Ditampilkan */}
-            <div className="px-3.5 py-2.5 text-sm text-gray-700 flex items-center">
+            <div className="px-3 text-sm text-gray-700 flex items-center">
               {displayValue ? (
                 <span className="font-normal text-gray-800">{displayValue}</span>
               ) : (

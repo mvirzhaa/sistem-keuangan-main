@@ -1,11 +1,19 @@
 import React from "react";
-import { IoTrash } from "react-icons/io5";
-import { IoEyeSharp } from "react-icons/io5";
+import { IoTrash, IoEyeSharp } from "react-icons/io5";
 import ListTable, {
   type Column,
 } from "../../../../components/tables/ListTable";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../../common/routes/routes";
+
+export interface AturanPotonganItem {
+  id: string;
+  noUrut: number;
+  jenisAkun: string;
+  maksimalNominal: number;
+  isButtonRow?: boolean;
+  isAddingRow?: boolean;
+}
 
 export interface Potongan {
   id: string;
@@ -18,13 +26,52 @@ export interface Potongan {
   realisasi: number;
   memotongTagihan: boolean;
   tipePotongan: string;
+  metodePotongan?: string;
   rekanan?: string;
   jenisPotongan?: string;
+  aturanList?: AturanPotonganItem[];
 }
 
 export const defaultPotonganList: Potongan[] = [
   {
     id: "1",
+    namaBeasiswa: "ADiK Disabilitas 2022",
+    periodeAwal: "2022 Ganjil",
+    periodeAkhir: "2025 Genap",
+    nominalBeasiswa: 4320000,
+    anggaran: 34560000,
+    jumlahPenerima: 2,
+    realisasi: 4960000,
+    memotongTagihan: true,
+    tipePotongan: "Potongan Rata",
+    metodePotongan: "Nominal",
+    rekanan: "PUSLAPDIK",
+    jenisPotongan: "Beasiswa",
+    aturanList: [
+      { id: "a1", noUrut: 1, jenisAkun: "SPP", maksimalNominal: 2000000 },
+      { id: "a2", noUrut: 2, jenisAkun: "SKS", maksimalNominal: 1100000 },
+      {
+        id: "a3",
+        noUrut: 3,
+        jenisAkun: "Ujian Akhir Semester",
+        maksimalNominal: 880000,
+      },
+      {
+        id: "a4",
+        noUrut: 4,
+        jenisAkun: "Heregistrasi",
+        maksimalNominal: 300000,
+      },
+      {
+        id: "a5",
+        noUrut: 5,
+        jenisAkun: "UPM (Uang Pembinaan Mahasiswa)",
+        maksimalNominal: 300000,
+      },
+    ],
+  },
+  {
+    id: "2",
     namaBeasiswa: "Beasiswa Hafidz 30 Juz 2025 Skema Diamond",
     periodeAwal: "2025 Ganjil",
     periodeAkhir: "2025 Genap",
@@ -34,11 +81,12 @@ export const defaultPotonganList: Potongan[] = [
     realisasi: 101200000,
     memotongTagihan: true,
     tipePotongan: "Potongan Rata",
+    metodePotongan: "Nominal",
     rekanan: "Universitas Ibn Khaldun",
     jenisPotongan: "Beasiswa",
   },
   {
-    id: "2",
+    id: "3",
     namaBeasiswa: "Beasiswa Hafidz 30 Juz 2025 Skema Gold",
     periodeAwal: "2025 Ganjil",
     periodeAkhir: "2025 Genap",
@@ -48,11 +96,12 @@ export const defaultPotonganList: Potongan[] = [
     realisasi: 7300000,
     memotongTagihan: true,
     tipePotongan: "Potongan Rata",
+    metodePotongan: "Nominal",
     rekanan: "Universitas Ibn Khaldun",
     jenisPotongan: "Beasiswa",
   },
   {
-    id: "3",
+    id: "4",
     namaBeasiswa: "Beasiswa Hafidz 30 Juz 2025 Skema Platinum",
     periodeAwal: "2025 Ganjil",
     periodeAkhir: "2025 Genap",
@@ -62,11 +111,12 @@ export const defaultPotonganList: Potongan[] = [
     realisasi: 29900000,
     memotongTagihan: true,
     tipePotongan: "Potongan Rata",
+    metodePotongan: "Nominal",
     rekanan: "Universitas Ibn Khaldun",
     jenisPotongan: "Beasiswa",
   },
   {
-    id: "4",
+    id: "5",
     namaBeasiswa: "Beasiswa Hafidz 30 Juz 2025 Skema Silver",
     periodeAwal: "2025 Ganjil",
     periodeAkhir: "2025 Genap",
@@ -76,10 +126,52 @@ export const defaultPotonganList: Potongan[] = [
     realisasi: 78500000,
     memotongTagihan: true,
     tipePotongan: "Potongan Rata",
+    metodePotongan: "Nominal",
     rekanan: "Universitas Ibn Khaldun",
     jenisPotongan: "Beasiswa",
   },
 ];
+
+let potonganStore: Potongan[] = defaultPotonganList.map((item) => ({
+  ...item,
+  aturanList: item.aturanList ? [...item.aturanList] : undefined,
+}));
+
+export function getMockPotonganList(): Potongan[] {
+  return potonganStore.map((item) => ({
+    ...item,
+    aturanList: item.aturanList ? [...item.aturanList] : undefined,
+  }));
+}
+
+export function upsertMockPotongan(
+  payload: Omit<Potongan, "id"> & { id?: string },
+): Potongan {
+  if (payload.id) {
+    const idx = potonganStore.findIndex((p) => p.id === payload.id);
+    if (idx !== -1) {
+      const updated: Potongan = {
+        ...potonganStore[idx],
+        ...payload,
+        id: payload.id,
+      };
+      potonganStore[idx] = updated;
+      return updated;
+    }
+  }
+  const created: Potongan = {
+    ...payload,
+    id: payload.id || `pot-${Date.now()}`,
+  };
+  potonganStore = [created, ...potonganStore];
+  return created;
+}
+
+export function deleteMockPotongan(ids: string | string[]): Potongan[] {
+  const idSet = new Set(Array.isArray(ids) ? ids : [ids]);
+  potonganStore = potonganStore.filter((item) => !idSet.has(item.id));
+  return getMockPotonganList();
+}
 
 interface PotonganTableProps {
   data?: Potongan[];
@@ -97,14 +189,12 @@ const PotonganTable: React.FC<PotonganTableProps> = ({
   onDeleteItem,
 }) => {
   const navigate = useNavigate();
-  const currentData = data !== undefined ? data : defaultPotonganList;
+  const currentData = data !== undefined ? data : potonganStore;
 
-  // Format currency
   const formatCurrency = (value: number): string => {
     return value.toLocaleString("id-ID");
   };
 
-  // Define columns for ListTable
   const columns: Column<Potongan>[] = [
     {
       key: "namaBeasiswa",

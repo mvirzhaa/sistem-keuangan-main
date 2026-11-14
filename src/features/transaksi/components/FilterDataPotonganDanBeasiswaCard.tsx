@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
 import { IoFilter } from "react-icons/io5";
-import { useReferensiStore } from "../../../common/stores/referensiStore";
+import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 export interface FilterPotonganDanBeasiswaValues {
   jenisPotongan: string;
@@ -26,11 +26,6 @@ interface FilterDataPotonganDanBeasiswaProps {
 const FilterDataPotonganDanBeasiswaCard: React.FC<
   FilterDataPotonganDanBeasiswaProps
 > = ({ onFilter, className = "", initialFilters }) => {
-  const { data: referensi, fetchReferensi } = useReferensiStore();
-
-  useEffect(() => {
-    fetchReferensi();
-  }, [fetchReferensi]);
 
   const [filters, setFilters] = useState<FilterPotonganDanBeasiswaValues>(
     initialFilters || defaultFilterPotonganValues
@@ -42,7 +37,7 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
     }
   }, [initialFilters]);
 
-  // Options dari referensi store
+  // Options diambil dari constants referensi
   const jenisPotonganOptions = ["Beasiswa", "Potongan Biaya"];
 
   const penerimaOptions = referensi.penerima?.length

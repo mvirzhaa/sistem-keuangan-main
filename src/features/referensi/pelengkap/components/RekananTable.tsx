@@ -385,7 +385,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
           return (
             <div className="flex justify-center space-x-1">
               <button
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer"
                 title="Simpan"
                 onClick={handleSaveNew}
               >
@@ -406,7 +406,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
           return (
             <div className="flex justify-center space-x-1">
               <button
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer"
                 title="Simpan"
                 onClick={handleSaveEdit}
               >

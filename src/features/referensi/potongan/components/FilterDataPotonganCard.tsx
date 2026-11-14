@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Dropdown from "../../../../components/inputs/Dropdown";
 import { IoFilter } from "react-icons/io5";
 
@@ -15,22 +15,33 @@ export interface FilterValues {
   tipePotongan: string;
 }
 
+export const defaultPotonganFilterValues: FilterValues = {
+  jenisPotongan: "-- Semua Jenis --",
+  jenisTagihan: "-- Semua Jenis Tagihan --",
+  rekanan: "-- Semua Rekanan --",
+  tipePotongan: "-- Semua Tipe Potongan --",
+};
+
 const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
   onFilter,
   className = "",
   initialFilters,
 }) => {
   const [filters, setFilters] = useState<FilterValues>(
-    initialFilters || {
-      jenisPotongan: "Potongan",
-      jenisTagihan: "-- Semua Jenis Tagihan --",
-      rekanan: "Universitas Ibn Khaldun",
-      tipePotongan: "-- Semua Tipe Potongan --",
-    },
+    initialFilters || defaultPotonganFilterValues,
   );
 
+  useEffect(() => {
+    setFilters(initialFilters || defaultPotonganFilterValues);
+  }, [initialFilters]);
+
   // Options untuk dropdown
-  const jenisPotonganOptions = ["Potongan", "Beasiswa", "Voucher"];
+  const jenisPotonganOptions = [
+    "-- Semua Jenis --",
+    "Potongan",
+    "Beasiswa",
+    "Voucher",
+  ];
   const jenisTagihanOptions = [
     "-- Semua Jenis Tagihan --",
     "UKT",
@@ -39,17 +50,21 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
     "Registrasi Ulang",
   ];
   const rekananOptions = [
+    "-- Semua Rekanan --",
     "Universitas Ibn Khaldun",
+    "PUSLAPDIK",
     "Pemerintah",
-    "Bank",
+    "Bank Syariah Indonesia",
     "Swasta",
   ];
   const tipePotonganOptions = [
     "-- Semua Tipe Potongan --",
+    "Potongan Rata",
     "Nominal",
     "Persentase",
     "Bebas",
     "Progresif",
+    "Bertahap",
   ];
 
   // Handle perubahan filter
@@ -78,6 +93,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
           </label>
           <Dropdown
             options={jenisPotonganOptions}
+            value={filters.jenisPotongan}
             defaultValue={filters.jenisPotongan}
             onChange={(value) => handleFilterChange("jenisPotongan", value)}
             className="w-full"
@@ -85,9 +101,12 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600 text-sm">Rekanan</label>
+          <label className="w-32 font-medium text-amber-600 text-sm">
+            Rekanan
+          </label>
           <Dropdown
             options={rekananOptions}
+            value={filters.rekanan}
             defaultValue={filters.rekanan}
             onChange={(value) => handleFilterChange("rekanan", value)}
             className="w-full"
@@ -100,6 +119,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
           </label>
           <Dropdown
             options={jenisTagihanOptions}
+            value={filters.jenisTagihan}
             defaultValue={filters.jenisTagihan}
             onChange={(value) => handleFilterChange("jenisTagihan", value)}
             className="w-full"
@@ -112,6 +132,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
           </label>
           <Dropdown
             options={tipePotonganOptions}
+            value={filters.tipePotongan}
             defaultValue={filters.tipePotongan}
             onChange={(value) => handleFilterChange("tipePotongan", value)}
             className="w-full"

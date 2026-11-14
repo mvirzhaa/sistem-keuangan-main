@@ -18,7 +18,7 @@ export interface InformasiKeuanganSettings {
   virtualAccount: string;
 }
 
-const STORAGE_KEY = "pengaturan_informasi_keuangan_settings";
+let inMemoryInfoSettings: InformasiKeuanganSettings | null = null;
 
 const defaultSettings: InformasiKeuanganSettings = {
   aktifkanAturanPeriodeMasuk: false,
@@ -37,17 +37,9 @@ const defaultSettings: InformasiKeuanganSettings = {
 };
 
 export default function InformasiKeuanganSection() {
-  const [settings, setSettings] = useState<InformasiKeuanganSettings>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        return { ...defaultSettings, ...JSON.parse(saved) };
-      } catch {
-        // fallback
-      }
-    }
-    return defaultSettings;
-  });
+  const [settings, setSettings] = useState<InformasiKeuanganSettings>(() =>
+    inMemoryInfoSettings ? { ...inMemoryInfoSettings } : { ...defaultSettings }
+  );
 
   const [showSavedAlert, setShowSavedAlert] = useState(false);
 
@@ -63,7 +55,7 @@ export default function InformasiKeuanganSection() {
         updated.pembayaranKodeKelompokTagihan = false;
       }
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      inMemoryInfoSettings = updated;
       return updated;
     });
   };
@@ -74,13 +66,13 @@ export default function InformasiKeuanganSection() {
   ) => {
     setSettings((prev) => {
       const updated = { ...prev, [field]: value };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      inMemoryInfoSettings = updated;
       return updated;
     });
   };
 
   const handleSave = () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    inMemoryInfoSettings = { ...settings };
     setShowSavedAlert(true);
     setTimeout(() => {
       setShowSavedAlert(false);

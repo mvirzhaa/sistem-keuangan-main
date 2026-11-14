@@ -1,7 +1,41 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import ComplexTable, { type ColumnDef, type FooterConfig } from "../../../components/tables/ComplexTable";
 import { IoCalendarOutline } from "react-icons/io5";
 import { IoMdCheckmark } from "react-icons/io";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import { ValidationModal } from "../../laporan/tagihan/components/ValidationModal";
+
+const INDONESIAN_MONTH_MAP: Record<string, number> = {
+  januari: 0,
+  februari: 1,
+  maret: 2,
+  april: 3,
+  mei: 4,
+  juni: 5,
+  juli: 6,
+  agustus: 7,
+  september: 8,
+  oktober: 9,
+  nopember: 10,
+  november: 10,
+  desember: 11,
+};
+
+function parseIndonesianDate(dateStr: string): Date | null {
+  if (!dateStr) return null;
+  const trimmed = dateStr.trim();
+  const match = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(trimmed);
+  if (match) {
+    const day = Number(match[1]);
+    const month = INDONESIAN_MONTH_MAP[match[2].toLowerCase()];
+    const year = Number(match[3]);
+    if (month !== undefined) {
+      return new Date(year, month, day, 23, 59, 59, 999);
+    }
+  }
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
 
 // Interface untuk data tagihan formulir
 interface TagihanFormulirItem {
@@ -16,17 +50,28 @@ interface TagihanFormulirItem {
   nominalBayar?: number;
 }
 
+export interface FormulirPaymentData {
+  metodePembayaran: string;
+  tanggalBayar: string;
+  channel: string;
+  totalBayar: string;
+}
+
+const CHANNEL_OPTIONS = [
+  "01 - Bank Syariah Indonesia",
+  "02 - BPRS Amanah Ummah",
+  "03 - Tokopedia",
+  "04 - Bank Amanah Ummah Formulir",
+  "KSR - Kasir BASK UIKA",
+  "MUA - Bank Muamalat",
+  "OVO - OVO",
+];
+
 interface TagihanFormulirTableProps {
   data?: TagihanFormulirItem[];
   loading?: boolean;
-  onBayarTagihan?: (selectedItems: string[], paymentData: PaymentData) => void;
-}
-
-interface PaymentData {
-  metodePembayaran: string;
-  tanggalBayar: string;
-  bank: string;
-  totalBayar: string;
+  submitting?: boolean;
+  onBayarTagihan?: (selectedItems: string[], paymentData: FormulirPaymentData) => Promise<void> | void;
 }
 
 const formatRupiah = (value: number): string => {
@@ -36,8 +81,20 @@ const formatRupiah = (value: number): string => {
   }).format(value);
 };
 
-const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], loading = false, onBayarTagihan }) => {
-  const tableData = Array.isArray(data) ? data : [];
+const getRowPayableAmount = (row: TagihanFormulirItem): number => {
+  if (typeof row.nominalBayar === "number") {
+    return row.nominalBayar;
+  }
+  return Math.max(0, (row.nominal || 0) - (row.nominalPotongan || 0));
+};
+
+const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({
+  data = [],
+  loading = false,
+  submitting = false,
+  onBayarTagihan,
+}) => {
+  const tableData = useMemo(() => (Array.isArray(data) ? data : []), [data]);
   const isEmpty = !tableData.length;
 
   // State untuk baris yang dipilih
@@ -46,13 +103,35 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
   // State untuk form pembayaran
   const [metodePembayaran, setMetodePembayaran] = useState<string>("Kasir BASK UIKA");
   const [tanggalBayar, setTanggalBayar] = useState<string>(new Date().toISOString().split("T")[0]);
-  const [bank, setBank] = useState<string>("");
+  const [channel, setChannel] = useState<string>("");
   const [totalBayar, setTotalBayar] = useState<string>("");
+  const [validationMessage, setValidationMessage] = useState<string | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
 
-  // Hitung total
-  const totalTagihan = data.reduce((sum, item) => sum + item.nominal, 0);
+  // Reset pilihan ketika data pendaftar berubah
+  useEffect(() => {
+    setSelectedRows([]);
+    setTotalBayar("");
+    setShowConfirmModal(false);
+    setValidationMessage(null);
+  }, [tableData]);
+
+  // Hitung total tagihan dari item yang dicentang
+  const totalTagihan = useMemo(() => {
+    return selectedRows.reduce((sum, idx) => {
+      const row = tableData[idx];
+      return row ? sum + getRowPayableAmount(row) : sum;
+    }, 0);
+  }, [selectedRows, tableData]);
+
+  // Sinkronkan Total Bayar dengan Total Tagihan terpilih saat checkbox berubah
+  useEffect(() => {
+    setTotalBayar(totalTagihan > 0 ? String(totalTagihan) : "");
+  }, [totalTagihan]);
+
   const saldoDeposit = 0;
-  const saldoPembayaran = totalBayar ? parseFloat(totalBayar.replace(/[^\d]/g, "")) - totalTagihan + saldoDeposit : 0;
+  const parsedTotalBayar = totalBayar ? parseFloat(totalBayar.replace(/[^\d]/g, "")) || 0 : 0;
+  const saldoPembayaran = Math.max(0, parsedTotalBayar - totalTagihan + saldoDeposit);
 
   // Handle pilih baris
   const handleRowSelect = (index: number) => {
@@ -65,24 +144,43 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
 
   // Handle pilih semua baris
   const handleToggleAll = () => {
-    if (selectedRows.length === data.length && data.length > 0) {
+    if (selectedRows.length === tableData.length && tableData.length > 0) {
       setSelectedRows([]);
     } else {
-      setSelectedRows(Array.from({ length: data.length }, (_, i) => i));
+      setSelectedRows(Array.from({ length: tableData.length }, (_, i) => i));
     }
   };
 
-  // Handle bayar tagihan
+  // Validasi sebelum membuka modal konfirmasi
   const handleBayarTagihan = () => {
+    if (selectedRows.length === 0 || totalTagihan <= 0) {
+      setValidationMessage("Silakan pilih minimal satu tagihan formulir yang akan dibayar.");
+      return;
+    }
+    if (parsedTotalBayar < totalTagihan) {
+      setValidationMessage("Nominal Total Bayar tidak boleh kurang dari Total Tagihan yang dipilih.");
+      return;
+    }
+    setShowConfirmModal(true);
+  };
+
+  // Eksekusi pembayaran setelah user menekan Ya, Bayar
+  const handleConfirmPayment = async () => {
+    const selectedItems = selectedRows
+      .map((index) => tableData[index]?.id)
+      .filter((id): id is string => Boolean(id));
+
     if (onBayarTagihan) {
-      const selectedItems = selectedRows.map((index) => data[index].id);
-      onBayarTagihan(selectedItems, {
+      await onBayarTagihan(selectedItems, {
         metodePembayaran,
         tanggalBayar,
-        bank,
-        totalBayar,
+        channel,
+        totalBayar: String(parsedTotalBayar || totalTagihan),
       });
     }
+    setShowConfirmModal(false);
+    setSelectedRows([]);
+    setTotalBayar("");
   };
 
   // Definisi kolom tabel
@@ -113,7 +211,8 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
       id: "jatuhTempo",
       header: "Jatuh Tempo",
       accessor: (row) => {
-        const isOverdue = new Date(row.jatuhTempo) < new Date();
+        const parsedDate = parseIndonesianDate(row.jatuhTempo);
+        const isOverdue = parsedDate !== null && parsedDate < new Date();
         return <div className={`${isOverdue ? "bg-red-600 text-white text-center py-0.5 px-2 rounded" : ""}`}>{row.jatuhTempo}</div>;
       },
     },
@@ -137,12 +236,33 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
     {
       id: "nominalBayar",
       header: "Nominal Bayar",
-      accessor: (row) => <input type="text" value={formatRupiah(row.nominalBayar || row.nominal - (row.nominalPotongan || 0))} readOnly className="w-full border border-gray-300 rounded px-2 py-1 text-right" />,
+      accessor: (row) => (
+        <input
+          type="text"
+          value={formatRupiah(getRowPayableAmount(row))}
+          readOnly
+          className="w-full border border-gray-300 rounded px-2 py-1 text-right bg-gray-50"
+        />
+      ),
     },
     {
       id: "select",
-      header: <input type="checkbox" checked={selectedRows.length === data.length && data.length > 0} onChange={handleToggleAll} className="form-checkbox h-4 w-4" />,
-      accessor: (_, rowIndex) => <input type="checkbox" checked={selectedRows.includes(rowIndex)} onChange={() => handleRowSelect(rowIndex)} className="form-checkbox h-4 w-4" />,
+      header: (
+        <input
+          type="checkbox"
+          checked={selectedRows.length === tableData.length && tableData.length > 0}
+          onChange={handleToggleAll}
+          className="form-checkbox h-4 w-4 cursor-pointer"
+        />
+      ),
+      accessor: (_, rowIndex) => (
+        <input
+          type="checkbox"
+          checked={selectedRows.includes(rowIndex)}
+          onChange={() => handleRowSelect(rowIndex)}
+          className="form-checkbox h-4 w-4 cursor-pointer"
+        />
+      ),
       width: "50px",
       className: "text-center",
     },
@@ -159,7 +279,7 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
           className: "font-medium",
         },
         {
-          content: <input type="text" value={formatRupiah(totalTagihan)} readOnly className="w-full border border-gray-300 rounded px-2 py-1 text-right" />,
+          content: <input type="text" value={formatRupiah(totalTagihan)} readOnly className="w-full border border-gray-300 rounded px-2 py-1 text-right bg-gray-50 font-semibold" />,
           colSpan: 1,
         },
         {
@@ -177,7 +297,7 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
           className: "font-medium",
         },
         {
-          content: <input type="text" value={formatRupiah(saldoDeposit)} readOnly className="w-full border border-gray-300 rounded px-2 py-1 text-right" />,
+          content: <input type="text" value={formatRupiah(saldoDeposit)} readOnly className="w-full border border-gray-300 rounded px-2 py-1 text-right bg-gray-50" />,
           colSpan: 1,
         },
         {
@@ -191,7 +311,7 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
   // Konten tambahan untuk form pembayaran
   const additionalContent = (
     <div className="mt-4">
-      <div className="grid grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
         <div>
           <select value={metodePembayaran} onChange={(e) => setMetodePembayaran(e.target.value)} className="w-full border border-gray-300 rounded px-2 py-1.5">
             <option value="Kasir BASK UIKA">Kasir BASK UIKA</option>
@@ -204,14 +324,19 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
         </div>
 
         <div>
-          <select value={bank} onChange={(e) => setBank(e.target.value)} className="w-full border border-gray-300 rounded px-2 py-1.5">
-            <option value="">-- Pilih Bank --</option>
+          <select value={channel} onChange={(e) => setChannel(e.target.value)} className="w-full border border-gray-300 rounded px-2 py-1.5">
+            <option value="">-- Pilih Channel --</option>
+            {CHANNEL_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        <div className="col-span-2"></div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="hidden sm:block sm:col-span-2"></div>
         <div>
           <div className="flex justify-between items-center mb-2">
             <div className="font-medium">Total Bayar</div>
@@ -223,6 +348,7 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
                   const value = e.target.value.replace(/[^\d]/g, "");
                   setTotalBayar(value);
                 }}
+                placeholder="0"
                 className="w-full border border-gray-300 rounded px-2 py-1 text-right"
               />
             </div>
@@ -231,7 +357,7 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
           <div className="flex justify-between items-center">
             <div className="font-medium">Saldo Pembayaran</div>
             <div className="w-3/5 ml-2">
-              <input type="text" value={formatRupiah(saldoPembayaran)} readOnly className="w-full border border-gray-300 rounded px-2 py-1 text-right" />
+              <input type="text" value={formatRupiah(saldoPembayaran)} readOnly className="w-full border border-gray-300 rounded px-2 py-1 text-right bg-gray-50" />
             </div>
           </div>
         </div>
@@ -242,7 +368,12 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
   return (
     <div>
       <div className="flex justify-end mb-4">
-        <button onClick={handleBayarTagihan} className={`bg-green-600 text-white py-2 px-4 rounded uppercase font-medium hover:bg-green-700 transition-colors ${isEmpty ? "hidden" : ""}`} disabled={isEmpty}>
+        <button
+          type="button"
+          onClick={handleBayarTagihan}
+          className={`bg-green-600 text-white py-2 px-4 rounded uppercase font-medium hover:bg-green-700 transition-colors cursor-pointer ${isEmpty || submitting ? "hidden" : ""}`}
+          disabled={isEmpty || submitting}
+        >
           <IoMdCheckmark className="inline-block mr-2" />
           Bayar Tagihan Formulir
         </button>
@@ -256,6 +387,25 @@ const TagihanFormulirTable: React.FC<TagihanFormulirTableProps> = ({ data = [], 
         emptyMessage={loading ? "Memuat data..." : "Tidak ada data tagihan formulir"}
         footer={!isEmpty ? footer : []}
         additionalContent={!isEmpty ? additionalContent : null}
+      />
+
+      <ValidationModal
+        isOpen={Boolean(validationMessage)}
+        onClose={() => setValidationMessage(null)}
+        title="Perhatian"
+        message={validationMessage || ""}
+      />
+
+      <KonfirmasiModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={handleConfirmPayment}
+        title="Konfirmasi Pembayaran"
+        message={`Apakah Anda yakin ingin memproses pembayaran ${selectedRows.length} tagihan formulir sebesar Rp ${formatRupiah(totalTagihan)}?`}
+        cancelText="Tidak"
+        confirmText="Ya, Bayar"
+        confirmVariant="primary"
+        loading={submitting}
       />
     </div>
   );

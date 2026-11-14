@@ -17,17 +17,8 @@ export default function MonitoringUktPage() {
   document.title = "Monitoring UKT";
   const navigate = useNavigate();
 
-  // State data Monitoring UKT dari Mock JSON API (dengan cache localStorage)
-  const [uktData, setUktData] = useState<MonitoringUktData[]>(() => {
-    try {
-      const cached = localStorage.getItem("cached_monitoring_ukt");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // State data Monitoring UKT dari Mock API
+  const [uktData, setUktData] = useState<MonitoringUktData[]>([]);
 
   const [filters, setFilters] = useState<FilterValues>({
     penerima: "Mahasiswa",
@@ -59,9 +50,6 @@ export default function MonitoringUktPage() {
 
       if (list.length > 0) {
         setUktData(list);
-        try {
-          localStorage.setItem("cached_monitoring_ukt", JSON.stringify(list));
-        } catch {}
       } else if (retryCount < 2) {
         setTimeout(() => fetchUktData(retryCount + 1), 600);
       }
@@ -117,11 +105,57 @@ export default function MonitoringUktPage() {
 
   // Filtered dataset
   const filteredData = useMemo(() => {
+    const isAllFilter = (val?: string) => !val || val.startsWith("-- Semua");
     let result = [...uktData];
+
+    // Filter berdasarkan Penerima (Mahasiswa / Pendaftar)
+    if (!isAllFilter(filters.penerima)) {
+      result = result.filter((item) => {
+        const jenisPenerima = (item as { jenisPenerima?: string }).jenisPenerima;
+        if (!jenisPenerima) return true;
+        return jenisPenerima.toLowerCase() === filters.penerima.toLowerCase();
+      });
+    }
+
+    // Filter berdasarkan Periode Masuk
+    if (!isAllFilter(filters.periodeMasuk)) {
+      result = result.filter((item) => {
+        const periodeMasuk = (item as { periodeMasuk?: string }).periodeMasuk;
+        if (!periodeMasuk) return true;
+        return periodeMasuk.toLowerCase() === filters.periodeMasuk.toLowerCase();
+      });
+    }
+
+    // Filter berdasarkan Gelombang
+    if (!isAllFilter(filters.gelombang)) {
+      result = result.filter((item) => {
+        const gelombang = (item as { gelombang?: string }).gelombang;
+        if (!gelombang) return true;
+        return gelombang.toLowerCase() === filters.gelombang.toLowerCase();
+      });
+    }
+
+    // Filter berdasarkan Jalur Pendaftaran
+    if (!isAllFilter(filters.jalurPendaftaran)) {
+      result = result.filter((item) => {
+        const jalurPendaftaran = (item as { jalurPendaftaran?: string }).jalurPendaftaran;
+        if (!jalurPendaftaran) return true;
+        return jalurPendaftaran.toLowerCase() === filters.jalurPendaftaran.toLowerCase();
+      });
+    }
+
+    // Filter berdasarkan Sistem Kuliah
+    if (!isAllFilter(filters.sistemKuliah)) {
+      result = result.filter((item) => {
+        const sistemKuliah = (item as { sistemKuliah?: string }).sistemKuliah;
+        if (!sistemKuliah) return true;
+        return sistemKuliah.toLowerCase() === filters.sistemKuliah.toLowerCase();
+      });
+    }
 
     // Filter berdasarkan Program Studi dari FilterCard
     if (
-      filters.programStudi &&
+      !isAllFilter(filters.programStudi) &&
       filters.programStudi !== "Universitas Ibn Khaldun"
     ) {
       result = result.filter((item) =>
@@ -132,10 +166,7 @@ export default function MonitoringUktPage() {
     }
 
     // Filter berdasarkan Kelompok UKT dari FilterCard
-    if (
-      filters.kelompokUkt &&
-      filters.kelompokUkt !== "-- Semua Kelompok UKT --"
-    ) {
+    if (!isAllFilter(filters.kelompokUkt)) {
       result = result.filter(
         (item) =>
           item.kelompokUkt.toLowerCase() === filters.kelompokUkt.toLowerCase(),
@@ -191,7 +222,7 @@ export default function MonitoringUktPage() {
       <div className="container shadow-lg rounded border-t-emerald-600 border-t-4 p-4 bg-white">
         <div className="flex flex-col sm:flex-row space-x-0 sm:space-x-4 mb-4">
           <Dropdown
-            options={["-- Semua --", "Program Studi", "Kelompok UKT"]}
+            options={["-- Semua --", "Program Studi", "Kelompok UKT", "Kuota"]}
             value={searchCategory}
             onChange={(val) => setSearchCategory(val)}
             className="w-full sm:w-44 mb-2 sm:mb-0 text-xs"

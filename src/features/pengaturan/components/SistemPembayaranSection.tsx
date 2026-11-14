@@ -7,9 +7,6 @@ import {
 } from "react-icons/io5";
 import Toggle from "../../../components/inputs/Toggle";
 
-const EDUFIN_STORAGE_KEY = "pengaturan_sistem_pembayaran_edufin";
-const SIMPONI_STORAGE_KEY = "pengaturan_sistem_pembayaran_simponi";
-
 interface EduFinSettings {
   active: boolean;
   modeEnvironment: string;
@@ -145,33 +142,20 @@ function CustomDropdown({
   );
 }
 
+let inMemoryEdufinSettings: EduFinSettings = { ...defaultEdufin };
+let inMemorySimponiSettings: SimponiSettings = { ...defaultSimponi };
+
 export default function SistemPembayaranSection() {
   const [isEdufinOpen, setIsEdufinOpen] = useState(false);
   const [isSimponiOpen, setIsSimponiOpen] = useState(false);
 
-  const [edufin, setEdufin] = useState<EduFinSettings>(() => {
-    const saved = localStorage.getItem(EDUFIN_STORAGE_KEY);
-    if (saved) {
-      try {
-        return { ...defaultEdufin, ...JSON.parse(saved) };
-      } catch {
-        // fallback
-      }
-    }
-    return defaultEdufin;
-  });
+  const [edufin, setEdufin] = useState<EduFinSettings>(() => ({
+    ...inMemoryEdufinSettings,
+  }));
 
-  const [simponi, setSimponi] = useState<SimponiSettings>(() => {
-    const saved = localStorage.getItem(SIMPONI_STORAGE_KEY);
-    if (saved) {
-      try {
-        return { ...defaultSimponi, ...JSON.parse(saved) };
-      } catch {
-        // fallback
-      }
-    }
-    return defaultSimponi;
-  });
+  const [simponi, setSimponi] = useState<SimponiSettings>(() => ({
+    ...inMemorySimponiSettings,
+  }));
 
   const [edufinSavedAlert, setEdufinSavedAlert] = useState(false);
   const [simponiSavedAlert, setSimponiSavedAlert] = useState(false);
@@ -181,11 +165,11 @@ export default function SistemPembayaranSection() {
     setEdufin((prev) => {
       const nextActive = !prev.active;
       const updated = { ...prev, active: nextActive };
-      localStorage.setItem(EDUFIN_STORAGE_KEY, JSON.stringify(updated));
+      inMemoryEdufinSettings = updated;
       if (nextActive) {
         setSimponi((simPrev) => {
           const simUpdated = { ...simPrev, active: false };
-          localStorage.setItem(SIMPONI_STORAGE_KEY, JSON.stringify(simUpdated));
+          inMemorySimponiSettings = simUpdated;
           return simUpdated;
         });
       }
@@ -197,11 +181,11 @@ export default function SistemPembayaranSection() {
     setSimponi((prev) => {
       const nextActive = !prev.active;
       const updated = { ...prev, active: nextActive };
-      localStorage.setItem(SIMPONI_STORAGE_KEY, JSON.stringify(updated));
+      inMemorySimponiSettings = updated;
       if (nextActive) {
         setEdufin((eduPrev) => {
           const eduUpdated = { ...eduPrev, active: false };
-          localStorage.setItem(EDUFIN_STORAGE_KEY, JSON.stringify(eduUpdated));
+          inMemoryEdufinSettings = eduUpdated;
           return eduUpdated;
         });
       }
@@ -212,7 +196,7 @@ export default function SistemPembayaranSection() {
   const handleEdufinChange = (field: keyof EduFinSettings, val: any) => {
     setEdufin((prev) => {
       const updated = { ...prev, [field]: val };
-      localStorage.setItem(EDUFIN_STORAGE_KEY, JSON.stringify(updated));
+      inMemoryEdufinSettings = updated;
       return updated;
     });
   };
@@ -220,19 +204,19 @@ export default function SistemPembayaranSection() {
   const handleSimponiChange = (field: keyof SimponiSettings, val: any) => {
     setSimponi((prev) => {
       const updated = { ...prev, [field]: val };
-      localStorage.setItem(SIMPONI_STORAGE_KEY, JSON.stringify(updated));
+      inMemorySimponiSettings = updated;
       return updated;
     });
   };
 
   const handleSaveEdufin = () => {
-    localStorage.setItem(EDUFIN_STORAGE_KEY, JSON.stringify(edufin));
+    inMemoryEdufinSettings = { ...edufin };
     setEdufinSavedAlert(true);
     setTimeout(() => setEdufinSavedAlert(false), 3000);
   };
 
   const handleSaveSimponi = () => {
-    localStorage.setItem(SIMPONI_STORAGE_KEY, JSON.stringify(simponi));
+    inMemorySimponiSettings = { ...simponi };
     setSimponiSavedAlert(true);
     setTimeout(() => setSimponiSavedAlert(false), 3000);
   };

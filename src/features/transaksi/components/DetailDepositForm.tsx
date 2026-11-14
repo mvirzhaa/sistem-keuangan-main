@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { IoCalendarOutline } from "react-icons/io5";
 import Dropdown from "../../../components/inputs/Dropdown";
-import DatePicker from "../../../components/inputs/DatePicker";
-import { apiService } from "../../../common/services/apiService";
+import { operasionalApi } from "../../operasional/services/operasional.api";
+import { MOCK_MAHASISWA_TRANSAKSI } from "../constants/mockTransaksi";
+import { MOCK_PENDAFTAR } from "../../operasional/constants/mockOperasional";
 
 export interface DetailDepositFormData {
   kodeDeposit?: string;
@@ -14,27 +16,31 @@ export interface DetailDepositFormData {
   metodePembayaran: string;
   channel: string;
   nominal: number;
+  posisiTransaksi?: string;
+  eksekutor?: string;
   uraian: string;
   dokumenPendukung?: string;
 }
 
 interface DetailDepositFormProps {
   initialData?: Partial<DetailDepositFormData>;
+  isEdit?: boolean;
   onSubmit?: (data: DetailDepositFormData) => void;
   onValidationError?: () => void;
   onChange?: (data: DetailDepositFormData) => void;
   formId?: string;
 }
 
-const getTodayDefaultDate = () => {
-  const today = new Date();
-  const yyyy = today.getFullYear();
-  const mm = String(today.getMonth() + 1).padStart(2, "0");
-  const dd = String(today.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
+const formatDateDDMMYYYY = (isoDate?: string): string => {
+  if (!isoDate) return "";
+  const parts = isoDate.split("-");
+  if (parts.length === 3 && parts[0].length === 4) {
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+  return isoDate;
 };
 
-const penerimaOptions = ["Mahasiswa", "Dosen", "Karyawan"];
+const penerimaOptions = ["Mahasiswa", "Pendaftar"];
 const periodeOptions = [
   "-- Pilih Periode --",
   "2026 Ganjil",
@@ -47,6 +53,7 @@ const periodeOptions = [
 const metodePembayaranOptions = [
   "-- Pilih Metode Pembayaran --",
   "Kasir BASK UIKA",
+  "EduFin",
   "Bank Syariah Indonesia",
   "Deposit",
   "Cash",
@@ -57,7 +64,10 @@ const metodePembayaranOptions = [
 ];
 const channelOptions = [
   "-- Pilih Channel --",
+  "Kasir BASK UIKA",
+  "BPRS Amanah Ummah",
   "Bank Syariah Indonesia",
+  "Bank Muamalat",
   "Bank BNI",
   "Bank Mandiri",
   "Bank BSI",
@@ -65,24 +75,25 @@ const channelOptions = [
   "Tokopedia",
 ];
 
-const fallbackStudents = [
-  { nim: "231106040904", nama: "RIANDI SIDDIK HARAHAP" },
-  { nim: "251106050012", nama: "Bima Mahardika" },
-  { nim: "251106050024", nama: "MUHAMMAD LANTANG ASY'ARI" },
-  { nim: "221104011915", nama: "ANGGA IRAWAN" },
-  { nim: "221104021745", nama: "ENRICO SULTAN FAATHIR" },
-  { nim: "242103022158", nama: "SYARIFUDDIN" },
-  { nim: "211102010735", nama: "RADEN RENA AMELIA" },
-  { nim: "251106040016", nama: "DEFFA SAPTA NUGRAHA" },
-];
+const fallbackStudents = MOCK_MAHASISWA_TRANSAKSI.map((s) => ({
+  nim: s.nim,
+  nama: s.nama,
+}));
+
+const fallbackPendaftar = MOCK_PENDAFTAR.map((p) => ({
+  nim: p.idPendaftar,
+  nama: p.nama,
+}));
 
 const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
   initialData = {},
+  isEdit = false,
   onSubmit,
   onValidationError,
   onChange,
   formId = "detail-deposit-form",
 }) => {
+  const dateInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState<DetailDepositFormData>({
     kodeDeposit: "Generate Otomatis",
     penerima: "Mahasiswa",
@@ -94,6 +105,8 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
     metodePembayaran: "-- Pilih Metode Pembayaran --",
     channel: "-- Pilih Channel --",
     nominal: 0,
+    posisiTransaksi: "Masuk",
+    eksekutor: "Kasir BASK UIKA",
     uraian: "",
     dokumenPendukung: "",
     ...initialData,
@@ -113,7 +126,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
   useEffect(() => {
     const fetchStudents = async () => {
       try {
-        const res = await apiService.get<any[]>("/students");
+        const res = await operasionalApi.getStudents();
         if (res && res.data && res.data.length > 0) {
           const list = res.data.map((s) => ({
             nim: s.nim || "",
@@ -135,6 +148,18 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
   }, [formData, onChange]);
 
   const handleChange = (field: keyof DetailDepositFormData, value: any) => {
+    if (field === "penerima") {
+      setFormData((prev) => ({
+        ...prev,
+        penerima: value,
+        nim: "",
+        nama: "",
+        mahasiswaText: "",
+      }));
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (field === "periode" && value !== "-- Pilih Periode --") {
       setErrors((prev) => ({ ...prev, periode: false }));
@@ -158,7 +183,8 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
       return;
     }
     const q = val.toLowerCase();
-    const matches = studentList.filter(
+    const activeSource = formData.penerima === "Pendaftar" ? fallbackPendaftar : studentList;
+    const matches = activeSource.filter(
       (s) => s.nim.toLowerCase().includes(q) || s.nama.toLowerCase().includes(q)
     );
     setSuggestions(matches.slice(0, 8));
@@ -204,39 +230,42 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
   return (
     <form id={formId} onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
       {/* Kolom Kiri */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         {/* Kode Deposit */}
-        <div className="flex items-center">
-          <label className="w-36 text-sm font-semibold text-blue-600 shrink-0">
+        <div className="flex items-center pb-3 border-b border-gray-100">
+          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
             Kode Deposit
           </label>
           <div className="flex-1">
-            <span className="text-sm text-gray-700 font-medium">
+            <span className="text-sm text-gray-800 font-medium">
               {formData.kodeDeposit || "Generate Otomatis"}
             </span>
           </div>
         </div>
 
-        {/* Penerima */}
-        <div className="flex items-center">
-          <label className="w-36 text-sm font-semibold text-blue-600 shrink-0">
-            Penerima<span className="text-red-500">*</span>
-          </label>
-          <div className="flex-1">
-            <Dropdown
-              options={penerimaOptions}
-              value={formData.penerima}
-              defaultValue={formData.penerima}
-              onChange={(value) => handleChange("penerima", value)}
-              className="w-full text-xs"
-            />
+        {/* Penerima (hanya tampil di mode tambah baru) */}
+        {!isEdit && (
+          <div className="flex items-center pb-3 border-b border-gray-100">
+            <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+              Penerima<span className="text-red-500">*</span>
+            </label>
+            <div className="flex-1">
+              <Dropdown
+                options={penerimaOptions}
+                value={formData.penerima}
+                defaultValue={formData.penerima}
+                onChange={(value) => handleChange("penerima", value)}
+                className="w-full text-xs"
+              />
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Mahasiswa */}
-        <div className="flex items-center relative">
-          <label className="w-36 text-sm font-semibold text-blue-600 shrink-0">
-            Mahasiswa<span className="text-red-500">*</span>
+        {/* Mahasiswa / Pendaftar */}
+        <div className="flex items-center relative pb-3 border-b border-gray-100">
+          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+            {formData.penerima === "Pendaftar" ? "Pendaftar" : "Mahasiswa"}
+            <span className="text-red-500">*</span>
           </label>
           <div className="flex-1 relative">
             <input
@@ -246,7 +275,9 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
               onFocus={() => {
                 if (formData.mahasiswaText.trim()) setShowSuggestions(true);
               }}
-              placeholder="Cari Mahasiswa"
+              placeholder={
+                formData.penerima === "Pendaftar" ? "Cari Pendaftar" : "Cari Mahasiswa"
+              }
               className={`w-full rounded px-3 py-2 text-xs focus:outline-none bg-white transition-colors ${
                 errors.mahasiswa
                   ? "border border-red-500 ring-1 ring-red-500"
@@ -271,22 +302,39 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
         </div>
 
         {/* Tgl. Deposit */}
-        <div className="flex items-center">
-          <label className="w-36 text-sm font-semibold text-blue-600 shrink-0">
+        <div className="flex items-center pb-3 border-b border-gray-100">
+          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
             Tgl. Deposit
           </label>
           <div className="flex-1">
-            <DatePicker
-              value={formData.tglDeposit}
-              onChange={(value) => handleChange("tglDeposit", value)}
-              className="w-full text-xs"
-            />
+            <div
+              onClick={() => dateInputRef.current?.showPicker?.()}
+              className="relative flex items-center border border-gray-300 rounded overflow-hidden bg-white cursor-pointer"
+            >
+              <span className="bg-gray-100 border-r border-gray-300 px-2.5 py-2 text-gray-600 flex items-center justify-center shrink-0">
+                <IoCalendarOutline className="text-sm" />
+              </span>
+              <span
+                className={`px-3 py-2 text-xs flex-1 ${
+                  formData.tglDeposit ? "text-gray-800" : "text-gray-400"
+                }`}
+              >
+                {formData.tglDeposit ? formatDateDDMMYYYY(formData.tglDeposit) : "dd-mm-yyyy"}
+              </span>
+              <input
+                ref={dateInputRef}
+                type="date"
+                value={formData.tglDeposit}
+                onChange={(e) => handleChange("tglDeposit", e.target.value)}
+                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+              />
+            </div>
           </div>
         </div>
 
         {/* Periode */}
-        <div className="flex items-center">
-          <label className="w-36 text-sm font-semibold text-blue-600 shrink-0">
+        <div className="flex items-center pb-3 border-b border-gray-100">
+          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
             Periode<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
@@ -300,12 +348,9 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
             />
           </div>
         </div>
-      </div>
 
-      {/* Kolom Kanan */}
-      <div className="space-y-4">
         {/* Metode Pembayaran */}
-        <div className="flex items-center">
+        <div className="flex items-center pb-3 border-b border-gray-100">
           <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
             Metode Pembayaran<span className="text-red-500">*</span>
           </label>
@@ -322,7 +367,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
         </div>
 
         {/* Channel */}
-        <div className="flex items-center">
+        <div className="flex items-center pb-3 border-b border-gray-100 md:border-b-0">
           <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
             Channel
           </label>
@@ -336,9 +381,12 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
             />
           </div>
         </div>
+      </div>
 
+      {/* Kolom Kanan */}
+      <div className="space-y-3">
         {/* Nominal */}
-        <div className="flex items-center">
+        <div className="flex items-center pb-3 border-b border-gray-100">
           <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
             Nominal<span className="text-red-500">*</span>
           </label>
@@ -348,7 +396,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
               value={formData.nominal === 0 ? "" : formData.nominal}
               onChange={(e) => handleChange("nominal", Number(e.target.value) || 0)}
               placeholder="0"
-              className={`w-full rounded px-3 py-2 text-xs focus:outline-none bg-white transition-colors ${
+              className={`w-full rounded px-3 py-2 text-xs text-right focus:outline-none bg-white transition-colors ${
                 errors.nominal
                   ? "border border-red-500 ring-1 ring-red-500"
                   : "border border-gray-300 focus:ring-1 focus:ring-blue-500"
@@ -357,8 +405,32 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
           </div>
         </div>
 
+        {/* Posisi Transaksi */}
+        <div className="flex items-center pb-3 border-b border-gray-100">
+          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+            Posisi Transaksi
+          </label>
+          <div className="flex-1">
+            <span className="text-sm text-gray-800">
+              {formData.posisiTransaksi || "Masuk"}
+            </span>
+          </div>
+        </div>
+
+        {/* Eksekutor */}
+        <div className="flex items-center pb-3 border-b border-gray-100">
+          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+            Eksekutor
+          </label>
+          <div className="flex-1">
+            <span className="text-sm text-gray-800">
+              {formData.eksekutor || "Kasir BASK UIKA"}
+            </span>
+          </div>
+        </div>
+
         {/* Uraian */}
-        <div className="flex items-start">
+        <div className="flex items-start pb-3 border-b border-gray-100">
           <label className="w-40 text-sm font-semibold text-blue-600 shrink-0 pt-2">
             Uraian
           </label>

@@ -118,7 +118,7 @@ export default function LoginPage() {
             {/* Title & Subtitle */}
             <div className="mb-7">
               <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-                Sistem Keuangan
+                Sistem Keuangan Mahasiswa
               </h1>
               <p className="text-gray-500 text-sm mt-1.5">
                 Masuk ke akun Anda untuk melanjutkan

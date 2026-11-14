@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { IoMdArrowDropdown, IoMdArrowDropright } from "react-icons/io";
-import { BiCheckCircle, BiPencil } from "react-icons/bi";
+import { BiPencil } from "react-icons/bi";
 
 // Tipe data untuk item kolom kode pembayaran
 interface TagihanColumn {
@@ -109,7 +109,7 @@ const TagihanPendaftarTable: React.FC<TagihanPendaftarTableProps> = ({
 
             {/* Actions column */}
             <td className="border border-slate-300 p-1 text-center">
-              {item.type !== "program" && (onDetail || onGenerate) && (
+              {(onDetail || onGenerate) && (
                 <button
                   type="button"
                   onClick={(e) => {

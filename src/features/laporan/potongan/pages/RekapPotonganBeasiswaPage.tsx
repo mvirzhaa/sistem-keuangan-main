@@ -18,6 +18,7 @@ import {
   exportRekapPotonganBeasiswaToPdf,
   exportRekapPotonganBeasiswaToExcel,
 } from "../utils/exportLaporanPotongan";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function RekapPotonganBeasiswaPage() {
   document.title =
@@ -33,6 +34,9 @@ export default function RekapPotonganBeasiswaPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<RekapPotonganBeasiswaRowData[]>(
+    [],
+  );
 
   const formatRupiah = (num: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -42,145 +46,21 @@ export default function RekapPotonganBeasiswaPage() {
     }).format(num);
   };
 
-  // Mock data for Rekap Potongan / Beasiswa
-  const getMockData = (): RekapPotonganBeasiswaRowData[] => {
-    const rawData: RekapPotonganBeasiswaRowData[] = [
-      {
-        no: 1,
-        namaPotongan: "Potongan Hafidz Al-Qur'an 30 Juz",
-        jenis: "Potongan",
-        rekanan: "Internal UIKA Bogor",
-        periodeAwal: "2024/2025 Ganjil",
-        periodeAkhir: "2024/2025 Genap",
-        nominal: 2500000,
-        persentase: "50%",
-        anggaran: 105000000,
-        digunakan: 85000000,
-        jumlahPenerima: 42,
-        totalNominal: 105000000,
-      },
-      {
-        no: 2,
-        namaPotongan: "Potongan Alumni UIKA & Keluarga",
-        jenis: "Potongan",
-        rekanan: "Internal UIKA Bogor",
-        periodeAwal: "2024/2025 Ganjil",
-        periodeAkhir: "2024/2025 Genap",
-        nominal: 1000000,
-        persentase: "20%",
-        anggaran: 85000000,
-        digunakan: 70000000,
-        jumlahPenerima: 85,
-        totalNominal: 85000000,
-      },
-      {
-        no: 3,
-        namaPotongan: "Beasiswa KIP Kuliah Kemendikbud",
-        jenis: "Beasiswa",
-        rekanan: "Kemendikbudristek (KIP-K)",
-        periodeAwal: "2023/2024 Ganjil",
-        periodeAkhir: "2024/2025 Genap",
-        nominal: 4500000,
-        persentase: "100%",
-        anggaran: 810000000,
-        digunakan: 720000000,
-        jumlahPenerima: 180,
-        totalNominal: 810000000,
-      },
-      {
-        no: 4,
-        namaPotongan: "Beasiswa BAZNAS Cendekia",
-        jenis: "Beasiswa",
-        rekanan: "BAZNAS RI",
-        periodeAwal: "2024/2025 Ganjil",
-        periodeAkhir: "2024/2025 Genap",
-        nominal: 4000000,
-        persentase: "75%",
-        anggaran: 140000000,
-        digunakan: 120000000,
-        jumlahPenerima: 35,
-        totalNominal: 140000000,
-      },
-      {
-        no: 5,
-        namaPotongan: "Potongan Prestasi Akademik & Tahfidz",
-        jenis: "Potongan",
-        rekanan: "Internal UIKA Bogor",
-        periodeAwal: "2024/2025 Ganjil",
-        periodeAkhir: "2024/2025 Genap",
-        nominal: 1500000,
-        persentase: "30%",
-        anggaran: 90000000,
-        digunakan: 65000000,
-        jumlahPenerima: 60,
-        totalNominal: 90000000,
-      },
-      {
-        no: 6,
-        namaPotongan: "Beasiswa Bank Syariah Indonesia (BSI)",
-        jenis: "Beasiswa",
-        rekanan: "Bank Syariah Indonesia (BSI)",
-        periodeAwal: "2024/2025 Ganjil",
-        periodeAkhir: "2024/2025 Genap",
-        nominal: 3500000,
-        persentase: "60%",
-        anggaran: 175000000,
-        digunakan: 150000000,
-        jumlahPenerima: 50,
-        totalNominal: 175000000,
-      },
-      {
-        no: 7,
-        namaPotongan: "Beasiswa Pemda Jabar Juara",
-        jenis: "Beasiswa",
-        rekanan: "Pemerintah Provinsi Jawa Barat",
-        periodeAwal: "2024/2025 Ganjil",
-        periodeAkhir: "2024/2025 Genap",
-        nominal: 5000000,
-        persentase: "100%",
-        anggaran: 200000000,
-        digunakan: 180000000,
-        jumlahPenerima: 40,
-        totalNominal: 200000000,
-      },
-      {
-        no: 8,
-        namaPotongan: "Beasiswa Yayasan Pendidikan Islam Ibn Khaldun",
-        jenis: "Beasiswa",
-        rekanan: "Yayasan Pendidikan Islam Ibn Khaldun",
-        periodeAwal: "2024/2025 Ganjil",
-        periodeAkhir: "2024/2025 Genap",
-        nominal: 3000000,
-        persentase: "50%",
-        anggaran: 195000000,
-        digunakan: 160000000,
-        jumlahPenerima: 65,
-        totalNominal: 195000000,
-      },
-    ];
-
-    return rawData
-      .filter((item) => {
-        if (
-          jenisPotongan &&
-          jenisPotongan !== "Semua" &&
-          item.jenis !== jenisPotongan
-        ) {
-          return false;
-        }
-        if (
-          rekanan &&
-          rekanan !== "-- Pilih Rekanan --" &&
-          item.rekanan !== rekanan
-        ) {
-          return false;
-        }
-        return true;
-      })
-      .map((item, idx) => ({ ...item, no: idx + 1 }));
+  // Ambil data rekap potongan/beasiswa terfilter dari service layer
+  const fetchReportData = async (): Promise<RekapPotonganBeasiswaRowData[]> => {
+    const res = await laporanApi.getRekapPotonganBeasiswa({
+      jenisPotongan,
+      rekanan,
+      periodeAwal,
+      periodeAkhir,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -190,7 +70,7 @@ export default function RekapPotonganBeasiswaPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportRekapPotonganBeasiswaToPdf({
@@ -351,7 +231,7 @@ export default function RekapPotonganBeasiswaPage() {
           periodeAwal={periodeAwal}
           periodeAkhir={periodeAkhir}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

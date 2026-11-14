@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   IoChevronBack,
   IoChevronForward,
@@ -11,16 +11,19 @@ import {
 import { IoMdSearch } from "react-icons/io";
 import { ROUTES } from "../../../common/routes/routes";
 import transaksiApi, { type TagihanItemData } from "../services/transaksi.api";
+import { MOCK_MAHASISWA_TRANSAKSI } from "../constants/mockTransaksi";
+import { MOCK_PENDAFTAR } from "../../operasional/constants/mockOperasional";
+import InformasiModal from "../../../components/modal/InformasiModal";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 
-// Opsi Mahasiswa untuk auto-suggest
-const defaultStudentList = [
-  { nim: "261107010010", nama: "ZHAHRA TUSIFA", prodi: "S1 - Kesehatan Masyarakat" },
-  { nim: "231106051399", nama: "ZIYAD RAIS", prodi: "S1 - Teknik Informatika" },
-  { nim: "241203010997", nama: "LISKA FARIANDI DWIPUTRO", prodi: "S1 - Manajemen" },
-  { nim: "221105010088", nama: "ANISA PUTRI", prodi: "S1 - Akuntansi" },
-  { nim: "211105010366", nama: "AHMAD NABIL MUASSYAF KAMIL", prodi: "S1 - Teknik Informatika" },
-  { nim: "231106040904", nama: "RIANDI SIDDIK HARAHAP", prodi: "S1 - Teknik Informatika" },
-];
+// Opsi Mahasiswa untuk auto-suggest (15 items dari constants)
+const defaultStudentList = MOCK_MAHASISWA_TRANSAKSI;
+
+const defaultPendaftarList = MOCK_PENDAFTAR.map((p) => ({
+  nim: p.idPendaftar,
+  nama: p.nama,
+  prodi: p.prodi,
+}));
 
 const jenisTagihanOptions = [
   "-- Pilih Jenis Tagihan --",
@@ -103,12 +106,17 @@ function CustomDatePicker({
 export default function DataTagihanPage() {
   document.title = "Transaksi - Data Tagihan";
   const navigate = useNavigate();
+  const location = useLocation();
+  const initialPenerima =
+    (location.state as { penerima?: string } | null)?.penerima === "Pendaftar"
+      ? "Pendaftar"
+      : "Mahasiswa";
 
   // Sidebar toggle state
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [searchKode, setSearchKode] = useState<string>("");
 
-  // Mahasiswa Autocomplete State
+  // Mahasiswa / Pendaftar Autocomplete State
   const [mahasiswaInput, setMahasiswaInput] = useState<string>("");
   const [selectedMahasiswa, setSelectedMahasiswa] = useState<{
     nim: string;
@@ -118,7 +126,7 @@ export default function DataTagihanPage() {
   const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
 
   // Form Fields State - Periode diberi default "2026 Ganjil" sesuai gambar
-  const [penerima, setPenerima] = useState<string>("Mahasiswa");
+  const [penerima, setPenerima] = useState<string>(initialPenerima);
   const [tglTagihan, setTglTagihan] = useState<string>("");
   const [periode, setPeriode] = useState<string>("2026 Ganjil");
   const [bulan, setBulan] = useState<string>("-- Pilih Bulan --");
@@ -135,11 +143,19 @@ export default function DataTagihanPage() {
   const [tglAkhirDispensasi, setTglAkhirDispensasi] = useState<string>("");
 
   const [saving, setSaving] = useState<boolean>(false);
-  const [errorMsg, setErrorMsg] = useState<string>("");
   const [successMsg, setSuccessMsg] = useState<string>("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState<boolean>(false);
+  const [infoModalMessage, setInfoModalMessage] = useState<string>(
+    "Mohon mengisi isian yang bergaris merah"
+  );
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState<boolean>(false);
 
-  // Filter student suggestions
-  const filteredStudents = defaultStudentList.filter(
+  const isPendaftar = penerima === "Pendaftar";
+  const recipientSourceList = isPendaftar ? defaultPendaftarList : defaultStudentList;
+
+  // Filter suggestions
+  const filteredStudents = recipientSourceList.filter(
     (s) =>
       s.nama.toLowerCase().includes(mahasiswaInput.toLowerCase()) ||
       s.nim.toLowerCase().includes(mahasiswaInput.toLowerCase()),
@@ -153,33 +169,48 @@ export default function DataTagihanPage() {
     setSelectedMahasiswa(student);
     setMahasiswaInput(`${student.nim} - ${student.nama}`);
     setShowSuggestions(false);
+    setFieldErrors((prev) => ({ ...prev, mahasiswa: false }));
   };
 
-  // Simpan data tagihan baru
-  const handleSubmit = async (e?: React.FormEvent) => {
+  // Validasi form lalu buka KonfirmasiModal jika valid
+  const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    setErrorMsg("");
     setSuccessMsg("");
 
-    // Validasi
-    if (!mahasiswaInput.trim()) {
-      setErrorMsg("Mahasiswa wajib diisi.");
-      return;
-    }
-    if (!jenisTagihan || jenisTagihan === "-- Pilih Jenis Tagihan --") {
-      setErrorMsg("Jenis Tagihan wajib dipilih.");
-      return;
-    }
     const nominalNum = parseFloat(nominal.replace(/\D/g, ""));
-    if (isNaN(nominalNum) || nominalNum <= 0) {
-      setErrorMsg("Nominal tagihan wajib diisi angka valid lebih dari 0.");
+    const errors: Record<string, boolean> = {
+      penerima: !penerima.trim(),
+      mahasiswa: !mahasiswaInput.trim(),
+      periode: !periode.trim(),
+      jenisTagihan: !jenisTagihan || jenisTagihan === "-- Pilih Jenis Tagihan --",
+      cicilan: !cicilan.trim(),
+      nominal: isNaN(nominalNum) || nominalNum <= 0,
+      denda: denda.trim() === "" || isNaN(Number(denda)),
+      potonganLangsung: potonganLangsung.trim() === "" || isNaN(Number(potonganLangsung)),
+    };
+
+    const hasError = Object.values(errors).some(Boolean);
+    if (hasError) {
+      setFieldErrors(errors);
+      setInfoModalMessage("Mohon mengisi isian yang bergaris merah");
+      setIsInfoModalOpen(true);
       return;
     }
 
+    setFieldErrors({});
+    setIsConfirmModalOpen(true);
+  };
+
+  // Eksekusi simpan data tagihan baru setelah konfirmasi Ya
+  const handleConfirmSave = async () => {
+    setIsConfirmModalOpen(false);
     setSaving(true);
     try {
+      const nominalNum = parseFloat(nominal.replace(/\D/g, ""));
       const nim = selectedMahasiswa?.nim || mahasiswaInput.split(" - ")[0] || "261107010099";
-      const nama = selectedMahasiswa?.nama || (mahasiswaInput.includes(" - ") ? mahasiswaInput.split(" - ")[1] : mahasiswaInput);
+      const nama =
+        selectedMahasiswa?.nama ||
+        (mahasiswaInput.includes(" - ") ? mahasiswaInput.split(" - ")[1] : mahasiswaInput);
       const prodi = selectedMahasiswa?.prodi || "S1 - Teknik Informatika";
 
       const payload: Partial<TagihanItemData> & Record<string, any> = {
@@ -209,19 +240,7 @@ export default function DataTagihanPage() {
         bayar: 0,
       };
 
-      const res = await transaksiApi.createTagihan(payload);
-      const createdItem = (res as any)?.data || res;
-
-      // Update cache di localStorage agar data baru langsung masuk & tampil di TagihanPage
-      try {
-        const cached = localStorage.getItem("cached_transaksi_tagihan");
-        const list = cached ? JSON.parse(cached) : [];
-        if (Array.isArray(list)) {
-          list.unshift(createdItem);
-          localStorage.setItem("cached_transaksi_tagihan", JSON.stringify(list));
-        }
-        localStorage.setItem("active_filter_periode_tagihan", payload.periode || "2026 Ganjil");
-      } catch {}
+      await transaksiApi.createTagihan(payload);
 
       setSuccessMsg("Data tagihan baru berhasil disimpan!");
       setTimeout(() => {
@@ -229,7 +248,8 @@ export default function DataTagihanPage() {
       }, 700);
     } catch (err: any) {
       console.error("Gagal menyimpan tagihan:", err);
-      setErrorMsg(err?.message || "Gagal menyimpan data tagihan. Pastikan server aktif.");
+      setInfoModalMessage(err?.message || "Gagal menyimpan data tagihan. Pastikan server aktif.");
+      setIsInfoModalOpen(true);
     } finally {
       setSaving(false);
     }
@@ -302,11 +322,6 @@ export default function DataTagihanPage() {
         </div>
 
         {/* Feedback Messages */}
-        {errorMsg && (
-          <div className="mt-4 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-xs sm:text-sm rounded">
-            {errorMsg}
-          </div>
-        )}
         {successMsg && (
           <div className="mt-4 p-3 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-800 text-xs sm:text-sm rounded">
             {successMsg}
@@ -366,8 +381,15 @@ export default function DataTagihanPage() {
                   <div className="flex-1">
                     <select
                       value={penerima}
-                      onChange={(e) => setPenerima(e.target.value)}
-                      className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      onChange={(e) => {
+                        setPenerima(e.target.value);
+                        setMahasiswaInput("");
+                        setSelectedMahasiswa(null);
+                        setFieldErrors((prev) => ({ ...prev, penerima: false, mahasiswa: false }));
+                      }}
+                      className={`w-full border ${
+                        fieldErrors.penerima ? "border-red-500" : "border-gray-300"
+                      } rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500`}
                     >
                       <option value="Mahasiswa">Mahasiswa</option>
                       <option value="Pendaftar">Pendaftar</option>
@@ -375,23 +397,27 @@ export default function DataTagihanPage() {
                   </div>
                 </div>
 
-                {/* 3. Mahasiswa* (Cari Mahasiswa) */}
+                {/* 3. Mahasiswa* / Pendaftar* (Cari Mahasiswa / Cari Pendaftar) */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 relative">
                   <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
-                    Mahasiswa<span className="text-red-500 font-bold ml-0.5">*</span>
+                    {isPendaftar ? "Pendaftar" : "Mahasiswa"}
+                    <span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1 relative">
                     <input
                       type="text"
-                      placeholder="Cari Mahasiswa"
+                      placeholder={isPendaftar ? "Cari Pendaftar" : "Cari Mahasiswa"}
                       value={mahasiswaInput}
                       onChange={(e) => {
                         setMahasiswaInput(e.target.value);
                         setShowSuggestions(true);
                         setSelectedMahasiswa(null);
+                        setFieldErrors((prev) => ({ ...prev, mahasiswa: false }));
                       }}
                       onFocus={() => setShowSuggestions(true)}
-                      className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      className={`w-full border ${
+                        fieldErrors.mahasiswa ? "border-red-500" : "border-gray-300"
+                      } rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500`}
                     />
 
                     {/* Dropdown Auto-suggest */}
@@ -506,8 +532,13 @@ export default function DataTagihanPage() {
                   <div className="flex-1">
                     <select
                       value={jenisTagihan}
-                      onChange={(e) => setJenisTagihan(e.target.value)}
-                      className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      onChange={(e) => {
+                        setJenisTagihan(e.target.value);
+                        setFieldErrors((prev) => ({ ...prev, jenisTagihan: false }));
+                      }}
+                      className={`w-full border ${
+                        fieldErrors.jenisTagihan ? "border-red-500" : "border-gray-300"
+                      } rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500`}
                     >
                       {jenisTagihanOptions.map((jt) => (
                         <option key={jt} value={jt}>
@@ -577,8 +608,13 @@ export default function DataTagihanPage() {
                       type="number"
                       placeholder="0"
                       value={nominal}
-                      onChange={(e) => setNominal(e.target.value)}
-                      className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      onChange={(e) => {
+                        setNominal(e.target.value);
+                        setFieldErrors((prev) => ({ ...prev, nominal: false }));
+                      }}
+                      className={`w-full border ${
+                        fieldErrors.nominal ? "border-red-500" : "border-gray-300"
+                      } rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500`}
                     />
                   </div>
                 </div>
@@ -592,8 +628,13 @@ export default function DataTagihanPage() {
                     <input
                       type="number"
                       value={denda}
-                      onChange={(e) => setDenda(e.target.value)}
-                      className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-right"
+                      onChange={(e) => {
+                        setDenda(e.target.value);
+                        setFieldErrors((prev) => ({ ...prev, denda: false }));
+                      }}
+                      className={`w-full border ${
+                        fieldErrors.denda ? "border-red-500" : "border-gray-300"
+                      } rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-right`}
                     />
                   </div>
                 </div>
@@ -607,8 +648,13 @@ export default function DataTagihanPage() {
                     <input
                       type="number"
                       value={potonganLangsung}
-                      onChange={(e) => setPotonganLangsung(e.target.value)}
-                      className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-right"
+                      onChange={(e) => {
+                        setPotonganLangsung(e.target.value);
+                        setFieldErrors((prev) => ({ ...prev, potonganLangsung: false }));
+                      }}
+                      className={`w-full border ${
+                        fieldErrors.potonganLangsung ? "border-red-500" : "border-gray-300"
+                      } rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-right`}
                     />
                   </div>
                 </div>
@@ -655,6 +701,27 @@ export default function DataTagihanPage() {
           </div>
         </div>
       </div>
+
+      {/* Modal Informasi Validasi */}
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message={infoModalMessage}
+        buttonText="Oke"
+      />
+
+      {/* Modal Konfirmasi Simpan */}
+      <KonfirmasiModal
+        isOpen={isConfirmModalOpen}
+        onClose={() => setIsConfirmModalOpen(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data tagihan ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+        loading={saving}
+      />
     </>
   );
 }

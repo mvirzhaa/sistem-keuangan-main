@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import Dropdown from "../../../../components/inputs/Dropdown";
-import { IoFilter } from "react-icons/io5";
 
 export interface FilterValues {
   channel: string;
@@ -41,18 +40,15 @@ const FilterDataPromoEdufinCard: React.FC<FilterDataPromoEdufinCardProps> = ({
     "Kasir BASK UiKA",
   ];
 
-  // Handle perubahan filter
+  // Handle perubahan filter langsung memfilter tabel
   const handleFilterChange = (key: keyof FilterValues, value: string) => {
-    setFilters((prev) => ({
-      ...prev,
+    const updated = {
+      ...filters,
       [key]: value,
-    }));
-  };
-
-  // Handle submit filter
-  const handleSubmit = () => {
+    };
+    setFilters(updated);
     if (onFilter) {
-      onFilter(filters);
+      onFilter(updated);
     }
   };
 
@@ -60,32 +56,17 @@ const FilterDataPromoEdufinCard: React.FC<FilterDataPromoEdufinCardProps> = ({
     <div
       className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 text-xs ${className}`}
     >
-      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
-        {/* Single row with channel filter */}
-        <div className="flex-1 flex items-center">
-          <label className="w-24 font-medium text-amber-600 text-sm">
-            Channel
-          </label>
-          <Dropdown
-            options={channelOptions}
-            value={filters.channel}
-            defaultValue={filters.channel}
-            onChange={(value) => handleFilterChange("channel", value)}
-            className="w-full text-xs"
-          />
-        </div>
-
-        {/* Tombol Simpan Filter */}
-        <div className="flex justify-end items-center shrink-0">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md flex items-center text-xs font-medium cursor-pointer shadow-xs transition-colors"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
-        </div>
+      <div className="flex items-center max-w-lg">
+        <label className="w-24 font-medium text-amber-600 text-sm shrink-0">
+          Channel
+        </label>
+        <Dropdown
+          options={channelOptions}
+          value={filters.channel}
+          defaultValue={filters.channel}
+          onChange={(value) => handleFilterChange("channel", value)}
+          className="w-full text-xs"
+        />
       </div>
     </div>
   );

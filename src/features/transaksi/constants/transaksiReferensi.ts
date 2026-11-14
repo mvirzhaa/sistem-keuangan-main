@@ -1,14 +1,10 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { apiService } from "../services/apiService";
-
 export interface JenisTagihanDetail {
   kode: string;
   nama: string;
   label?: string;
 }
 
-export interface ReferensiData {
+export interface TransaksiReferensiData {
   penerima: string[];
   periode: string[];
   gelombang: string[];
@@ -16,22 +12,16 @@ export interface ReferensiData {
   sistemKuliah: string[];
   programStudi: string[];
   unitKerja: string[];
-  statusMahasiswa: string[];
-  aturanAkademik: string[];
-  jenisAkun: string[];
-  frekuensi: string[];
   kelompok: string[];
-  kelompokUkt: string[];
   angkatan: string[];
-  statusKuliah: string[];
   statusTagihan: string[];
   jenisTagihan: string[];
-  metodePembayaran?: string[];
-  statusVA?: string[];
+  metodePembayaran: string[];
+  statusVA: string[];
   jenisTagihanDetails: JenisTagihanDetail[];
 }
 
-export const defaultJenisTagihanDetails: JenisTagihanDetail[] = [
+export const TRANSAKSI_JENIS_TAGIHAN_DETAILS: JenisTagihanDetail[] = [
   // Halaman 1 (Gambar 3 & 4)
   { kode: "1000", nama: "UKT KIP Kuliah (A)" },
   { kode: "1001", nama: "UKT KIP Kuliah (B)" },
@@ -298,7 +288,7 @@ export const defaultJenisTagihanDetails: JenisTagihanDetail[] = [
   { kode: "UPM", nama: "UPM (Tidak digunakan)" },
 ];
 
-const defaultReferensiData: ReferensiData = {
+export const TRANSAKSI_REFERENSI: TransaksiReferensiData = {
   penerima: ["Mahasiswa", "Pendaftar"],
   periode: [
     "-- Semua --",
@@ -316,6 +306,9 @@ const defaultReferensiData: ReferensiData = {
     "Gelombang 1",
     "Gelombang 2",
     "Gelombang 3",
+    "KIP A",
+    "KIP B",
+    "KIP C",
   ],
   jalurPendaftaran: [
     "-- Semua --",
@@ -332,10 +325,9 @@ const defaultReferensiData: ReferensiData = {
   sistemKuliah: [
     "-- Semua Sistem Kuliah --",
     "Reguler",
-    "Non Reguler",
-    "Kelas Karyawan",
-    "Online",
     "Reguler Sore",
+    "Kelas Karyawan",
+    "Karyawan RPL",
   ],
   programStudi: [
     "-- Semua --",
@@ -358,31 +350,6 @@ const defaultReferensiData: ReferensiData = {
     "Fakultas Ilmu Kesehatan",
     "Sekolah Pascasarjana",
   ],
-  statusMahasiswa: [
-    "-- Semua --",
-    "Aktif",
-    "Cuti",
-    "Non Aktif",
-    "Lulus",
-    "Keluar",
-    "Drop Out",
-  ],
-  aturanAkademik: [
-    "KHS - Melihat KHS",
-    "KRS - Melakukan KRS",
-    "UAS - Mengikuti UAS",
-    "UTS - Mengikuti UTS",
-    "Perwalian - Melakukan Perwalian",
-    "KKN - Mengikuti KKN",
-  ],
-  jenisAkun: [
-    "-- Semua --",
-    "Biaya Kuliah",
-    "Biaya Registrasi",
-    "Biaya Wisuda",
-    "UKT",
-  ],
-  frekuensi: ["-- Semua --", "Harian", "Bulanan", "Semesteran", "Tahunan"],
   kelompok: [
     "-- Semua Kelompok --",
     "01 - Kuliah",
@@ -391,14 +358,6 @@ const defaultReferensiData: ReferensiData = {
     "Denda",
     "Wisuda",
     "Praktikum",
-  ],
-  kelompokUkt: [
-    "-- Semua Kelompok UKT --",
-    "Kelompok UKT 1",
-    "Kelompok UKT 2",
-    "Kelompok UKT 3",
-    "Kelompok UKT 4",
-    "Kelompok UKT 5",
   ],
   angkatan: [
     "-- Semua --",
@@ -410,15 +369,6 @@ const defaultReferensiData: ReferensiData = {
     "2024 Ganjil",
     "2023 Ganjil",
     "2022 Ganjil",
-  ],
-  statusKuliah: [
-    "-- Semua Status Kuliah --",
-    "Aktif",
-    "Cuti",
-    "Non Aktif",
-    "Lulus",
-    "Keluar",
-    "Drop Out",
   ],
   statusTagihan: [
     "-- Semua Status Tagihan --",
@@ -444,96 +394,7 @@ const defaultReferensiData: ReferensiData = {
     "QRIS",
     "Virtual Account",
   ],
-  statusVA: [
-    "-- Semua Status --",
-    "Aktif",
-    "Lunas",
-    "Batal",
-  ],
-  jenisTagihanDetails: defaultJenisTagihanDetails,
+  statusVA: ["-- Semua Status --", "Aktif", "Lunas", "Batal"],
+  jenisTagihanDetails: TRANSAKSI_JENIS_TAGIHAN_DETAILS,
 };
 
-interface ReferensiState {
-  data: ReferensiData;
-  isLoading: boolean;
-  error: string | null;
-  lastFetched: number | null;
-  fetchReferensi: (force?: boolean) => Promise<void>;
-}
-
-export const useReferensiStore = create<ReferensiState>()(
-  persist(
-    (set, get) => ({
-      data: defaultReferensiData,
-      isLoading: false,
-      error: null,
-      lastFetched: null,
-
-      fetchReferensi: async (force = false) => {
-        const { lastFetched, isLoading } = get();
-        // Cache selama 5 menit jika tidak dipaksa (force)
-        if (!force && lastFetched && Date.now() - lastFetched < 5 * 60 * 1000) {
-          return;
-        }
-
-        if (isLoading) return;
-
-        set({ isLoading: true, error: null });
-
-        try {
-          const response = await apiService.get<ReferensiData>("/referensi");
-          if (response && response.data) {
-            set((state) => ({
-              data: {
-                ...state.data,
-                ...response.data,
-                jenisTagihanDetails:
-                  response.data.jenisTagihanDetails &&
-                  response.data.jenisTagihanDetails.length > 0
-                    ? response.data.jenisTagihanDetails
-                    : defaultReferensiData.jenisTagihanDetails,
-              },
-              isLoading: false,
-              lastFetched: Date.now(),
-            }));
-          } else {
-            set({ isLoading: false });
-          }
-        } catch (err: any) {
-          console.warn("Gagal memuat master referensi dari API:", err);
-          set({
-            error: err?.message || "Gagal memuat master referensi",
-            isLoading: false,
-          });
-        }
-      },
-    }),
-    {
-      name: "referensi-store",
-      partialize: (state) => ({
-        data: state.data,
-        lastFetched: state.lastFetched,
-      }),
-      merge: (persistedState: any, currentState: ReferensiState) => {
-        const mergedData: ReferensiData = {
-          ...defaultReferensiData,
-          ...(persistedState?.data || {}),
-        };
-
-        // Pastikan jenisTagihanDetails tidak kosong jika di-load dari cache lama
-        if (
-          !mergedData.jenisTagihanDetails ||
-          mergedData.jenisTagihanDetails.length < defaultJenisTagihanDetails.length
-        ) {
-          mergedData.jenisTagihanDetails = defaultJenisTagihanDetails;
-        }
-
-        return {
-          ...currentState,
-          ...persistedState,
-          data: mergedData,
-        };
-      },
-    },
-  ),
-);

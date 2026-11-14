@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
 import { IoFilter } from "react-icons/io5";
+import {
+  TARIF_GELOMBANG_OPTIONS,
+  TARIF_JALUR_PENDAFTARAN_OPTIONS,
+  TARIF_KELOMPOK_UKT_OPTIONS,
+  TARIF_PERIODE_OPTIONS,
+  TARIF_PROGRAM_STUDI_OPTIONS,
+  TARIF_SISTEM_KULIAH_OPTIONS,
+} from "../constants/tarifReferensi";
 
 export interface FilterValues {
   periodeMasuk: string;
@@ -38,52 +46,29 @@ const FilterDataTarifUktCard: React.FC<FilterDataTarifUktProps> = ({
   // Options untuk dropdown
   const periodeMasukOptions = [
     "-- Semua Periode Masuk --",
-    "2024 Genap",
-    "2024 Ganjil",
-    "2023 Genap",
-    "2023 Ganjil",
-    "2022 Genap",
-    "2022 Ganjil",
+    ...TARIF_PERIODE_OPTIONS,
   ];
 
   const jalurPendaftaranOptions = [
     "-- Semua Jalur Pendaftaran --",
-    "SNMPTN",
-    "SBMPTN",
-    "Mandiri",
-    "Beasiswa",
+    ...TARIF_JALUR_PENDAFTARAN_OPTIONS,
   ];
 
-  const programStudiOptions = [
-    "Universitas Ibn Khaldun",
-    "Teknik Informatika",
-    "Manajemen",
-    "Akuntansi",
-    "Pendidikan Agama Islam",
-  ];
+  const programStudiOptions = TARIF_PROGRAM_STUDI_OPTIONS;
 
   const gelombangOptions = [
     "-- Semua Gelombang --",
-    "Gelombang 1",
-    "Gelombang 2",
-    "Gelombang 3",
-    "Gelombang 4",
+    ...TARIF_GELOMBANG_OPTIONS,
   ];
 
   const sistemKuliahOptions = [
     "-- Semua Sistem Kuliah --",
-    "Reguler",
-    "Kelas Karyawan",
-    "Online",
+    ...TARIF_SISTEM_KULIAH_OPTIONS,
   ];
 
   const kelompokUKTOptions = [
     "-- Semua Kelompok UKT --",
-    "UKT 1",
-    "UKT 2",
-    "UKT 3",
-    "UKT 4",
-    "UKT 5",
+    ...TARIF_KELOMPOK_UKT_OPTIONS,
   ];
 
   // Handle perubahan filter

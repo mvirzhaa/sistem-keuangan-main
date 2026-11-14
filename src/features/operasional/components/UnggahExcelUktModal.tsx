@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
 import { IoMdClose, IoMdCloudUpload } from "react-icons/io";
 import { FaInfoCircle } from "react-icons/fa";
+import BaseModal from "../../../components/modal/BaseModal";
 
 interface UnggahExcelUktModalProps {
   isOpen: boolean;
@@ -20,23 +20,6 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
 }) => {
   const [uploadedFileName, setUploadedFileName] = useState("");
 
-  // Close on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    if (isOpen) {
-      document.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
   const handleUploadClick = () => {
     if (!uploadedFileName) {
       alert("Silahkan pilih file Excel terlebih dahulu.");
@@ -54,16 +37,16 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
     }
   };
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity animate-fade-in"
-      onClick={onClose}
+  return (
+    <BaseModal
+      isOpen={isOpen}
+      onClose={onClose}
+      showCloseButton={false}
+      noPadding
+      maxWidth="max-w-[620px]"
+      className="rounded-lg p-6 sm:p-7"
     >
-      <div
-        className="bg-white rounded-lg shadow-2xl max-w-[620px] w-full p-6 sm:p-7 relative transition-all transform scale-100 animate-scale-up"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header Modal */}
+      {/* Header Modal */}
         <div className="flex justify-between items-center mb-5">
           <h2 className="text-[22px] font-bold text-gray-800 tracking-tight">
             Unggah Excel UKT
@@ -149,15 +132,13 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
           <button
             type="button"
             onClick={handleUploadClick}
-            className="px-4 py-2 bg-[#82888d] hover:bg-[#6f757a] text-white text-sm font-medium rounded flex items-center space-x-1.5 transition-colors cursor-pointer shadow-xs"
+            className="px-4 py-2 bg-white hover:bg-gray-100 border border-gray-300 rounded text-black text-sm font-medium flex items-center space-x-1.5 transition-colors cursor-pointer shadow-xs"
           >
             <IoMdCloudUpload size={18} />
             <span>Unggah Excel</span>
           </button>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </BaseModal>
   );
 };
 

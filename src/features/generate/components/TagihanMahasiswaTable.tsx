@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { IoMdArrowDropdown, IoMdArrowDropright, IoMdClose } from "react-icons/io";
-import { BiCheckCircle, BiCross, BiPencil } from "react-icons/bi";
+import { BiCheckCircle, BiPencil } from "react-icons/bi";
 
 // Tipe data untuk item kolom kode pembayaran
 interface TagihanColumn {
@@ -115,42 +115,40 @@ const TagihanMahasiswaTable: React.FC<TagihanMahasiswaTableProps> = ({
 
             {/* Actions column */}
             <td className="border border-slate-300 p-1 text-center">
-              {item.type !== "program" && (
-                <div className="flex justify-center items-center space-x-1.5 py-1">
-                  {(onDetail || onGenerate) && (
-                    <button
-                      type="button"
-                      onClick={() => (onDetail ? onDetail(item) : onGenerate?.(item))}
-                      className="p-2 bg-cyan-500 text-white rounded-md hover:bg-cyan-600 transition-colors shadow-xs cursor-pointer"
-                      title="Detail Monitoring Generate Tagihan"
-                    >
-                      <BiPencil size={18} />
-                    </button>
-                  )}
+              <div className="flex justify-center items-center space-x-1.5 py-1">
+                {(onDetail || onGenerate) && (
+                  <button
+                    type="button"
+                    onClick={() => (onDetail ? onDetail(item) : onGenerate?.(item))}
+                    className="p-2 bg-cyan-500 text-white rounded-md hover:bg-cyan-600 transition-colors shadow-xs cursor-pointer"
+                    title="Detail Monitoring Generate Tagihan"
+                  >
+                    <BiPencil size={18} />
+                  </button>
+                )}
 
-                  {(onGenerate || onApprove) && (
-                    <button
-                      type="button"
-                      onClick={() => onGenerate ? onGenerate(item) : onApprove?.(item)}
-                      className="p-2 bg-emerald-500 text-white rounded-md hover:bg-emerald-600 transition-colors shadow-xs cursor-pointer"
-                      title="Generate Tagihan Mahasiswa"
-                    >
-                      <BiCheckCircle size={18} />
-                    </button>
-                  )}
+                {(onGenerate || onApprove) && (
+                  <button
+                    type="button"
+                    onClick={() => (onGenerate ? onGenerate(item) : onApprove?.(item))}
+                    className="p-2 bg-emerald-500 text-white rounded-md hover:bg-emerald-600 transition-colors shadow-xs cursor-pointer"
+                    title="Generate Tagihan Mahasiswa"
+                  >
+                    <BiCheckCircle size={18} />
+                  </button>
+                )}
 
-                  {(onCancel || onRemove) && (
-                    <button
-                      type="button"
-                      onClick={() => (onCancel ? onCancel(item) : onRemove?.(item))}
-                      className="p-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors shadow-xs cursor-pointer"
-                      title="Batalkan Tagihan Mahasiswa"
-                    >
-                      <IoMdClose size={18} />
-                    </button>
-                  )}
-                </div>
-              )}
+                {(onCancel || onRemove) && (
+                  <button
+                    type="button"
+                    onClick={() => (onCancel ? onCancel(item) : onRemove?.(item))}
+                    className="p-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors shadow-xs cursor-pointer"
+                    title="Batalkan Tagihan Mahasiswa"
+                  >
+                    <IoMdClose size={18} />
+                  </button>
+                )}
+              </div>
             </td>
           </tr>
 

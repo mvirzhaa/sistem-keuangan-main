@@ -26,6 +26,7 @@ import {
   exportPerwalianToPdf,
   exportPerwalianToExcel,
 } from "../utils/exportLaporan";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function TagihanPerwalianPage() {
   document.title = "Perwalian Tagihan - Sistem Informasi Keuangan UIKA";
@@ -60,6 +61,7 @@ export default function TagihanPerwalianPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<PerwalianRowData[]>([]);
 
   // Currency helper
   const formatRupiah = (num: number) => {
@@ -70,122 +72,31 @@ export default function TagihanPerwalianPage() {
     }).format(num);
   };
 
-  // Mock data tagihan perwalian (17 kolom sesuai Gambar 2)
-  const mockReportData: PerwalianRowData[] = [
-    {
-      no: 1,
-      nim: "231106051399",
-      nama: "ZIYAD RAIS",
-      prodi: "S1 - Teknik Informatika",
-      periodeSemester: "2026/2",
-      statusSemester: "Aktif",
-      sks: 20,
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "UKT"
-          : selectedJenisTagihan,
-      idTagihan: "INV-2026-001",
-      bulanTagihan: "-",
-      nominalTagihan: 4500000,
-      denda: 0,
-      potongan: 0,
-      totalTagihan: 4500000,
-      totalBayar: 4500000,
-      sisaTagihan: 0,
-      status: "Lunas",
-    },
-    {
-      no: 2,
-      nim: "231105060041",
-      nama: "ANNISA AGUSTIN",
-      prodi: "S1 - Sistem Informasi",
-      periodeSemester: "2026/2",
-      statusSemester: "Aktif",
-      sks: 18,
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "SKS"
-          : selectedJenisTagihan,
-      idTagihan: "INV-2026-002",
-      bulanTagihan: "-",
-      nominalTagihan: 3200000,
-      denda: 25000,
-      potongan: 500000,
-      totalTagihan: 2725000,
-      totalBayar: 2225000,
-      sisaTagihan: 500000,
-      status: "Belum Lunas",
-    },
-    {
-      no: 3,
-      nim: "221105031312",
-      nama: "MUHAMMAD JABAR",
-      prodi: "S1 - Manajemen",
-      periodeSemester: "2026/2",
-      statusSemester: "Aktif",
-      sks: 22,
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "Cicilan Ke-1"
-          : selectedJenisTagihan,
-      idTagihan: "INV-2026-003",
-      bulanTagihan: "-",
-      nominalTagihan: 2500000,
-      denda: 50000,
-      potongan: 0,
-      totalTagihan: 2550000,
-      totalBayar: 1050000,
-      sisaTagihan: 1500000,
-      status: "Belum Lunas",
-    },
-    {
-      no: 4,
-      nim: "241020510521",
-      nama: "AHID MUHAMMAD RIDWAN",
-      prodi: "S1 - Ilmu Hukum",
-      periodeSemester: "2026/2",
-      statusSemester: "Aktif",
-      sks: 20,
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "Biaya Awal Masuk"
-          : selectedJenisTagihan,
-      idTagihan: "INV-2026-004",
-      bulanTagihan: "-",
-      nominalTagihan: 5000000,
-      denda: 100000,
-      potongan: 0,
-      totalTagihan: 5100000,
-      totalBayar: 100000,
-      sisaTagihan: 5000000,
-      status: "Belum Bayar",
-    },
-    {
-      no: 5,
-      nim: "211010310214",
-      nama: "FATHUR RAHMAN",
-      prodi: "S1 - Akuntansi",
-      periodeSemester: "2026/2",
-      statusSemester: "Cuti",
-      sks: 0,
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "SPP Cuti Akademik"
-          : selectedJenisTagihan,
-      idTagihan: "INV-2026-005",
-      bulanTagihan: "-",
-      nominalTagihan: 750000,
-      denda: 0,
-      potongan: 0,
-      totalTagihan: 750000,
-      totalBayar: 0,
-      sisaTagihan: 750000,
-      status: "Belum Bayar",
-    },
-  ];
+  // Ambil data tagihan perwalian terfilter dari service layer
+  const fetchReportData = async (): Promise<PerwalianRowData[]> => {
+    const res = await laporanApi.getTagihanPerwalian({
+      mahasiswaSearch,
+      periodePerwalian,
+      selectedProdi,
+      angkatan,
+      statusSemester,
+      statusTagihan,
+      selectedJenisTagihan,
+      tahunAwalTagihan,
+      bulanAwalTagihan,
+      tahunAkhirTagihan,
+      bulanAkhirTagihan,
+      jumlahTagihanJatuhTempo,
+      tampilkanDenda,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
+  };
 
   // Handler Tampilkan Preview
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document.getElementById("perwalian-preview-section")?.scrollIntoView({
@@ -196,6 +107,7 @@ export default function TagihanPerwalianPage() {
 
   // Handler Lihat di Tab Baru & Auto Download sesuai format
   const handleLihatTabBaru = async () => {
+    const rows = await fetchReportData();
     const formattedPeriode =
       periodePerwalian === "-- Semua --" ? "" : periodePerwalian;
     const formattedAngkatan =
@@ -220,7 +132,7 @@ export default function TagihanPerwalianPage() {
         jenisTagihan: formattedJenisTagihan,
         tampilkanKontak,
         tampilkanDenda,
-        reportData: mockReportData,
+        reportData: rows,
         formatRupiah,
       });
       return;
@@ -237,7 +149,7 @@ export default function TagihanPerwalianPage() {
         jenisTagihan: formattedJenisTagihan,
         tampilkanKontak,
         tampilkanDenda,
-        reportData: mockReportData,
+        reportData: rows,
       });
       return;
     }
@@ -253,7 +165,7 @@ export default function TagihanPerwalianPage() {
       jenisTagihan: formattedJenisTagihan,
       tampilkanKontak,
       tampilkanDenda,
-      reportData: mockReportData,
+      reportData: rows,
       formatRupiah,
     });
 
@@ -502,7 +414,7 @@ export default function TagihanPerwalianPage() {
           selectedFormat={selectedFormat}
           tampilkanKontak={tampilkanKontak}
           tampilkanDenda={tampilkanDenda}
-          reportData={mockReportData}
+          reportData={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

@@ -19,12 +19,22 @@ export interface PembayaranData {
 interface PembayaranTableProps {
   data: PembayaranData[];
   loading?: boolean;
+  penerima?: string;
   onView?: (item: PembayaranData) => void;
   onPrint?: (item: PembayaranData) => void;
+  onCancelPayment?: (item: PembayaranData) => void;
   onSelectionChange?: (selectedItems: PembayaranData[]) => void;
 }
 
-const PembayaranTable: React.FC<PembayaranTableProps> = ({ data, loading = false, onView, onPrint, onSelectionChange }) => {
+const PembayaranTable: React.FC<PembayaranTableProps> = ({
+  data,
+  loading = false,
+  penerima = "Mahasiswa",
+  onView,
+  onPrint,
+  onCancelPayment,
+  onSelectionChange,
+}) => {
   const [selectedItems, setSelectedItems] = useState<PembayaranData[]>([]);
 
   const handleSelectionChange = (items: PembayaranData[]) => {
@@ -48,7 +58,7 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({ data, loading = false
     },
     {
       key: "nim",
-      header: "NIM",
+      header: penerima === "Pendaftar" ? "ID Pendaftar" : "NIM",
       sortable: true,
     },
     {
@@ -109,18 +119,31 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({ data, loading = false
               e.stopPropagation();
               onView && onView(item);
             }}
-            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600"
+            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600 cursor-pointer"
             title="Lihat detail"
           >
             <IoEye />
           </button>
+
+          {item.channel === "BPRS Amanah Ummah" && !item.batal && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onCancelPayment && onCancelPayment(item);
+              }}
+              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+              title="Batalkan Pembayaran"
+            >
+              <IoClose />
+            </button>
+          )}
 
           <button
             onClick={(e) => {
               e.stopPropagation();
               onPrint && onPrint(item);
             }}
-            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
             title="Cetak kuitansi"
           >
             <IoPrintOutline />
@@ -128,7 +151,7 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({ data, loading = false
         </div>
       ),
       className: "text-center",
-      width: "100px",
+      width: "130px",
     },
   ];
 

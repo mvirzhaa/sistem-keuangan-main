@@ -9,6 +9,7 @@ import { ROUTES } from "../../../common/routes/routes";
 import TextField from "../../../components/inputs/TextField";
 import Dropdown from "../../../components/inputs/Dropdown";
 import PembayaranTable, { type PembayaranData } from "../components/PembayaranTable";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { useNavigate } from "react-router-dom";
 import transaksiApi from "../services/transaksi.api";
 
@@ -22,7 +23,23 @@ export interface PembayaranItemData extends PembayaranData {
   sistemKuliah?: string;
 }
 
-const searchCategoryOptions = ["-- Semua --", "Kode Pembayaran", "NIM", "Nama"];
+const buildSearchCategoryOptions = (penerima?: string) => [
+  "-- Semua --",
+  "Kode Pembayaran",
+  penerima === "Pendaftar" ? "ID Pendaftar" : "NIM",
+  "Nama",
+];
+
+const PERIODE_CODE_MAP: Record<string, string> = {
+  "20261": "2026 ganjil",
+  "20262": "2026 genap",
+  "20251": "2025 ganjil",
+  "20252": "2025 genap",
+  "20241": "2024 ganjil",
+  "20242": "2024 genap",
+  "20231": "2023 ganjil",
+  "20232": "2023 genap",
+};
 
 export default function PembayaranPage() {
   document.title = "Transaksi - Pembayaran";
@@ -42,6 +59,8 @@ export default function PembayaranPage() {
   // Data List State dari API JSON
   const [pembayaranList, setPembayaranList] = useState<PembayaranItemData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [cancelTarget, setCancelTarget] = useState<PembayaranData | null>(null);
+  const [cancelLoading, setCancelLoading] = useState<boolean>(false);
 
   // Fetch data dari mock API backend (JSON)
   const fetchPembayaran = useCallback(async () => {
@@ -68,6 +87,32 @@ export default function PembayaranPage() {
   // Handle klik tombol Simpan Filter di Card Filter
   const handleFilterSubmit = (filters: FilterPembayaranValues) => {
     setActiveFilters(filters);
+    if (filters.penerima === "Pendaftar" && searchCategory === "NIM") {
+      setSearchCategory("ID Pendaftar");
+    } else if (filters.penerima !== "Pendaftar" && searchCategory === "ID Pendaftar") {
+      setSearchCategory("NIM");
+    }
+  };
+
+  const searchCategoryOptions = useMemo(
+    () => buildSearchCategoryOptions(activeFilters.penerima),
+    [activeFilters.penerima]
+  );
+
+  const handleConfirmCancelPayment = async () => {
+    if (!cancelTarget) return;
+    setCancelLoading(true);
+    try {
+      await transaksiApi.cancelPembayaran(cancelTarget.id).catch(() => {});
+      setPembayaranList((prev) =>
+        prev.map((item) =>
+          item.id === cancelTarget.id ? { ...item, batal: true } : item
+        )
+      );
+      setCancelTarget(null);
+    } finally {
+      setCancelLoading(false);
+    }
   };
 
   // Handle tombol Refresh / Reset
@@ -102,12 +147,16 @@ export default function PembayaranPage() {
         activeFilters.periodePembayaran !== "-- Semua --" &&
         activeFilters.periodePembayaran !== "-- Semua Periode --"
       ) {
+        const selectedPeriode = activeFilters.periodePembayaran.toLowerCase();
+        const itemPeriodeLabel = (
+          item.periodePembayaran ||
+          PERIODE_CODE_MAP[item.periode] ||
+          item.periode ||
+          ""
+        ).toLowerCase();
         const matchesPeriode =
-          item.periodePembayaran?.toLowerCase() ===
-            activeFilters.periodePembayaran.toLowerCase() ||
-          (activeFilters.periodePembayaran.includes("2024") &&
-            activeFilters.periodePembayaran.includes("Genap") &&
-            item.periode === "20242");
+          itemPeriodeLabel === selectedPeriode ||
+          PERIODE_CODE_MAP[item.periode] === selectedPeriode;
 
         if (!matchesPeriode) {
           return false;
@@ -158,7 +207,8 @@ export default function PembayaranPage() {
       if (
         activeFilters.programStudi &&
         activeFilters.programStudi !== "-- Semua --" &&
-        activeFilters.programStudi !== "-- Semua Program Studi --"
+        activeFilters.programStudi !== "-- Semua Program Studi --" &&
+        activeFilters.programStudi !== "Universitas Ibn Khaldun"
       ) {
         if (
           item.programStudi &&
@@ -215,7 +265,7 @@ export default function PembayaranPage() {
         const q = searchQuery.toLowerCase().trim();
         if (searchCategory === "Kode Pembayaran") {
           return item.kodePembayaran?.toLowerCase().includes(q);
-        } else if (searchCategory === "NIM") {
+        } else if (searchCategory === "NIM" || searchCategory === "ID Pendaftar") {
           return item.nim?.toLowerCase().includes(q);
         } else if (searchCategory === "Nama") {
           return item.nama?.toLowerCase().includes(q);
@@ -313,8 +363,12 @@ export default function PembayaranPage() {
           <PembayaranTable
             data={filteredData}
             loading={loading}
+            penerima={activeFilters.penerima}
             onView={(item) => {
               navigate(`${ROUTES.TRANSAKSI.DETAIL_PEMBAYARAN}?id=${item.id}`);
+            }}
+            onCancelPayment={(item) => {
+              setCancelTarget(item);
             }}
             onPrint={(item) => {
               navigate(`${ROUTES.TRANSAKSI.KWITANSI_PEMBAYARAN}?id=${item.id}`);
@@ -322,6 +376,22 @@ export default function PembayaranPage() {
           />
         </div>
       </div>
+
+      {/* Modal Konfirmasi Pembatalan Pembayaran */}
+      <KonfirmasiModal
+        isOpen={Boolean(cancelTarget)}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={handleConfirmCancelPayment}
+        title="Konfirmasi"
+        message={
+          cancelTarget
+            ? `Apakah anda yakin akan membatalkan pembayaran ${cancelTarget.kodePembayaran}?`
+            : "Apakah anda yakin akan membatalkan pembayaran ini?"
+        }
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+        loading={cancelLoading}
+      />
     </>
   );
 }

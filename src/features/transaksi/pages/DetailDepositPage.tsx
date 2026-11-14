@@ -4,8 +4,11 @@ import {
   IoMdSave,
   IoMdSearch,
   IoMdAdd,
+  IoMdCreate,
+  IoMdTrash,
+  IoMdClose,
 } from "react-icons/io";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import TextField from "../../../components/inputs/TextField";
 import DetailDepositForm, {
   type DetailDepositFormData,
@@ -13,11 +16,50 @@ import DetailDepositForm, {
 import { ROUTES } from "../../../common/routes/routes";
 import transaksiApi, { type DepositData } from "../services/transaksi.api";
 import { ValidationModal } from "../../laporan/tagihan/components/ValidationModal";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+
+const MONTHS_ID: Record<string, string> = {
+  jan: "01",
+  feb: "02",
+  mar: "03",
+  apr: "04",
+  mei: "05",
+  may: "05",
+  jun: "06",
+  jul: "07",
+  agu: "08",
+  aug: "08",
+  sep: "09",
+  okt: "10",
+  oct: "10",
+  nov: "11",
+  des: "12",
+  dec: "12",
+};
+
+function parseDepositDateToISO(rawDate?: string): string {
+  if (!rawDate) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return rawDate;
+  const datePart = rawDate.split(",")[0].trim();
+  const parts = datePart.split(/\s+/);
+  if (parts.length === 3) {
+    const dd = parts[0].padStart(2, "0");
+    const mm = MONTHS_ID[parts[1].slice(0, 3).toLowerCase()] || "01";
+    const yyyy = parts[2];
+    if (/^\d{4}$/.test(yyyy)) return `${yyyy}-${mm}-${dd}`;
+  }
+  return "";
+}
 
 export default function DetailDepositPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramId = searchParams.get("id");
+  const initialPenerima =
+    (location.state as { penerima?: string } | null)?.penerima === "Pendaftar"
+      ? "Pendaftar"
+      : "Mahasiswa";
 
   // State
   const [deposit, setDeposit] = useState<DepositData | null>(null);
@@ -26,6 +68,9 @@ export default function DetailDepositPage() {
   const [saving, setSaving] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isValidationModalOpen, setIsValidationModalOpen] = useState<boolean>(false);
+  const [isEditMode, setIsEditMode] = useState<boolean>(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+  const [deleteLoading, setDeleteLoading] = useState<boolean>(false);
 
   // Load deposit data if paramId is present
   const fetchDepositDetail = useCallback(async () => {
@@ -63,13 +108,30 @@ export default function DetailDepositPage() {
     fetchDepositDetail();
   }, [fetchDepositDetail]);
 
-  // Set page title & subtitle:
-  // When viewing existing deposit data (from table action or search), it is "Detail Deposit Keluar"
-  // When in input form mode, it is "Detail Deposit Masuk"
+  // Set page title & subtitle based on transaction direction (Masuk / Keluar)
   const isDetailView = Boolean(deposit && paramId);
-  const subTitle = isDetailView ? "Detail Deposit Keluar" : "Detail Deposit Masuk";
+  const depositDirection =
+    deposit?.posisiTransaksi || (deposit?.keluar ? "Keluar" : "Masuk");
+  const subTitle = isDetailView
+    ? `Detail Deposit ${depositDirection}`
+    : "Detail Deposit Masuk";
 
   document.title = `Transaksi - ${subTitle}`;
+
+  // Handle Hapus Deposit
+  const handleConfirmDelete = async () => {
+    if (!deposit) return;
+    setDeleteLoading(true);
+    try {
+      await transaksiApi.deleteDeposit(deposit.id);
+      setIsDeleteModalOpen(false);
+      navigate(ROUTES.TRANSAKSI.DEPOSIT);
+    } catch (err) {
+      console.error("Gagal menghapus data deposit:", err);
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
 
   // Handle Search in Top Bar
   const handleSearch = () => {
@@ -82,6 +144,7 @@ export default function DetailDepositPage() {
         d.nama?.toLowerCase().includes(q)
     );
     if (found) {
+      setIsEditMode(false);
       setDeposit(found);
       setSearchParams({ id: found.id });
     } else {
@@ -116,6 +179,46 @@ export default function DetailDepositPage() {
 
     setSaving(true);
     try {
+      const formattedTanggal = formData.tglDeposit
+        ? new Date(formData.tglDeposit).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }) + ", 00:00:00"
+        : new Date().toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }) + `, ${new Date().toLocaleTimeString("id-ID")}`;
+
+      if (isDetailView && isEditMode && deposit) {
+        const isKeluar = depositDirection === "Keluar";
+        const updatePayload: Partial<DepositData> = {
+          penerima: formData.penerima,
+          nim: formData.nim || formData.mahasiswaText.split(" - ")[0] || deposit.nim,
+          nama: formData.nama || formData.mahasiswaText.split(" - ")[1] || deposit.nama,
+          periode: formData.periode.includes(" ")
+            ? formData.periode.replace(/Ganjil/i, "1").replace(/Genap/i, "2").replace(/\s+/g, "")
+            : formData.periode,
+          periodeDeposit: formData.periode,
+          tanggal: formData.tglDeposit ? formattedTanggal : deposit.tanggal,
+          metodePembayaran: formData.metodePembayaran,
+          channel: formData.channel === "-- Pilih Channel --" ? "" : formData.channel,
+          masuk: isKeluar ? null : formData.nominal,
+          keluar: isKeluar ? formData.nominal : null,
+          uraian: formData.uraian || "",
+          dokumenPendukung: formData.dokumenPendukung || deposit.dokumenPendukung || "-",
+        };
+        const res = await transaksiApi.updateDeposit(deposit.id, updatePayload);
+        const updatedRecord = { ...deposit, ...updatePayload, ...(res?.data || {}) };
+        setDeposit(updatedRecord);
+        setAllDeposits((prev) =>
+          prev.map((item) => (item.id === deposit.id ? updatedRecord : item))
+        );
+        setIsEditMode(false);
+        return;
+      }
+
       // Auto-generate deposit code
       const currentYear = new Date().getFullYear();
       const randomSeq = Math.floor(1000000 + Math.random() * 9000000)
@@ -129,17 +232,7 @@ export default function DetailDepositPage() {
         nama: formData.nama || formData.mahasiswaText.split(" - ")[1] || formData.mahasiswaText,
         periode: formData.periode.includes(" ") ? formData.periode.replace(/\s+/g, "") : "20261",
         periodeDeposit: formData.periode,
-        tanggal: formData.tglDeposit
-          ? new Date(formData.tglDeposit).toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            }) + `, ${new Date().toLocaleTimeString("id-ID")}`
-          : new Date().toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            }) + `, ${new Date().toLocaleTimeString("id-ID")}`,
+        tanggal: formattedTanggal,
         metodePembayaran: formData.metodePembayaran,
         channel: formData.channel === "-- Pilih Channel --" ? "" : formData.channel,
         masuk: formData.nominal,
@@ -152,7 +245,6 @@ export default function DetailDepositPage() {
       };
 
       await transaksiApi.createDeposit(newDepositPayload);
-      alert("Data deposit berhasil disimpan ke server!");
       navigate(ROUTES.TRANSAKSI.DEPOSIT);
     } catch (err) {
       console.error("Gagal menyimpan data deposit:", err);
@@ -198,7 +290,7 @@ export default function DetailDepositPage() {
           </div>
 
           {/* Sisi Kanan: Action Buttons */}
-          <div className="flex space-x-2 items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             <button
               type="button"
               onClick={() => navigate(ROUTES.TRANSAKSI.DEPOSIT)}
@@ -208,20 +300,72 @@ export default function DetailDepositPage() {
               <span>Kembali ke Daftar</span>
             </button>
 
-            {isDetailView ? (
-              /* Case 2: Tombol + Tambah Baru */
-              <button
-                type="button"
-                onClick={() => {
-                  setDeposit(null);
-                  setSearchParams({});
-                  setSearchQuery("");
-                }}
-                className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
-              >
-                <IoMdAdd className="text-base" />
-                <span>Tambah Baru</span>
-              </button>
+            {isDetailView && deposit ? (
+              isEditMode ? (
+                <>
+                  <button
+                    type="submit"
+                    form="detail-deposit-form"
+                    disabled={saving}
+                    className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+                  >
+                    <IoMdSave className="text-base" />
+                    <span>{saving ? "Menyimpan..." : "Simpan"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditMode(false)}
+                    className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                  >
+                    <IoMdClose className="text-base" />
+                    <span>Batal</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsDeleteModalOpen(true)}
+                    className="bg-[#f4543c] hover:bg-[#d73925] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                  >
+                    <IoMdTrash className="text-base" />
+                    <span>Hapus</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditMode(false);
+                      setDeposit(null);
+                      setSearchParams({});
+                      setSearchQuery("");
+                    }}
+                    className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                  >
+                    <IoMdAdd className="text-base" />
+                    <span>Tambah Baru</span>
+                  </button>
+                  {depositDirection === "Masuk" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditMode(true)}
+                        className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                      >
+                        <IoMdCreate className="text-base" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsDeleteModalOpen(true)}
+                        className="bg-[#f4543c] hover:bg-[#d73925] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                      >
+                        <IoMdTrash className="text-base" />
+                        <span>Hapus</span>
+                      </button>
+                    </>
+                  )}
+                </>
+              )
             ) : (
               /* Case 1: Tombol Simpan */
               <button
@@ -242,9 +386,9 @@ export default function DetailDepositPage() {
           <div className="py-12 text-center text-gray-500 text-sm">
             Memuat data detail deposit...
           </div>
-        ) : isDetailView && deposit ? (
+        ) : isDetailView && deposit && !isEditMode ? (
           /* ========================================================= */
-          /* CASE 2: READ-ONLY VIEW DETAIL DEPOSIT (Seperti Gambar 5)  */
+          /* CASE 2: READ-ONLY VIEW DETAIL DEPOSIT                     */
           /* ========================================================= */
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-3 text-sm">
             {/* Kolom Kiri */}
@@ -260,7 +404,7 @@ export default function DetailDepositPage() {
 
               <div className="flex items-center py-1 border-b border-gray-50">
                 <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
-                  Mahasiswa
+                  {deposit.penerima === "Pendaftar" ? "Pendaftar" : "Mahasiswa"}
                 </span>
                 <span className="text-gray-900 font-medium">
                   {deposit.nim} - {deposit.nama}
@@ -354,11 +498,33 @@ export default function DetailDepositPage() {
           </div>
         ) : (
           /* ========================================================= */
-          /* CASE 1: INPUT FORM DEPOSIT MASUK (Seperti Gambar 1)       */
+          /* CASE 1 & EDIT MODE: FORM DEPOSIT                          */
           /* ========================================================= */
           <div>
             <DetailDepositForm
+              key={isEditMode && deposit ? `edit-${deposit.id}` : `new-${initialPenerima}`}
               formId="detail-deposit-form"
+              isEdit={Boolean(isEditMode && deposit)}
+              initialData={
+                isEditMode && deposit
+                  ? {
+                      kodeDeposit: deposit.kodeDeposit,
+                      penerima: deposit.penerima === "Pendaftar" ? "Pendaftar" : "Mahasiswa",
+                      nim: deposit.nim,
+                      nama: deposit.nama,
+                      mahasiswaText: `${deposit.nim} - ${deposit.nama}`,
+                      tglDeposit: parseDepositDateToISO(deposit.tanggal),
+                      periode: deposit.periodeDeposit || deposit.periode || "-- Pilih Periode --",
+                      metodePembayaran: deposit.metodePembayaran || "-- Pilih Metode Pembayaran --",
+                      channel: deposit.channel || "-- Pilih Channel --",
+                      nominal: deposit.keluar || deposit.masuk || 0,
+                      posisiTransaksi: depositDirection,
+                      eksekutor: deposit.eksekutor || "Kasir BASK UIKA",
+                      uraian: deposit.uraian || "",
+                      dokumenPendukung: deposit.dokumenPendukung || "",
+                    }
+                  : { penerima: initialPenerima }
+              }
               onSubmit={handleFormSubmit}
               onValidationError={() => setIsValidationModalOpen(true)}
             />
@@ -372,6 +538,18 @@ export default function DetailDepositPage() {
         onClose={() => setIsValidationModalOpen(false)}
         title="Informasi"
         message="Mohon mengisi isian yang bergaris merah"
+      />
+
+      {/* Modal Konfirmasi Hapus Deposit */}
+      <KonfirmasiModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleConfirmDelete}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menghapus data deposit ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+        loading={deleteLoading}
       />
     </>
   );

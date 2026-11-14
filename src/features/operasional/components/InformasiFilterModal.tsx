@@ -13,7 +13,7 @@ const InformasiFilterModal: React.FC<InformasiFilterModalProps> = ({
   isOpen,
   onClose,
   title = "Informasi",
-  message = "Pilih Jalur Pendaftaran, Gelombang, Sistem Kuliah, dan Program Studi terlebih dahulu",
+  message = "Pilih Periode, Jalur Pendaftaran, Gelombang, Sistem Kuliah, dan Program Studi terlebih dahulu",
   buttonText = "Oke",
 }) => {
   return (

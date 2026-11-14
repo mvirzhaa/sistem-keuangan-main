@@ -40,6 +40,7 @@ export const ROUTES = {
     DATA_TRANSAKSI_VA: "/transaksi/virtual_account/data_transaksi_va",
     DETAIL_DATA_TRANSAKSI_VA: "/transaksi/virtual_account/detail_data_transaksi_va",
     POTONGAN_BEASISWA: "/transaksi/potongan_dan_beasiswa",
+    DETAIL_POTONGAN_BEASISWA: "/transaksi/potongan_dan_beasiswa/detail",
     VOUCHER: "/transaksi/voucher",
   },
 
@@ -59,6 +60,7 @@ export const ROUTES = {
     DENDA: "/tarif/denda",
     FORMULIR: "/tarif/formulir",
     UKT: "/tarif/ukt",
+    DETAIL_UKT: "/tarif/ukt/detail",
     DETAIL_TARIF_UKT: "/tarif/ukt/detail_tarif_ukt",
     POTONGAN: "/tarif/potongan",
     DETAIL_PENERIMA_POTONGAN: "/tarif/potongan/detail_penerima_potongan",

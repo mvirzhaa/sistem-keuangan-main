@@ -24,11 +24,14 @@ export function useDashboard() {
 
   const formattedStats = useMemo(() => {
     if (!data?.stats) return null;
+    const sisaTagihan =
+      data.stats.totalSisaTagihan ??
+      Math.max(0, data.stats.totalTagihan - data.stats.totalTagihanLunas);
+
     return {
       totalTagihan: formatDashboardCurrency(data.stats.totalTagihan),
       totalTagihanLunas: formatDashboardCurrency(data.stats.totalTagihanLunas),
-      totalPembayaran: formatDashboardCurrency(data.stats.totalPembayaran),
-      saldoDeposit: formatDashboardCurrency(data.stats.saldoDeposit),
+      totalSisaTagihan: formatDashboardCurrency(sisaTagihan),
     };
   }, [data?.stats]);
 

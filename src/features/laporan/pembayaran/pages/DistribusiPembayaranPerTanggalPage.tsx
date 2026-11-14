@@ -21,6 +21,7 @@ import {
   exportDistribusiPembayaranPerTanggalToPdf,
   exportDistribusiPembayaranPerTanggalToExcel,
 } from "../utils/exportPembayaranAkhir";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function DistribusiPembayaranPerTanggalPage() {
   document.title =
@@ -40,6 +41,9 @@ export default function DistribusiPembayaranPerTanggalPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<
+    DistribusiPembayaranPerTanggalRowData[]
+  >([]);
 
   // Helper currency
   const formatRupiah = (num: number) => {
@@ -50,98 +54,27 @@ export default function DistribusiPembayaranPerTanggalPage() {
     }).format(num);
   };
 
-  // Mock data distribusi pembayaran akun channel per tanggal (15 kolom sesuai Gambar 3)
-  const getMockData = (): DistribusiPembayaranPerTanggalRowData[] => {
-    return [
-      {
-        tanggal: "12-10-2026",
-        bankSyariahIndonesia: 325000000,
-        bprsAmanahUmmah: 145000000,
-        tokopedia: 98000000,
-        bankAmanahUmmahFormulir: 45000000,
-        bankAceh: 22000000,
-        bankCentralAsia: 85000000,
-        btnSyariah: 65000000,
-        kasirBaskUika: 125000000,
-        bankMuamalat: 48000000,
-        bankNagari: 18000000,
-        ovo: 32000000,
-        shopee: 56000000,
-        mpnG3: 15000000,
-        total: 1079000000,
-      },
-      {
-        tanggal: "13-10-2026",
-        bankSyariahIndonesia: 410000000,
-        bprsAmanahUmmah: 180000000,
-        tokopedia: 115000000,
-        bankAmanahUmmahFormulir: 55000000,
-        bankAceh: 28000000,
-        bankCentralAsia: 105000000,
-        btnSyariah: 78000000,
-        kasirBaskUika: 150000000,
-        bankMuamalat: 62000000,
-        bankNagari: 24000000,
-        ovo: 41000000,
-        shopee: 72000000,
-        mpnG3: 19000000,
-        total: 1339000000,
-      },
-      {
-        tanggal: "14-10-2026",
-        bankSyariahIndonesia: 280000000,
-        bprsAmanahUmmah: 120000000,
-        tokopedia: 82000000,
-        bankAmanahUmmahFormulir: 35000000,
-        bankAceh: 17000000,
-        bankCentralAsia: 72000000,
-        btnSyariah: 52000000,
-        kasirBaskUika: 95000000,
-        bankMuamalat: 39000000,
-        bankNagari: 14000000,
-        ovo: 26000000,
-        shopee: 45000000,
-        mpnG3: 12000000,
-        total: 889000000,
-      },
-      {
-        tanggal: "15-10-2026",
-        bankSyariahIndonesia: 360000000,
-        bprsAmanahUmmah: 165000000,
-        tokopedia: 105000000,
-        bankAmanahUmmahFormulir: 50000000,
-        bankAceh: 25000000,
-        bankCentralAsia: 95000000,
-        btnSyariah: 70000000,
-        kasirBaskUika: 135000000,
-        bankMuamalat: 55000000,
-        bankNagari: 21000000,
-        ovo: 36000000,
-        shopee: 64000000,
-        mpnG3: 17000000,
-        total: 1198000000,
-      },
-      {
-        tanggal: "16-10-2026",
-        bankSyariahIndonesia: 240000000,
-        bprsAmanahUmmah: 95000000,
-        tokopedia: 68000000,
-        bankAmanahUmmahFormulir: 30000000,
-        bankAceh: 14000000,
-        bankCentralAsia: 60000000,
-        btnSyariah: 45000000,
-        kasirBaskUika: 85000000,
-        bankMuamalat: 32000000,
-        bankNagari: 11000000,
-        ovo: 21000000,
-        shopee: 38000000,
-        mpnG3: 9000000,
-        total: 748000000,
-      },
-    ];
+  // Ambil data distribusi channel per tanggal terfilter dari service layer
+  const fetchReportData = async (): Promise<
+    DistribusiPembayaranPerTanggalRowData[]
+  > => {
+    const res = await laporanApi.getDistribusiPembayaranPerTanggal({
+      unitKerja,
+      metodePembayaran,
+      tglAwal,
+      tglAkhir,
+      angkatan,
+      jalurPendaftaran,
+      gelombang,
+      sistemKuliah,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -153,7 +86,7 @@ export default function DistribusiPembayaranPerTanggalPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportDistribusiPembayaranPerTanggalToPdf({
@@ -350,7 +283,7 @@ export default function DistribusiPembayaranPerTanggalPage() {
           tglAwal={tglAwal}
           tglAkhir={tglAkhir}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

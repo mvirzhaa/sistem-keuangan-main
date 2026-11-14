@@ -23,6 +23,7 @@ import {
   exportRekapPembayaranToPdf,
   exportRekapPembayaranToExcel,
 } from "../utils/exportLaporanRekapPembayaran";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanRekapPembayaranPage() {
   document.title = "Laporan Rekapitulasi Pembayaran - Sistem Informasi Keuangan UIKA";
@@ -44,6 +45,7 @@ export default function LaporanRekapPembayaranPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [rekapData, setRekapData] = useState<RekapPembayaranRowData[]>([]);
 
   // Format currency helper
   const formatRupiah = (num: number) => {
@@ -54,173 +56,29 @@ export default function LaporanRekapPembayaranPage() {
     }).format(num);
   };
 
-  // Mock data rekapitulasi pembayaran per program studi
-  const getMockRekapData = (): RekapPembayaranRowData[] => {
-    const rawData: RekapPembayaranRowData[] = [
-      {
-        no: 1,
-        kodeProdi: "55201",
-        prodi: "S1 - Teknik Informatika",
-        fakultas: "Fakultas Teknik dan Sains",
-        bankSyariahIndonesia: 450000000,
-        kasirBaskUika: 120000000,
-        bankAmanahUmmah: 85000000,
-        hostToHost: 310000000,
-        eduFin: 180000000,
-        deposit: 25000000,
-        simponi: 140000000,
-        total: 1310000000,
-        jumlahPembayaran: 320,
-      },
-      {
-        no: 2,
-        kodeProdi: "57201",
-        prodi: "S1 - Sistem Informasi",
-        fakultas: "Fakultas Teknik dan Sains",
-        bankSyariahIndonesia: 320000000,
-        kasirBaskUika: 85000000,
-        bankAmanahUmmah: 60000000,
-        hostToHost: 210000000,
-        eduFin: 120000000,
-        deposit: 15000000,
-        simponi: 95000000,
-        total: 905000000,
-        jumlahPembayaran: 215,
-      },
-      {
-        no: 3,
-        kodeProdi: "61201",
-        prodi: "S1 - Manajemen",
-        fakultas: "Fakultas Ekonomi dan Bisnis",
-        bankSyariahIndonesia: 480000000,
-        kasirBaskUika: 150000000,
-        bankAmanahUmmah: 95000000,
-        hostToHost: 340000000,
-        eduFin: 160000000,
-        deposit: 30000000,
-        simponi: 125000000,
-        total: 1380000000,
-        jumlahPembayaran: 410,
-      },
-      {
-        no: 4,
-        kodeProdi: "62201",
-        prodi: "S1 - Akuntansi",
-        fakultas: "Fakultas Ekonomi dan Bisnis",
-        bankSyariahIndonesia: 310000000,
-        kasirBaskUika: 75000000,
-        bankAmanahUmmah: 45000000,
-        hostToHost: 190000000,
-        eduFin: 110000000,
-        deposit: 18000000,
-        simponi: 80000000,
-        total: 828000000,
-        jumlahPembayaran: 260,
-      },
-      {
-        no: 5,
-        kodeProdi: "74201",
-        prodi: "S1 - Ilmu Hukum",
-        fakultas: "Fakultas Hukum",
-        bankSyariahIndonesia: 520000000,
-        kasirBaskUika: 160000000,
-        bankAmanahUmmah: 110000000,
-        hostToHost: 390000000,
-        eduFin: 210000000,
-        deposit: 35000000,
-        simponi: 165000000,
-        total: 1590000000,
-        jumlahPembayaran: 345,
-      },
-      {
-        no: 6,
-        kodeProdi: "86208",
-        prodi: "S1 - Pendidikan Agama Islam",
-        fakultas: "Fakultas Agama Islam",
-        bankSyariahIndonesia: 350000000,
-        kasirBaskUika: 90000000,
-        bankAmanahUmmah: 65000000,
-        hostToHost: 230000000,
-        eduFin: 130000000,
-        deposit: 20000000,
-        simponi: 105000000,
-        total: 990000000,
-        jumlahPembayaran: 380,
-      },
-      {
-        no: 7,
-        kodeProdi: "60202",
-        prodi: "S1 - Ekonomi Syariah",
-        fakultas: "Fakultas Agama Islam",
-        bankSyariahIndonesia: 220000000,
-        kasirBaskUika: 55000000,
-        bankAmanahUmmah: 40000000,
-        hostToHost: 150000000,
-        eduFin: 85000000,
-        deposit: 12000000,
-        simponi: 68000000,
-        total: 630000000,
-        jumlahPembayaran: 190,
-      },
-      {
-        no: 8,
-        kodeProdi: "13201",
-        prodi: "S1 - Kesehatan Masyarakat",
-        fakultas: "Fakultas Ilmu Kesehatan",
-        bankSyariahIndonesia: 240000000,
-        kasirBaskUika: 60000000,
-        bankAmanahUmmah: 45000000,
-        hostToHost: 165000000,
-        eduFin: 90000000,
-        deposit: 14000000,
-        simponi: 72000000,
-        total: 686000000,
-        jumlahPembayaran: 175,
-      },
-      {
-        no: 9,
-        kodeProdi: "22201",
-        prodi: "S1 - Teknik Sipil",
-        fakultas: "Fakultas Teknik dan Sains",
-        bankSyariahIndonesia: 215000000,
-        kasirBaskUika: 55000000,
-        bankAmanahUmmah: 40000000,
-        hostToHost: 145000000,
-        eduFin: 80000000,
-        deposit: 12000000,
-        simponi: 65000000,
-        total: 612000000,
-        jumlahPembayaran: 140,
-      },
-      {
-        no: 10,
-        kodeProdi: "88203",
-        prodi: "S1 - Pendidikan Bahasa Inggris",
-        fakultas: "Fakultas Keguruan dan Ilmu Pendidikan",
-        bankSyariahIndonesia: 180000000,
-        kasirBaskUika: 40000000,
-        bankAmanahUmmah: 30000000,
-        hostToHost: 110000000,
-        eduFin: 65000000,
-        deposit: 8000000,
-        simponi: 50000000,
-        total: 483000000,
-        jumlahPembayaran: 130,
-      },
-    ];
-
-    if (
-      prodi &&
-      prodi !== "-- Pilih Semua Program Studi --" &&
-      prodi !== "-- Pilih Program Studi --"
-    ) {
-      return rawData.filter((item) => item.prodi === prodi);
-    }
-    return rawData;
+  // Ambil data rekapitulasi pembayaran terfilter dari service layer
+  const fetchRekapData = async (): Promise<RekapPembayaranRowData[]> => {
+    const res = await laporanApi.getLaporanRekapPembayaran({
+      periodePembayaran,
+      prodi,
+      metodePembayaran,
+      channel,
+      tglAwal,
+      tglAkhir,
+      periodeMasuk,
+      jalurPendaftaran,
+      gelombang,
+      sistemKuliah,
+      penerima,
+    });
+    const rows = res.data ?? [];
+    setRekapData(rows);
+    return rows;
   };
 
   // Handler Tampilkan Preview
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchRekapData();
     setShowPreview(true);
     setTimeout(() => {
       document.getElementById("rekap-pembayaran-preview-section")?.scrollIntoView({
@@ -231,7 +89,7 @@ export default function LaporanRekapPembayaranPage() {
 
   // Handler Lihat di Tab Baru & Auto Download
   const handleLihatTabBaru = async () => {
-    const data = getMockRekapData();
+    const data = await fetchRekapData();
     const formattedPeriode =
       periodePembayaran === "-- Pilih Semua Periode Akademik --"
         ? ""
@@ -508,7 +366,7 @@ export default function LaporanRekapPembayaranPage() {
           channel={channel}
           penerima={penerima}
           selectedFormat={selectedFormat}
-          data={getMockRekapData()}
+          data={rekapData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

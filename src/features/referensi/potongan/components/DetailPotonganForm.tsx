@@ -20,6 +20,7 @@ interface DetailPotonganFormProps {
   formData: DetailPotonganFormData;
   onChange?: (field: keyof DetailPotonganFormData, value: any) => void;
   isReadOnly?: boolean;
+  errors?: Partial<Record<keyof DetailPotonganFormData, boolean>>;
 }
 
 const periodeOptions = [
@@ -31,6 +32,10 @@ const periodeOptions = [
   "2025 Ganjil",
   "2024 Genap",
   "2024 Ganjil",
+  "2023 Genap",
+  "2023 Ganjil",
+  "2022 Genap",
+  "2022 Ganjil",
 ];
 const tipePotonganOptions = ["Potongan Rata", "Persentase", "Bertahap"];
 const metodePotonganOptions = ["Nominal", "Persentase"];
@@ -38,6 +43,7 @@ const jenisPotonganOptions = ["Potongan", "Beasiswa", "Voucher"];
 const rekananOptions = [
   "-- Pilih Rekanan --",
   "Universitas Ibn Khaldun",
+  "PUSLAPDIK",
   "Bank Syariah Indonesia",
   "Pemerintah",
 ];
@@ -46,6 +52,7 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
   formData,
   onChange,
   isReadOnly = false,
+  errors = {},
 }) => {
   const handleChange = (field: keyof DetailPotonganFormData, value: any) => {
     if (onChange) {
@@ -53,14 +60,17 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
     }
   };
 
+  const isBeasiswa =
+    (formData.jenisPotongan || "").toLowerCase() === "beasiswa";
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-4 my-6 text-sm">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-2 my-4 text-sm">
       {/* Kolom Kiri */}
-      <div className="space-y-4">
-        {/* Nama Potongan* */}
-        <div className="flex items-center">
+      <div className="divide-y divide-gray-100">
+        {/* Nama Beasiswa / Nama Potongan */}
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
-            Nama Potongan
+            {isBeasiswa ? "Nama Beasiswa" : "Nama Potongan"}
             {!isReadOnly && <span className="text-red-500">*</span>}
           </label>
           {isReadOnly ? (
@@ -72,13 +82,17 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
               type="text"
               value={formData.namaPotongan}
               onChange={(e) => handleChange("namaPotongan", e.target.value)}
-              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500"
+              className={`w-full border rounded px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500 ${
+                errors.namaPotongan
+                  ? "border-red-500 ring-1 ring-red-500"
+                  : "border-gray-300"
+              }`}
             />
           )}
         </div>
 
         {/* Tipe Potongan */}
-        <div className="flex items-center">
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Tipe Potongan
           </label>
@@ -97,10 +111,10 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
           )}
         </div>
 
-        {/* Metode Potongan */}
-        <div className="flex items-center">
+        {/* Metode Beasiswa / Metode Potongan */}
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
-            Metode Potongan
+            {isBeasiswa ? "Metode Beasiswa" : "Metode Potongan"}
           </label>
           {isReadOnly ? (
             <span className="text-sm font-medium text-gray-900 flex-1">
@@ -117,10 +131,10 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
           )}
         </div>
 
-        {/* Nominal Potongan* */}
-        <div className="flex items-center">
+        {/* Nominal Beasiswa / Nominal Potongan */}
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
-            Nominal Potongan
+            {isBeasiswa ? "Nominal Beasiswa" : "Nominal Potongan"}
             {!isReadOnly && <span className="text-red-500">*</span>}
           </label>
           {isReadOnly ? (
@@ -132,13 +146,17 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
               type="text"
               value={formData.nominalPotongan}
               onChange={(e) => handleChange("nominalPotongan", e.target.value)}
-              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500"
+              className={`w-full border rounded px-3 py-1.5 text-sm text-right focus:outline-none focus:border-blue-500 ${
+                errors.nominalPotongan
+                  ? "border-red-500 ring-1 ring-red-500"
+                  : "border-gray-300"
+              }`}
             />
           )}
         </div>
 
-        {/* Anggaran* */}
-        <div className="flex items-center">
+        {/* Anggaran */}
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Anggaran
             {!isReadOnly && <span className="text-red-500">*</span>}
@@ -152,16 +170,20 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
               type="text"
               value={formData.anggaran}
               onChange={(e) => handleChange("anggaran", e.target.value)}
-              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500"
+              className={`w-full border rounded px-3 py-1.5 text-sm text-right focus:outline-none focus:border-blue-500 ${
+                errors.anggaran
+                  ? "border-red-500 ring-1 ring-red-500"
+                  : "border-gray-300"
+              }`}
             />
           )}
         </div>
       </div>
 
       {/* Kolom Kanan */}
-      <div className="space-y-4">
+      <div className="divide-y divide-gray-100">
         {/* Periode Awal */}
-        <div className="flex items-center">
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Periode Awal
           </label>
@@ -181,7 +203,7 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
         </div>
 
         {/* Periode Akhir */}
-        <div className="flex items-center">
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Periode Akhir
           </label>
@@ -201,7 +223,7 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
         </div>
 
         {/* Jenis Potongan* */}
-        <div className="flex items-center">
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Jenis Potongan
             {!isReadOnly && <span className="text-red-500">*</span>}
@@ -216,19 +238,22 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
               value={formData.jenisPotongan}
               defaultValue={formData.jenisPotongan}
               onChange={(val) => handleChange("jenisPotongan", val)}
+              error={!!errors.jenisPotongan}
               className="w-full text-sm"
             />
           )}
         </div>
 
         {/* Rekanan */}
-        <div className="flex items-center">
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Rekanan
           </label>
           {isReadOnly ? (
             <span className="text-sm font-medium text-gray-900 flex-1">
-              {formData.rekanan || "-"}
+              {formData.rekanan && !formData.rekanan.startsWith("-- Pilih")
+                ? formData.rekanan
+                : "-"}
             </span>
           ) : (
             <Dropdown
@@ -242,7 +267,7 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
         </div>
 
         {/* Jumlah Penerima */}
-        <div className="flex items-center">
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Jumlah Penerima
           </label>
@@ -252,7 +277,7 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
         </div>
 
         {/* Realisasi */}
-        <div className="flex items-center">
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Realisasi
           </label>
@@ -262,13 +287,17 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
         </div>
 
         {/* Memotong Tagihan? */}
-        <div className="flex items-center">
+        <div className="flex items-center py-2.5">
           <label className="w-44 text-sm font-bold text-[#337ab7] shrink-0">
             Memotong Tagihan?
           </label>
           <div className="flex-1 flex items-center">
             {isReadOnly ? (
-              <span className="text-sm font-medium text-gray-900">
+              <span
+                className={`text-base font-bold ${
+                  formData.memotongTagihan ? "text-green-600" : "text-red-500"
+                }`}
+              >
                 {formData.memotongTagihan ? "✓" : "✕"}
               </span>
             ) : (
@@ -278,7 +307,7 @@ const DetailPotonganForm: React.FC<DetailPotonganFormProps> = ({
                 onChange={(e) =>
                   handleChange("memotongTagihan", e.target.checked)
                 }
-                className="h-4 w-4 text-green-600 rounded cursor-pointer"
+                className="h-4 w-4 accent-blue-600 rounded cursor-pointer"
               />
             )}
           </div>

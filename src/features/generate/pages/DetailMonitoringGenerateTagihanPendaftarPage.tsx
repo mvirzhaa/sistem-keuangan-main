@@ -9,9 +9,10 @@ import ListTable, { type Column } from "../../../components/tables/ListTable";
 import generateApi, {
   type DetailMonitoringGenerateTagihanPendaftarItem,
 } from "../services/generate.api";
-
-const STORAGE_KEY_DETAIL_PENDAFTAR =
-  "saved_filter_detail_monitoring_generate_tagihan_pendaftar";
+import {
+  GENERATE_REFERENSI,
+  resolveGenerateUnitOption,
+} from "../constants/generateReferensi";
 
 export default function DetailMonitoringGenerateTagihanPendaftarPage() {
   document.title = "Detail Monitoring Generate Tagihan Pendaftar";
@@ -32,7 +33,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
       gelombang: "-- Semua Gelombang --",
       jalur: "-- Semua Jalur Pendaftaran --",
       sistemKuliah: "-- Semua Sistem Kuliah --",
-      unit: stateItem?.name || "Universitas Ibn Khaldun",
+      unit: resolveGenerateUnitOption(stateItem?.name),
       frekuensi: initialFrekuensi,
       status: "-- Semua --",
     }),
@@ -40,23 +41,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
   );
 
   // Filter input form state (tidak langsung memicu fetch sebelum tombol Simpan Filter diklik)
-  const [filterForm, setFilterForm] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_DETAIL_PENDAFTAR);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          ...defaultFilters,
-          ...parsed,
-          periodeTagihan:
-            !parsed.periodeTagihan || parsed.periodeTagihan === "2025 Genap"
-              ? "-- Semua --"
-              : parsed.periodeTagihan,
-        };
-      }
-    } catch {}
-    return defaultFilters;
-  });
+  const [filterForm, setFilterForm] = useState(defaultFilters);
 
   // State filter yang aktif diterapkan untuk query/fetch data
   const [appliedFilters, setAppliedFilters] = useState(filterForm);
@@ -72,70 +57,15 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
   >([]);
   const [loading, setLoading] = useState(false);
 
-  // Options dropdown filter
-  const periodeTagihanOptions = [
-    "-- Semua --",
-    "2027 Genap",
-    "2026 Genap",
-    "2026 Ganjil",
-    "2025 Genap",
-    "2025 Ganjil",
-  ];
-  const periodeMasukOptions = [
-    "-- Semua Periode Masuk --",
-    "2027",
-    "2026",
-    "2025",
-    "2024",
-    "2023",
-  ];
-  const gelombangOptions = [
-    "-- Semua Gelombang --",
-    "Gelombang 1",
-    "Gelombang 2",
-    "Gelombang 3",
-  ];
-  const jalurOptions = [
-    "-- Semua Jalur Pendaftaran --",
-    "SBMPTN",
-    "SNMPTN",
-    "Mandiri",
-    "Prestasi",
-  ];
-  const sistemKuliahOptions = [
-    "-- Semua Sistem Kuliah --",
-    "Reguler",
-    "Kelas Karyawan",
-    "Online",
-  ];
-  const unitOptions = [
-    "Universitas Ibn Khaldun",
-    "Fakultas Teknik",
-    "Fakultas Ekonomi dan Bisnis",
-    "Fakultas Hukum",
-    "Fakultas Keguruan dan Ilmu Pendidikan",
-    "Fakultas Agama Islam",
-    "Fakultas Ilmu Kesehatan",
-    "S1 - Teknik Informatika",
-    "S1 - Sistem Informasi",
-    "S1 - Teknik Sipil",
-    "S1 - Teknik Elektro",
-    "S1 - Teknik Mesin",
-    "S1 - Manajemen",
-    "S1 - Akuntansi",
-    "S1 - Bisnis Digital",
-    "S1 - Ilmu Hukum",
-    "S1 - Pendidikan Agama Islam",
-    "S1 - Pendidikan Guru Sekolah Dasar",
-    "S1 - Kesehatan Masyarakat",
-  ];
-  const frekuensiOptions = [
-    "Tiap Transaksi",
-    "Bulanan",
-    "Semesteran",
-    "Tahunan",
-  ];
-  const statusOptions = ["-- Semua --", "Lunas", "Belum Lunas"];
+  // Options dropdown filter dari generateReferensi
+  const periodeTagihanOptions = ["-- Semua --", ...GENERATE_REFERENSI.periodeTagihan];
+  const periodeMasukOptions = GENERATE_REFERENSI.periodeMasukPendaftar;
+  const gelombangOptions = GENERATE_REFERENSI.gelombang;
+  const jalurOptions = GENERATE_REFERENSI.jalurPendaftaran;
+  const sistemKuliahOptions = GENERATE_REFERENSI.sistemKuliah;
+  const unitOptions = GENERATE_REFERENSI.unitDetailOptions;
+  const frekuensiOptions = GENERATE_REFERENSI.frekuensi;
+  const statusOptions = GENERATE_REFERENSI.statusPendaftar;
   const searchCategoryOptions = [
     "-- Semua --",
     "Kode Pendaftar",
@@ -153,12 +83,6 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
   };
 
   const handleSaveFilter = () => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY_DETAIL_PENDAFTAR,
-        JSON.stringify(filterForm),
-      );
-    } catch {}
     setAppliedFilters(filterForm);
   };
 
@@ -207,9 +131,6 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
     setSearchCategory("-- Semua --");
     setFilterForm(defaultFilters);
     setAppliedFilters(defaultFilters);
-    try {
-      localStorage.removeItem(STORAGE_KEY_DETAIL_PENDAFTAR);
-    } catch {}
   };
 
   // Format currency IDR

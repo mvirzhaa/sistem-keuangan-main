@@ -20,6 +20,7 @@ import {
   exportLaporanManualToPdf,
   exportLaporanManualToExcel,
 } from "../utils/exportLaporanManual";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function CetakLaporanManualPage() {
   document.title = "Laporan Manual - Sistem Informasi Keuangan UIKA";
@@ -38,125 +39,25 @@ export default function CetakLaporanManualPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<LaporanManualRowData[]>([]);
 
-  // Mock data for Cetak Laporan Manual
-  const getMockData = (): LaporanManualRowData[] => {
-    const rawData: LaporanManualRowData[] = [
-      {
-        no: 1,
-        nim: "2311010001",
-        nama: "Ahmad Fauzi",
-        prodi: "S1 - Teknik Informatika",
-        periodeMasuk: "2023 Ganjil",
-        jalur: "SNMPTN / SNBP",
-        gelombang: "Gelombang 1",
-        sistemKuliah: "Reguler",
-        status: "Aktif",
-      },
-      {
-        no: 2,
-        nim: "2311010014",
-        nama: "Siti Rahmawati",
-        prodi: "S1 - Teknik Informatika",
-        periodeMasuk: "2023 Ganjil",
-        jalur: "SBMPTN / SNBT",
-        gelombang: "Gelombang 1",
-        sistemKuliah: "Reguler",
-        status: "Aktif",
-      },
-      {
-        no: 3,
-        nim: "2312020023",
-        nama: "Muhammad Rizky",
-        prodi: "S1 - Manajemen",
-        periodeMasuk: "2023 Ganjil",
-        jalur: "Mandiri Reguler",
-        gelombang: "Gelombang 2",
-        sistemKuliah: "Reguler",
-        status: "Aktif",
-      },
-      {
-        no: 4,
-        nim: "2312020045",
-        nama: "Nurul Hidayah",
-        prodi: "S1 - Manajemen",
-        periodeMasuk: "2023 Ganjil",
-        jalur: "Prestasi Tahfidz & Keagamaan",
-        gelombang: "Gelombang 1",
-        sistemKuliah: "Reguler",
-        status: "Aktif",
-      },
-      {
-        no: 5,
-        nim: "2313030012",
-        nama: "Dimas Pratama",
-        prodi: "S1 - Ilmu Hukum",
-        periodeMasuk: "2023 Ganjil",
-        jalur: "SNMPTN / SNBP",
-        gelombang: "Gelombang 1",
-        sistemKuliah: "Reguler",
-        status: "Aktif",
-      },
-      {
-        no: 6,
-        nim: "2314040008",
-        nama: "Fathimah Azzahra",
-        prodi: "S1 - Pendidikan Agama Islam",
-        periodeMasuk: "2023 Ganjil",
-        jalur: "SBMPTN / SNBT",
-        gelombang: "Gelombang 1",
-        sistemKuliah: "Reguler",
-        status: "Aktif",
-      },
-      {
-        no: 7,
-        nim: "2311050019",
-        nama: "Bagas Setiawan",
-        prodi: "S1 - Sistem Informasi",
-        periodeMasuk: "2023 Ganjil",
-        jalur: "Mandiri Reguler",
-        gelombang: "Gelombang 2",
-        sistemKuliah: "Kelas Karyawan",
-        status: "Aktif",
-      },
-    ];
-
-    return rawData
-      .filter((item) => {
-        if (
-          programStudi &&
-          programStudi !== "-- Semua Pilihan --" &&
-          !item.prodi.includes(programStudi)
-        ) {
-          return false;
-        }
-        if (
-          gelombang &&
-          gelombang !== "-- Semua Pilihan --" &&
-          item.gelombang !== gelombang
-        ) {
-          return false;
-        }
-        if (
-          jalur &&
-          jalur !== "-- Semua Pilihan --" &&
-          item.jalur !== jalur
-        ) {
-          return false;
-        }
-        if (
-          sistemKuliah &&
-          sistemKuliah !== "-- Semua Pilihan --" &&
-          item.sistemKuliah !== sistemKuliah
-        ) {
-          return false;
-        }
-        return true;
-      })
-      .map((item, idx) => ({ ...item, no: idx + 1 }));
+  // Ambil data laporan manual terfilter dari service layer
+  const fetchReportData = async (): Promise<LaporanManualRowData[]> => {
+    const res = await laporanApi.getCetakLaporanManual({
+      namaLaporan,
+      periodeMasuk,
+      programStudi,
+      gelombang,
+      jalur,
+      sistemKuliah,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -166,7 +67,7 @@ export default function CetakLaporanManualPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportLaporanManualToPdf({
@@ -425,7 +326,7 @@ export default function CetakLaporanManualPage() {
           jalur={jalur}
           sistemKuliah={sistemKuliah}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}
         />

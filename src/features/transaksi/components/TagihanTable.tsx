@@ -8,6 +8,7 @@ export type TagihanData = TagihanItemData;
 interface TagihanTableProps {
   data: TagihanData[];
   loading?: boolean;
+  penerima?: string;
   onView?: (item: TagihanData) => void;
   onDelete?: (item: TagihanData) => void;
   onWarning?: (item: TagihanData) => void;
@@ -17,6 +18,7 @@ interface TagihanTableProps {
 const TagihanTable: React.FC<TagihanTableProps> = ({
   data,
   loading = false,
+  penerima = "Mahasiswa",
   onView,
   onDelete,
   onWarning,
@@ -46,7 +48,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
     },
     {
       key: "nim",
-      header: "NIM",
+      header: penerima === "Pendaftar" ? "ID Pendaftar" : "NIM",
       sortable: true,
       className: "text-center",
     },

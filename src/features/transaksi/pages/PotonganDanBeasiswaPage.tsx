@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   IoMdCheckmark,
-  IoMdClose,
   IoMdRefresh,
   IoMdSearch,
+  IoMdTrash,
 } from "react-icons/io";
 import Dropdown from "../../../components/inputs/Dropdown";
 import TextField from "../../../components/inputs/TextField";
@@ -11,58 +12,24 @@ import FilterDataPotonganDanBeasiswaCard, {
   type FilterPotonganDanBeasiswaValues,
   defaultFilterPotonganValues,
 } from "../components/FilterDataPotonganDanBeasiswaCard";
-import IconButton from "../../../components/button/IconButton";
 import PotonganDanBeasiswaTable, {
   type PotonganDanBeasiswaData,
 } from "../components/PotonganDanBeasiswaTable";
 import transaksiApi from "../services/transaksi.api";
-import { ValidationModal } from "../../laporan/tagihan/components/ValidationModal";
+import { MOCK_POTONGAN_BEASISWA } from "../constants/mockTransaksi";
+import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import { ROUTES } from "../../../common/routes/routes";
 
-const fallbackData: PotonganDanBeasiswaData[] = [
-  {
-    id: "1",
-    no: 1,
-    nim: "22110501479",
-    nama: "MUHAMMAD ULIL ALBAB",
-    angkatan: "20221",
-    programStudi: "S1 - Pendidikan Agama Islam",
-    sumber: "Baznas Pusat",
-    beasiswa: "BCB (Beasiswa Cendikia Baznas) 2024",
-    periode: "2024 Genap",
-    nominal: 3000000,
-    digunakan: 2850000,
-    jenisPotongan: "Beasiswa",
-    penerima: "Mahasiswa",
-  },
-  {
-    id: "2",
-    no: 2,
-    nim: "21105030210",
-    nama: "MUHAMMAD FAKHRI IMRON",
-    angkatan: "20211",
-    programStudi: "S1 - Komunikasi dan Penyiaran Islam",
-    sumber: "Baznas Pusat",
-    beasiswa: "BCB (Beasiswa Cendikia Baznas) 2023",
-    periode: "2024 Genap",
-    nominal: 3000000,
-    digunakan: 0,
-    jenisPotongan: "Beasiswa",
-    penerima: "Mahasiswa",
-  },
-];
+const fallbackData: PotonganDanBeasiswaData[] = MOCK_POTONGAN_BEASISWA;
 
 export default function PotonganDanBeasiswaPage() {
   document.title = "Penerima Potongan dan Beasiswa";
+  const navigate = useNavigate();
 
   // State data dari json
   const [dataList, setDataList] = useState<PotonganDanBeasiswaData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-
-  // State selection checkbox
-  const [selectedItems, setSelectedItems] = useState<PotonganDanBeasiswaData[]>(
-    []
-  );
 
   // State Search & Category
   const [searchCategory, setSearchCategory] = useState<string>("-- Semua --");
@@ -76,13 +43,13 @@ export default function PotonganDanBeasiswaPage() {
   const [filterResetKey, setFilterResetKey] = useState<number>(0);
 
   // State Modals
-  const [isValidationModalOpen, setIsValidationModalOpen] =
-    useState<boolean>(false);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState<boolean>(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState<boolean>(false);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
   const [modalActionType, setModalActionType] = useState<
-    "generate" | "cancelVA"
+    "generate" | "hapusGenerate" | "deleteRow"
   >("generate");
+  const [rowToDelete, setRowToDelete] = useState<PotonganDanBeasiswaData | null>(null);
 
   // Fetch data dari mock JSON-server
   const fetchPotonganData = useCallback(async () => {
@@ -124,7 +91,23 @@ export default function PotonganDanBeasiswaPage() {
   // Handle Filter Change
   const handleFilter = (newFilters: FilterPotonganDanBeasiswaValues) => {
     setFilters(newFilters);
+    if (newFilters.penerima === "Pendaftar" && searchCategory === "NIM") {
+      setSearchCategory("ID Pendaftar");
+    } else if (newFilters.penerima !== "Pendaftar" && searchCategory === "ID Pendaftar") {
+      setSearchCategory("NIM");
+    }
   };
+
+  const searchCategoryOptions = useMemo(
+    () => [
+      "-- Semua --",
+      filters.penerima === "Pendaftar" ? "ID Pendaftar" : "NIM",
+      "Nama",
+      "Program Studi",
+      "Beasiswa",
+    ],
+    [filters.penerima]
+  );
 
   // Filter Data Client-Side
   const filteredData = useMemo(() => {
@@ -132,7 +115,7 @@ export default function PotonganDanBeasiswaPage() {
       // 1. Search Query & Category
       if (activeSearch) {
         const query = activeSearch.toLowerCase();
-        if (searchCategory === "NIM") {
+        if (searchCategory === "NIM" || searchCategory === "ID Pendaftar") {
           if (!item.nim?.toLowerCase().includes(query)) return false;
         } else if (searchCategory === "Nama") {
           if (!item.nama?.toLowerCase().includes(query)) return false;
@@ -162,10 +145,17 @@ export default function PotonganDanBeasiswaPage() {
       if (
         filters.jenisPotongan &&
         filters.jenisPotongan !== "-- Semua --" &&
-        item.jenisPotongan &&
-        item.jenisPotongan !== filters.jenisPotongan
+        item.jenisPotongan
       ) {
-        return false;
+        const normalizedFilter = filters.jenisPotongan.startsWith("Potongan")
+          ? "Potongan"
+          : filters.jenisPotongan;
+        if (
+          item.jenisPotongan !== filters.jenisPotongan &&
+          item.jenisPotongan !== normalizedFilter
+        ) {
+          return false;
+        }
       }
 
       // 3. Filter Penerima
@@ -202,23 +192,37 @@ export default function PotonganDanBeasiswaPage() {
     });
   }, [dataList, activeSearch, searchCategory, filters]);
 
+  const isPeriodeSelected =
+    Boolean(filters.periodeAkademik) &&
+    filters.periodeAkademik !== "-- Semua Periode --" &&
+    filters.periodeAkademik !== "-- Semua --";
+
   // Handle Generate click
   const handleGenerate = () => {
-    if (selectedItems.length === 0) {
-      setIsValidationModalOpen(true);
+    if (!isPeriodeSelected) {
+      setIsInfoModalOpen(true);
       return;
     }
+    setRowToDelete(null);
     setModalActionType("generate");
     setIsConfirmModalOpen(true);
   };
 
-  // Handle Batalkan VA click
-  const handleBatalkanVA = () => {
-    if (selectedItems.length === 0) {
-      setIsValidationModalOpen(true);
+  // Handle Hapus Generate click
+  const handleHapusGenerate = () => {
+    if (!isPeriodeSelected) {
+      setIsInfoModalOpen(true);
       return;
     }
-    setModalActionType("cancelVA");
+    setRowToDelete(null);
+    setModalActionType("hapusGenerate");
+    setIsConfirmModalOpen(true);
+  };
+
+  // Handle Delete Row click
+  const handleDeleteRow = (item: PotonganDanBeasiswaData) => {
+    setRowToDelete(item);
+    setModalActionType("deleteRow");
     setIsConfirmModalOpen(true);
   };
 
@@ -226,15 +230,45 @@ export default function PotonganDanBeasiswaPage() {
   const handleConfirmAction = async () => {
     setModalLoading(true);
     try {
-      await fetchPotonganData();
+      if (modalActionType === "generate") {
+        const normalizedJenis = filters.jenisPotongan.startsWith("Potongan")
+          ? "Potongan"
+          : filters.jenisPotongan;
+        await transaksiApi.generatePotonganDanBeasiswa(
+          filters.periodeAkademik,
+          normalizedJenis,
+          filters.penerima
+        );
+        await fetchPotonganData();
+      } else if (modalActionType === "hapusGenerate") {
+        const normalizedJenis = filters.jenisPotongan.startsWith("Potongan")
+          ? "Potongan"
+          : filters.jenisPotongan;
+        await transaksiApi.hapusGeneratePotonganDanBeasiswa(
+          filters.periodeAkademik,
+          normalizedJenis,
+          filters.penerima
+        );
+        await fetchPotonganData();
+      } else if (modalActionType === "deleteRow" && rowToDelete) {
+        await transaksiApi.deletePotonganDanBeasiswa(rowToDelete.id);
+        setDataList((prev) => prev.filter((item) => item.id !== rowToDelete.id));
+        setRowToDelete(null);
+      }
       setIsConfirmModalOpen(false);
-      setSelectedItems([]);
     } catch (err) {
       console.error("Gagal melakukan aksi:", err);
     } finally {
       setModalLoading(false);
     }
   };
+
+  const confirmMessage =
+    modalActionType === "generate"
+      ? `Apakah anda yakin akan melakukan generate penerima potongan pada periode ${filters.periodeAkademik}?`
+      : modalActionType === "hapusGenerate"
+        ? `Apakah anda yakin akan melakukan penghapusan penerima potongan pada periode ${filters.periodeAkademik}?`
+        : "Apakah anda yakin akan menghapus data ini?";
 
   return (
     <>
@@ -261,13 +295,7 @@ export default function PotonganDanBeasiswaPage() {
           {/* Sisi Kiri: Category Dropdown & Search Input & Search/Refresh Buttons */}
           <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 items-stretch sm:items-center">
             <Dropdown
-              options={[
-                "-- Semua --",
-                "NIM",
-                "Nama",
-                "Program Studi",
-                "Beasiswa",
-              ]}
+              options={searchCategoryOptions}
               value={searchCategory}
               defaultValue="-- Semua --"
               onChange={(value) => setSearchCategory(value)}
@@ -300,24 +328,24 @@ export default function PotonganDanBeasiswaPage() {
             </div>
           </div>
 
-          {/* Sisi Kanan: Action Buttons (Generate, Batalkan VA) */}
+          {/* Sisi Kanan: Action Buttons (Generate, Hapus Generate) */}
           <div className="flex space-x-2 items-center">
-            <IconButton
-              icon={<IoMdCheckmark />}
-              responsive={false}
-              text="Generate"
-              variant="info"
-              className="text-xs sm:text-sm cursor-pointer"
+            <button
+              type="button"
               onClick={handleGenerate}
-            />
-            <IconButton
-              icon={<IoMdClose />}
-              responsive={false}
-              text="Batalkan VA"
-              variant="danger"
-              className="text-xs sm:text-sm cursor-pointer"
-              onClick={handleBatalkanVA}
-            />
+              className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs sm:text-sm font-medium cursor-pointer shadow-xs transition-colors"
+            >
+              <IoMdCheckmark className="text-base" />
+              <span>Generate</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleHapusGenerate}
+              className="bg-[#f4543c] hover:bg-[#d73925] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs sm:text-sm font-medium cursor-pointer shadow-xs transition-colors"
+            >
+              <IoMdTrash className="text-base" />
+              <span>Hapus Generate</span>
+            </button>
           </div>
         </div>
 
@@ -325,39 +353,36 @@ export default function PotonganDanBeasiswaPage() {
         <PotonganDanBeasiswaTable
           data={filteredData}
           loading={loading}
-          onSelectionChange={setSelectedItems}
+          penerima={filters.penerima}
           onView={(item) => {
-            console.log("Lihat detail:", item);
+            navigate(`${ROUTES.TRANSAKSI.DETAIL_POTONGAN_BEASISWA}?id=${item.id}`);
           }}
+          onDelete={handleDeleteRow}
         />
       </div>
 
-      {/* Modal Validasi: "Tidak ada data yang tercentang" */}
-      <ValidationModal
-        isOpen={isValidationModalOpen}
-        onClose={() => setIsValidationModalOpen(false)}
+      {/* Modal Informasi: Pilih Periode Akademik terlebih dahulu */}
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
         title="Informasi"
-        message="Tidak ada data yang tercentang"
+        message="Pilih Periode Akademik terlebih dahulu"
+        buttonText="Oke"
       />
 
       {/* Modal Konfirmasi */}
       <KonfirmasiModal
         isOpen={isConfirmModalOpen}
-        onClose={() => setIsConfirmModalOpen(false)}
+        onClose={() => {
+          setIsConfirmModalOpen(false);
+          setRowToDelete(null);
+        }}
         onConfirm={handleConfirmAction}
-        title={
-          modalActionType === "generate"
-            ? "Konfirmasi Generate"
-            : "Konfirmasi Pembatalan VA"
-        }
-        message={`Apakah anda yakin ingin ${
-          modalActionType === "generate" ? "memproses generate" : "membatalkan VA"
-        } untuk ${selectedItems.length} data yang dipilih?`}
-        confirmVariant={modalActionType === "generate" ? "primary" : "danger"}
-        confirmText={
-          modalActionType === "generate" ? "Proses Generate" : "Batalkan VA"
-        }
-        cancelText="Kembali"
+        title="Konfirmasi"
+        message={confirmMessage}
+        confirmVariant="primary"
+        confirmText="Ya, Yakin"
+        cancelText="Batalkan"
         loading={modalLoading}
       />
     </>

@@ -9,6 +9,7 @@ export type { VirtualAccountData };
 interface VirtualAccountTableProps {
   data: VirtualAccountData[];
   loading?: boolean;
+  penerima?: string;
   onView?: (item: VirtualAccountData) => void;
   onRefreshItem?: (item: VirtualAccountData) => void;
   onCancel?: (item: VirtualAccountData) => void;
@@ -18,6 +19,7 @@ interface VirtualAccountTableProps {
 const VirtualAccountTable: React.FC<VirtualAccountTableProps> = ({
   data,
   loading = false,
+  penerima = "Mahasiswa",
   onView,
   onRefreshItem,
   onCancel,
@@ -72,7 +74,7 @@ const VirtualAccountTable: React.FC<VirtualAccountTableProps> = ({
     },
     {
       key: "nim",
-      header: "NIM",
+      header: penerima === "Pendaftar" ? "Kode Pendaftar" : "NIM",
       sortable: true,
       className: "font-mono text-xs",
     },

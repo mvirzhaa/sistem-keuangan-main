@@ -19,6 +19,7 @@ export interface DepositData {
 interface DepositTableProps {
   data: DepositData[];
   loading?: boolean;
+  penerima?: string;
   onView?: (item: DepositData) => void;
   onDelete?: (item: DepositData) => void;
   onSelectionChange?: (selectedItems: DepositData[]) => void;
@@ -27,6 +28,7 @@ interface DepositTableProps {
 const DepositTable: React.FC<DepositTableProps> = ({
   data,
   loading = false,
+  penerima = "Mahasiswa",
   onView,
   onDelete,
   onSelectionChange,
@@ -54,7 +56,7 @@ const DepositTable: React.FC<DepositTableProps> = ({
     },
     {
       key: "nim",
-      header: "NIM",
+      header: penerima === "Pendaftar" ? "Kode Pendaftar" : "NIM",
       sortable: true,
     },
     {

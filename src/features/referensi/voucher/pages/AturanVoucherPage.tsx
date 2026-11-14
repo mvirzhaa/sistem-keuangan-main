@@ -7,6 +7,9 @@ import AturanVoucherTable from "../components/AturanVoucherTable";
 export default function AturanVoucherPage() {
   document.title = "Aturan Voucher";
   const [showAddForm, setShowAddForm] = useState(false);
+  const [selectedVoucher, setSelectedVoucher] = useState(
+    "KIP Aspirasi PKS 150 Kota Bogor - KIPASPUIKA25",
+  );
 
   const handleAddClick = () => {
     setShowAddForm(true);
@@ -22,7 +25,9 @@ export default function AturanVoucherPage() {
         <h1 className="text-2xl font-medium">Voucher</h1>
       </div>
       <div>
-        <FilterDataAturanVoucherCard />
+        <FilterDataAturanVoucherCard
+          onFilter={(voucher) => setSelectedVoucher(voucher)}
+        />
       </div>
       <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 px-4 py-4 mt-4">
         <div className="flex justify-end mb-4">
@@ -40,6 +45,7 @@ export default function AturanVoucherPage() {
           <AturanVoucherTable
             showAddForm={showAddForm}
             onAddClose={handleAddClose}
+            selectedVoucher={selectedVoucher}
           />
         </div>
       </div>

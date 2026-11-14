@@ -34,17 +34,8 @@ export default function DetailMonitoringTarifPage() {
     };
   }, [stateItem]);
 
-  // State data detail tarif dari mock JSON (dengan cache agar selalu tampil instan)
-  const [daftarAkun, setDaftarAkun] = useState<TarifJenisAkunItem[]>(() => {
-    try {
-      const cached = localStorage.getItem("cached_detail_monitoring_tarif");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // State data detail tarif
+  const [daftarAkun, setDaftarAkun] = useState<TarifJenisAkunItem[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -64,12 +55,6 @@ export default function DetailMonitoringTarifPage() {
 
         if (list.length > 0) {
           setDaftarAkun(list);
-          try {
-            localStorage.setItem(
-              "cached_detail_monitoring_tarif",
-              JSON.stringify(list),
-            );
-          } catch {}
         } else if (retryCount < 2) {
           setTimeout(() => fetchDetailTarif(retryCount + 1), 600);
         }
@@ -87,9 +72,30 @@ export default function DetailMonitoringTarifPage() {
   }, [stateItem?.id]);
 
   const handleAturTarif = (akunItem: TarifJenisAkunItem) => {
+    const parsedNominal =
+      parseFloat(
+        String(akunItem.nominalTarif || "0")
+          .replace(/\./g, "")
+          .replace(/,/g, "."),
+      ) || 0;
+
     navigate(ROUTES.TARIF.DETAIL_TARIF_TAGIHAN, {
       state: {
-        item: akunItem,
+        mode: "create",
+        item: {
+          periodeMasuk: detail.periode,
+          gelombang: detail.gelombang,
+          sistemKuliah: detail.sistemKuliah,
+          jalurPendaftaran: detail.jalurPendaftaran,
+          programStudi: detail.unit,
+          jenisAkun: akunItem.jenisAkun,
+          cicilan: "Sekali Bayar",
+          sksSemester: "0",
+          nominalTarif: parsedNominal,
+          frekuensiDenda: "-- Pilih Frekuensi Denda --",
+          nominalDenda: "0,00",
+          maxDenda: "0,00",
+        },
         headerInfo: detail,
       },
     });

@@ -3,10 +3,13 @@ import HighlightText from "../../../components/highlightText/HighLightText";
 import AutoComplete from "../../../components/inputs/AutoComplete";
 import IconButton from "../../../components/button/IconButton";
 import { IoMdRefresh, IoMdSearch } from "react-icons/io";
+import { IoCheckmarkCircle, IoClose } from "react-icons/io5";
 import InformasiPendaftarCard, {
   type PendaftarData,
 } from "../components/InformasiPendaftarCard";
-import TagihanFormulirTable from "../components/TagihanFormulirTable";
+import TagihanFormulirTable, {
+  type FormulirPaymentData,
+} from "../components/TagihanFormulirTable";
 import { operasionalApi } from "../services/operasional.api";
 
 // Tipe data untuk pendaftar
@@ -29,6 +32,8 @@ export default function PembayaranFormulirPage() {
   const [inquiredPendaftar, setInquiredPendaftar] = useState<Pendaftar | null>(null);
   const [formulirData, setFormulirData] = useState<any[]>([]);
   const [loadingTagihan, setLoadingTagihan] = useState(false);
+  const [submittingPayment, setSubmittingPayment] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState<string | null>(null);
 
   // Server-side search ke database (mock json server) dengan debounce saat user mengetik
   useEffect(() => {
@@ -51,10 +56,12 @@ export default function PembayaranFormulirPage() {
   const handleSelectPendaftar = (pendaftar: Pendaftar) => {
     setSelectedPendaftar(pendaftar);
     setSearchValue(`${pendaftar.idPendaftar} - ${pendaftar.nama}`);
+    setPaymentSuccess(null);
   };
 
   // Handle klik tombol Inquiry: ambil tagihan formulir dari server
   const handleInquiry = async () => {
+    setPaymentSuccess(null);
     let target = selectedPendaftar;
     if (!target && searchValue.trim()) {
       const cleanInput = searchValue.trim().toLowerCase();
@@ -101,6 +108,7 @@ export default function PembayaranFormulirPage() {
     setSelectedPendaftar(null);
     setInquiredPendaftar(null);
     setFormulirData([]);
+    setPaymentSuccess(null);
   };
 
   // Render opsi dropdown pendaftar dengan penyorotan (highlight)
@@ -117,9 +125,33 @@ export default function PembayaranFormulirPage() {
     );
   };
 
-  const handleBayarTagihan = (selectedItems: any, paymentData: any) => {
-    console.log("Items yang dibayar:", selectedItems);
-    console.log("Data pembayaran:", paymentData);
+  const handleBayarTagihan = async (
+    selectedItems: string[],
+    paymentData: FormulirPaymentData,
+  ) => {
+    if (!inquiredPendaftar || selectedItems.length === 0) return;
+
+    setSubmittingPayment(true);
+    try {
+      const response = await operasionalApi.bayarTagihanFormulir(
+        inquiredPendaftar.idPendaftar,
+        selectedItems,
+        paymentData,
+      );
+      setFormulirData(response.data || []);
+      const nominalTotal = Number(paymentData.totalBayar) || 0;
+      const formattedTotal = new Intl.NumberFormat("id-ID", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(nominalTotal);
+      setPaymentSuccess(
+        `Pembayaran ${selectedItems.length} tagihan formulir untuk ${inquiredPendaftar.nama} (${inquiredPendaftar.idPendaftar}) sebesar Rp ${formattedTotal} berhasil diproses.`,
+      );
+    } catch (err) {
+      console.error("Gagal memproses pembayaran tagihan formulir:", err);
+    } finally {
+      setSubmittingPayment(false);
+    }
   };
 
   return (
@@ -134,7 +166,10 @@ export default function PembayaranFormulirPage() {
           <AutoComplete
             data={pendaftarList}
             value={searchValue}
-            onChange={setSearchValue}
+            onChange={(val) => {
+              setSearchValue(val);
+              setSelectedPendaftar(null);
+            }}
             onSelect={handleSelectPendaftar}
             getOptionLabel={(pendaftar) => `${pendaftar.idPendaftar} ${pendaftar.nama}`}
             renderOption={renderPendaftarOption}
@@ -155,14 +190,35 @@ export default function PembayaranFormulirPage() {
           />
         </div>
 
+        {paymentSuccess && (
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-800">
+            <div className="flex items-center gap-2">
+              <IoCheckmarkCircle className="shrink-0 text-emerald-600" size={18} />
+              <span>{paymentSuccess}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPaymentSuccess(null)}
+              className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+              aria-label="Tutup notifikasi"
+            >
+              <IoClose size={16} />
+            </button>
+          </div>
+        )}
+
         <div className="mb-4">
-          <InformasiPendaftarCard data={inquiredPendaftar || undefined} />
+          <InformasiPendaftarCard
+            data={inquiredPendaftar || undefined}
+            showProgramFields={false}
+          />
         </div>
 
         <div className="text-xs">
           <TagihanFormulirTable
             data={inquiredPendaftar ? formulirData : []}
             loading={loadingTagihan}
+            submitting={submittingPayment}
             onBayarTagihan={handleBayarTagihan}
           />
         </div>

@@ -12,8 +12,9 @@ export interface PeriodeItem {
 export interface DashboardStats {
   totalTagihan: number;
   totalTagihanLunas: number;
-  totalPembayaran: number;
-  saldoDeposit: number;
+  totalSisaTagihan?: number;
+  totalPembayaran?: number;
+  saldoDeposit?: number;
 }
 
 export interface DashboardData {

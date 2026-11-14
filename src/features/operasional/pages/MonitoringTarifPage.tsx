@@ -17,19 +17,8 @@ export default function MonitoringTarifPage() {
   document.title = "Monitoring Tarif";
   const navigate = useNavigate();
 
-  // State data monitoring tarif dari mock json (dengan cache agar selalu tampil instan)
-  const [monitoringData, setMonitoringData] = useState<MonitoringTarifData[]>(
-    () => {
-      try {
-        const cached = localStorage.getItem("cached_monitoring_tarif");
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch {}
-      return [];
-    },
-  );
+  // State data monitoring tarif dari Mock API
+  const [monitoringData, setMonitoringData] = useState<MonitoringTarifData[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Ambil data monitoring tarif dari backend / mock json dengan auto-retry
@@ -47,9 +36,6 @@ export default function MonitoringTarifPage() {
 
       if (list.length > 0) {
         setMonitoringData(list);
-        try {
-          localStorage.setItem("cached_monitoring_tarif", JSON.stringify(list));
-        } catch {}
       } else if (retryCount < 2) {
         // Jika data masih kosong karena server baru restart, auto-retry
         setTimeout(() => fetchMonitoringTarif(retryCount + 1), 600);
@@ -82,6 +68,10 @@ export default function MonitoringTarifPage() {
     "Jalur Pendaftaran",
     "Sistem Kuliah",
     "Gelombang",
+    "Jenis Pilihan",
+    "Total Akun",
+    "Sudah Diatur",
+    "Belum Diatur",
   ];
   const [searchCategory, setSearchCategory] = useState("-- Semua --");
   const [searchInput, setSearchInput] = useState("");
@@ -126,9 +116,10 @@ export default function MonitoringTarifPage() {
     return monitoringData.filter((item) => {
       // 1. Filter dari Card Atas jika sudah ada yang disimpan
       if (activeFilters) {
+        const isAllOption = (val?: string) => !val || val.startsWith("-- Semua");
+
         if (
-          activeFilters.penerima &&
-          activeFilters.penerima !== "-- Semua --" &&
+          !isAllOption(activeFilters.penerima) &&
           item.penerima &&
           item.penerima.toLowerCase() !== activeFilters.penerima.toLowerCase()
         ) {
@@ -136,9 +127,7 @@ export default function MonitoringTarifPage() {
         }
 
         if (
-          activeFilters.periodeMasuk &&
-          activeFilters.periodeMasuk !== "-- Semua Periode --" &&
-          activeFilters.periodeMasuk !== "-- Semua --" &&
+          !isAllOption(activeFilters.periodeMasuk) &&
           !item.periode
             .toLowerCase()
             .includes(activeFilters.periodeMasuk.toLowerCase())
@@ -147,18 +136,15 @@ export default function MonitoringTarifPage() {
         }
 
         if (
-          activeFilters.unit &&
+          !isAllOption(activeFilters.unit) &&
           activeFilters.unit !== "Universitas Ibn Khaldun" &&
-          activeFilters.unit !== "-- Semua Unit --" &&
-          activeFilters.unit !== "-- Semua --" &&
           !item.unit.toLowerCase().includes(activeFilters.unit.toLowerCase())
         ) {
           return false;
         }
 
         if (
-          activeFilters.status &&
-          activeFilters.status !== "-- Semua --" &&
+          !isAllOption(activeFilters.status) &&
           item.status &&
           item.status.toLowerCase() !== activeFilters.status.toLowerCase()
         ) {
@@ -166,8 +152,7 @@ export default function MonitoringTarifPage() {
         }
 
         if (
-          activeFilters.jenisAkun &&
-          activeFilters.jenisAkun !== "-- Semua --" &&
+          !isAllOption(activeFilters.jenisAkun) &&
           item.jenisAkun &&
           item.jenisAkun.toLowerCase() !== activeFilters.jenisAkun.toLowerCase()
         ) {
@@ -175,8 +160,7 @@ export default function MonitoringTarifPage() {
         }
 
         if (
-          activeFilters.frekuensi &&
-          activeFilters.frekuensi !== "-- Semua --" &&
+          !isAllOption(activeFilters.frekuensi) &&
           item.frekuensi &&
           item.frekuensi.toLowerCase() !== activeFilters.frekuensi.toLowerCase()
         ) {
@@ -184,8 +168,7 @@ export default function MonitoringTarifPage() {
         }
 
         if (
-          activeFilters.kelompok &&
-          activeFilters.kelompok !== "-- Semua --" &&
+          !isAllOption(activeFilters.kelompok) &&
           item.kelompok &&
           item.kelompok.toLowerCase() !== activeFilters.kelompok.toLowerCase()
         ) {
@@ -208,6 +191,14 @@ export default function MonitoringTarifPage() {
           return item.sistemKuliah.toLowerCase().includes(term);
         } else if (cat === "Gelombang") {
           return item.gelombang.toLowerCase().includes(term);
+        } else if (cat === "Jenis Pilihan") {
+          return (item.jenisPilihan || "").toLowerCase().includes(term);
+        } else if (cat === "Total Akun") {
+          return String(item.totalAkun).includes(term);
+        } else if (cat === "Sudah Diatur") {
+          return String(item.sudahDiatur).includes(term);
+        } else if (cat === "Belum Diatur") {
+          return String(item.belumDiatur).includes(term);
         } else {
           // "-- Semua --": cocokkan di semua kolom tabel
           return (
@@ -216,6 +207,7 @@ export default function MonitoringTarifPage() {
             item.jalurPendaftaran.toLowerCase().includes(term) ||
             item.sistemKuliah.toLowerCase().includes(term) ||
             item.gelombang.toLowerCase().includes(term) ||
+            (item.jenisPilihan || "").toLowerCase().includes(term) ||
             String(item.totalAkun).includes(term) ||
             String(item.sudahDiatur).includes(term) ||
             String(item.belumDiatur).includes(term)
@@ -225,7 +217,7 @@ export default function MonitoringTarifPage() {
 
       return true;
     });
-  }, [activeFilters, activeSearch]);
+  }, [monitoringData, activeFilters, activeSearch]);
 
   return (
     <>

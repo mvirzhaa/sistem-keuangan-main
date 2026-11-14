@@ -8,13 +8,15 @@ import {
 } from "react-icons/io";
 import IconButton from "../../../../components/button/IconButton";
 import FilterDataPotonganCard, {
+  defaultPotonganFilterValues,
   type FilterValues,
 } from "../components/FilterDataPotonganCard";
 import TextField from "../../../../components/inputs/TextField";
 import Dropdown from "../../../../components/inputs/Dropdown";
 import PotonganTable, {
+  deleteMockPotongan,
+  getMockPotonganList,
   type Potongan,
-  defaultPotonganList,
 } from "../components/PotonganTable";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../../common/routes/routes";
@@ -27,16 +29,20 @@ export default function PotonganPage() {
 
   const navigate = useNavigate();
 
-  // State data
-  const [potonganList, setPotonganList] =
-    useState<Potongan[]>(defaultPotonganList);
+  // State data synced with store
+  const [potonganList, setPotonganList] = useState<Potongan[]>(() =>
+    getMockPotonganList(),
+  );
   const [selectedItems, setSelectedItems] = useState<Potongan[]>([]);
 
   // Search & Filter state
   const [searchCategory, setSearchCategory] = useState<string>("-- Semua --");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [appliedSearchQuery, setAppliedSearchQuery] = useState<string>("");
-  const [appliedFilter, setAppliedFilter] = useState<FilterValues | null>(null);
+  const [appliedFilter, setAppliedFilter] = useState<FilterValues>(
+    defaultPotonganFilterValues,
+  );
+  const [filterKey, setFilterKey] = useState<number>(0);
 
   // Modal states
   const [isInformasiModalOpen, setIsInformasiModalOpen] =
@@ -52,11 +58,10 @@ export default function PotonganPage() {
   const filteredData = useMemo(() => {
     let result = [...potonganList];
 
-    // Filter dari Card Simpan Filter
     if (appliedFilter) {
       if (
         appliedFilter.tipePotongan &&
-        appliedFilter.tipePotongan !== "-- Semua Tipe Potongan --"
+        !appliedFilter.tipePotongan.includes("Semua")
       ) {
         result = result.filter((item) =>
           item.tipePotongan
@@ -66,7 +71,7 @@ export default function PotonganPage() {
       }
       if (
         appliedFilter.jenisPotongan &&
-        appliedFilter.jenisPotongan !== "-- Semua --"
+        !appliedFilter.jenisPotongan.includes("Semua")
       ) {
         result = result.filter((item) =>
           (item.jenisPotongan || "Potongan")
@@ -76,8 +81,8 @@ export default function PotonganPage() {
       }
       if (
         appliedFilter.rekanan &&
-        appliedFilter.rekanan !== "-- Pilih Rekanan --" &&
-        appliedFilter.rekanan !== "-- Semua Rekanan --"
+        !appliedFilter.rekanan.includes("Semua") &&
+        !appliedFilter.rekanan.includes("Pilih")
       ) {
         result = result.filter((item) =>
           (item.rekanan || "")
@@ -87,7 +92,6 @@ export default function PotonganPage() {
       }
     }
 
-    // Search query filter
     const query = appliedSearchQuery.trim().toLowerCase();
     if (query) {
       if (searchCategory === "Nama Beasiswa" || searchCategory === "Nama") {
@@ -99,7 +103,6 @@ export default function PotonganPage() {
           item.tipePotongan.toLowerCase().includes(query),
         );
       } else {
-        // -- Semua --
         result = result.filter(
           (item) =>
             item.namaBeasiswa.toLowerCase().includes(query) ||
@@ -118,12 +121,13 @@ export default function PotonganPage() {
     setAppliedSearchQuery(searchQuery);
   };
 
-  // Handle Reset / Refresh
+  // Handle Reset / Refresh -> sync filter card inputs back to default as well
   const handleReset = () => {
     setSearchQuery("");
     setAppliedSearchQuery("");
     setSearchCategory("-- Semua --");
-    setAppliedFilter(null);
+    setAppliedFilter(defaultPotonganFilterValues);
+    setFilterKey((prev) => prev + 1);
     setSelectedItems([]);
   };
 
@@ -138,10 +142,9 @@ export default function PotonganPage() {
 
   // Confirm batch delete
   const handleConfirmBatchDelete = () => {
-    const idsToDelete = new Set(selectedItems.map((item) => item.id));
-    setPotonganList((prev) =>
-      prev.filter((item) => !idsToDelete.has(item.id)),
-    );
+    const idsToDelete = selectedItems.map((item) => item.id);
+    const updated = deleteMockPotongan(idsToDelete);
+    setPotonganList(updated);
     setSelectedItems([]);
     setIsConfirmDeleteBatchModalOpen(false);
   };
@@ -155,9 +158,8 @@ export default function PotonganPage() {
   // Confirm single delete
   const handleConfirmSingleDelete = () => {
     if (itemToDelete) {
-      setPotonganList((prev) =>
-        prev.filter((item) => item.id !== itemToDelete.id),
-      );
+      const updated = deleteMockPotongan(itemToDelete.id);
+      setPotonganList(updated);
       setSelectedItems((prev) =>
         prev.filter((item) => item.id !== itemToDelete.id),
       );
@@ -180,7 +182,11 @@ export default function PotonganPage() {
       </div>
 
       <div>
-        <FilterDataPotonganCard onFilter={(filters) => setAppliedFilter(filters)} />
+        <FilterDataPotonganCard
+          key={filterKey}
+          initialFilters={appliedFilter}
+          onFilter={(filters) => setAppliedFilter(filters)}
+        />
       </div>
 
       <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 p-4 mt-4">
@@ -267,7 +273,7 @@ export default function PotonganPage() {
         </div>
       </div>
 
-      {/* Modal Informasi (Gambar 2): Ketika klik Hapus tanpa centang */}
+      {/* Modal Informasi */}
       <InformasiModal
         isOpen={isInformasiModalOpen}
         onClose={() => setIsInformasiModalOpen(false)}
@@ -301,7 +307,7 @@ export default function PotonganPage() {
         confirmText="Ya, Yakin"
       />
 
-      {/* Modal Import Potongan (Gambar 3) */}
+      {/* Modal Import Potongan */}
       <ImportPotonganModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}

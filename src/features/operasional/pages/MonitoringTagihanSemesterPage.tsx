@@ -2,6 +2,9 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import operasionalApi from "../services/operasional.api";
 import { IoMdRefresh, IoMdSearch } from "react-icons/io";
 import { FaBan, FaUndo } from "react-icons/fa";
+import IconButton from "../../../components/button/IconButton";
+import Dropdown from "../../../components/inputs/Dropdown";
+import TextField from "../../../components/inputs/TextField";
 import FilterDataMonitoringTagihanSemesterCard, {
   type FilterTagihanSemesterValues,
 } from "../components/FilterDataMonitoringTagihanSemesterCard";
@@ -17,17 +20,8 @@ import InformasiFilterModal from "../components/InformasiFilterModal";
 export default function MonitoringTagihanSemesterPage() {
   document.title = "Tagihan Semester - Monitoring Tagihan Semester";
 
-  // Data state dari Mock JSON API (dengan cache localStorage)
-  const [dataList, setDataList] = useState<MahasiswaSemesterItem[]>(() => {
-    try {
-      const cached = localStorage.getItem("cached_monitoring_tagihan_semester");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // Data state dari Mock API
+  const [dataList, setDataList] = useState<MahasiswaSemesterItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -39,19 +33,13 @@ export default function MonitoringTagihanSemesterPage() {
       const list = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
-        ? response.data
-        : Array.isArray((response as any)?.data?.data)
-        ? (response as any).data.data
-        : [];
+          ? response.data
+          : Array.isArray((response as any)?.data?.data)
+            ? (response as any).data.data
+            : [];
 
       if (list.length > 0) {
         setDataList(list);
-        try {
-          localStorage.setItem(
-            "cached_monitoring_tagihan_semester",
-            JSON.stringify(list)
-          );
-        } catch {}
       } else if (retryCount < 2) {
         setTimeout(() => fetchTagihanSemester(retryCount + 1), 600);
       }
@@ -78,11 +66,14 @@ export default function MonitoringTagihanSemesterPage() {
   const searchCategoryOptions = [
     "-- Semua --",
     "Mahasiswa",
-    "NIM",
     "Program Studi",
     "Status Kuliah",
+    "Jenis Tagihan",
     "Status Keuangan",
+    "NIM",
+    "Angkatan",
   ];
+
   const [searchCategory, setSearchCategory] = useState("-- Semua --");
   const [searchInput, setSearchInput] = useState("");
   const [activeSearch, setActiveSearch] = useState<{
@@ -171,35 +162,43 @@ export default function MonitoringTagihanSemesterPage() {
 
         if (
           activeFilters.angkatan &&
-          activeFilters.angkatan !== "-- Semua Angkatan --" &&
-          !item.angkatan
-            .toLowerCase()
-            .includes(activeFilters.angkatan.toLowerCase())
+          !activeFilters.angkatan.startsWith("-- Semua")
         ) {
-          return false;
+          const yearToken = activeFilters.angkatan.split(" ")[0].toLowerCase();
+          if (!item.angkatan.toLowerCase().startsWith(yearToken)) {
+            return false;
+          }
         }
 
         if (
           activeFilters.statusKuliah &&
-          activeFilters.statusKuliah !== "-- Semua Status Kuliah --" &&
-          item.statusKuliah.toLowerCase() !==
-            activeFilters.statusKuliah.toLowerCase()
+          !activeFilters.statusKuliah.startsWith("-- Semua")
         ) {
-          return false;
+          const filterStatus = activeFilters.statusKuliah.trim().toLowerCase();
+          const itemStatus = item.statusKuliah.trim().toLowerCase();
+          if (filterStatus === "cuti") {
+            if (!itemStatus.includes("cuti")) return false;
+          } else if (itemStatus !== filterStatus) {
+            return false;
+          }
         }
 
         if (
           activeFilters.statusTagihan &&
-          activeFilters.statusTagihan !== "-- Semua Status Tagihan --" &&
-          item.statusTagihan.toLowerCase() !==
-            activeFilters.statusTagihan.toLowerCase()
+          !activeFilters.statusTagihan.startsWith("-- Semua")
         ) {
-          return false;
+          const filterTagihan = activeFilters.statusTagihan.toLowerCase();
+          const matchTagihan = item.statusTagihan.toLowerCase() === filterTagihan;
+          const matchKeuangan =
+            (item.statusKeuangan || "").toLowerCase() === filterTagihan;
+          if (!matchTagihan && !matchKeuangan) {
+            return false;
+          }
         }
 
         if (
           activeFilters.jenisTagihan &&
-          activeFilters.jenisTagihan !== "-- Semua Jenis Tagihan --" &&
+          !activeFilters.jenisTagihan.startsWith("-- Semua") &&
           item.jenisTagihan &&
           item.jenisTagihan.toLowerCase() !==
             activeFilters.jenisTagihan.toLowerCase()
@@ -296,11 +295,12 @@ export default function MonitoringTagihanSemesterPage() {
                 ...item,
                 isTercekal: false,
                 statusKeuangan:
-                  item.statusTagihan === "Lunas"
-                    ? "Lunas"
-                    : item.statusTagihan === "Ada Tagihan"
-                      ? "Belum Lunas"
-                      : "Tidak Ada Tagihan",
+                  item.statusTagihan === "Tidak Ada Tagihan"
+                    ? "Tidak Ada Tagihan"
+                    : item.tagihanHarusDibayar === "0,00" ||
+                        item.statusTagihan === "Lunas"
+                      ? "Lunas"
+                      : "Belum Lunas",
               }
             : item,
         ),
@@ -342,48 +342,38 @@ export default function MonitoringTagihanSemesterPage() {
         <div className="bg-white rounded-md shadow-md border-t-4 border-t-emerald-600 p-4 mb-6">
           {/* Action & Search Bar */}
           <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 mb-4">
-            {/* Sisi Kiri: Search Dropdown, Input, Tombol Cari & Refresh */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 w-full lg:w-auto">
-              <select
+            {/* Sisi Kiri: Search Dropdown, Input, Tombol Cari & Refresh (disamakan dengan Monitoring UKT) */}
+            <div className="flex flex-col sm:flex-row space-x-0 sm:space-x-4 w-full lg:w-auto">
+              <Dropdown
+                options={searchCategoryOptions}
                 value={searchCategory}
-                onChange={(e) => setSearchCategory(e.target.value)}
-                className="border border-gray-300 rounded px-2.5 py-2 text-xs text-gray-700 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              >
-                {searchCategoryOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-
-              <input
-                type="text"
-                placeholder="Cari Mahasiswa"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleSearch();
-                }}
-                className="border border-gray-300 rounded px-3 py-2 text-xs w-full sm:w-64 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                onChange={(val) => setSearchCategory(val)}
+                className="w-full sm:w-44 mb-2 sm:mb-0 text-xs"
               />
 
-              <button
-                type="button"
-                onClick={handleSearch}
-                className="bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white px-3 py-2 rounded shadow-xs transition-colors cursor-pointer flex items-center justify-center"
-                title="Cari"
-              >
-                <IoMdSearch size={16} />
-              </button>
+              <div className="flex space-x-1 items-center w-full sm:w-auto">
+                <TextField
+                  placeholder="Cari Mahasiswa"
+                  value={searchInput}
+                  onChange={(val) => setSearchInput(val)}
+                  onEnter={handleSearch}
+                  className="w-full sm:w-80"
+                />
 
-              <button
-                type="button"
-                onClick={handleRefresh}
-                className="bg-[#0073b7] hover:bg-[#005a92] active:bg-[#004773] text-white px-3 py-2 rounded shadow-xs transition-colors cursor-pointer flex items-center justify-center"
-                title="Refresh / Reset"
-              >
-                <IoMdRefresh size={16} />
-              </button>
+                <IconButton
+                  icon={<IoMdSearch size={18} />}
+                  variant="success"
+                  onClick={handleSearch}
+                  title="Cari"
+                />
+
+                <IconButton
+                  icon={<IoMdRefresh size={18} />}
+                  variant="info"
+                  onClick={handleRefresh}
+                  title="Reset"
+                />
+              </div>
             </div>
 
             {/* Sisi Kanan: Tombol Cekal Keuangan & Batal Cekal Keuangan */}

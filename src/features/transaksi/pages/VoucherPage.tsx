@@ -67,7 +67,22 @@ export default function VoucherPage() {
   // Handle Filter Change
   const handleFilter = (newFilters: FilterVoucherValues) => {
     setFilters(newFilters);
+    if (newFilters.penerima === "Mahasiswa" && searchCategory === "ID Pendaftar") {
+      setSearchCategory("NIM");
+    } else if (newFilters.penerima !== "Mahasiswa" && searchCategory === "NIM") {
+      setSearchCategory("ID Pendaftar");
+    }
   };
+
+  const searchCategoryOptions = useMemo(
+    () => [
+      "-- Semua --",
+      filters.penerima === "Mahasiswa" ? "NIM" : "ID Pendaftar",
+      "Nama",
+      "Voucher",
+    ],
+    [filters.penerima]
+  );
 
   // Filter Data Client-Side
   const filteredData = useMemo(() => {
@@ -75,7 +90,7 @@ export default function VoucherPage() {
       // 1. Search Query & Category
       if (activeSearch) {
         const query = activeSearch.toLowerCase();
-        if (searchCategory === "ID Pendaftar") {
+        if (searchCategory === "ID Pendaftar" || searchCategory === "NIM") {
           if (!item.idPendaftar?.toLowerCase().includes(query)) return false;
         } else if (searchCategory === "Nama") {
           if (!item.nama?.toLowerCase().includes(query)) return false;
@@ -178,7 +193,7 @@ export default function VoucherPage() {
           <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 items-stretch sm:items-center">
             {/* Category Dropdown */}
             <Dropdown
-              options={["-- Semua --", "ID Pendaftar", "Nama", "Voucher"]}
+              options={searchCategoryOptions}
               value={searchCategory}
               defaultValue="-- Semua --"
               onChange={(value) => setSearchCategory(value)}
@@ -218,6 +233,7 @@ export default function VoucherPage() {
         <VoucherTable
           data={filteredData}
           loading={loading}
+          penerima={filters.penerima}
           onEdit={handleEditNominal}
         />
       </div>

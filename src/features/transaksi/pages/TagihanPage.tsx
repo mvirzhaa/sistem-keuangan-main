@@ -13,7 +13,7 @@ import TextField from "../../../components/inputs/TextField";
 import FilterDataTagihanCard, {
   type FilterValues,
   defaultFilterTagihanValues,
-} from "../components/FIlterDataTagihanCard";
+} from "../components/FilterDataTagihanCard";
 import TagihanTable, { type TagihanData } from "../components/TagihanTable";
 import InformasiJenisTagihanCard from "../components/InformasiJenisTagihanCard";
 import InformasiModal from "../../../components/modal/InformasiModal";
@@ -23,31 +23,31 @@ import UpdateDataTagihanModal from "../../../components/modal/UpdateDataTagihanM
 import ImportTransaksiModal from "../../../components/modal/ImportTransaksiModal";
 import { ROUTES } from "../../../common/routes/routes";
 import transaksiApi from "../services/transaksi.api";
-import { useReferensiStore } from "../../../common/stores/referensiStore";
+import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
-const searchCategoryOptions = ["-- Semua --", "Kode Tagihan", "NIM", "Nama"];
+const buildSearchCategoryOptions = (penerima?: string) => [
+  "-- Semua --",
+  "Kode Tagihan",
+  penerima === "Pendaftar" ? "ID Pendaftar" : "NIM",
+  "Nama",
+  "Jenis",
+  "Cicilan",
+  "Bulan",
+  "Nominal",
+  "Denda",
+  "Bayar",
+  "Lunas",
+  "Tgl Akhir Dispensasi",
+];
 
 export default function TagihanPage() {
   document.title = "Transaksi - Tagihan";
   const navigate = useNavigate();
 
   // Referensi Store
-  const { data: referensi, fetchReferensi } = useReferensiStore();
-
-  useEffect(() => {
-    fetchReferensi();
-  }, [fetchReferensi]);
 
   // Filter Card State
-  const [activeFilters, setActiveFilters] = useState<FilterValues>(() => {
-    try {
-      const saved = localStorage.getItem("active_filter_periode_tagihan");
-      if (saved) {
-        return { ...defaultFilterTagihanValues, periodeTagihan: saved };
-      }
-    } catch {}
-    return defaultFilterTagihanValues;
-  });
+  const [activeFilters, setActiveFilters] = useState<FilterValues>(defaultFilterTagihanValues);
   const [filterKey, setFilterKey] = useState<number>(0);
 
   // Search Bar State
@@ -55,17 +55,8 @@ export default function TagihanPage() {
   const [searchInput, setSearchInput] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  // Data state dari API / mock JSON
-  const [tagihanList, setTagihanList] = useState<TagihanData[]>(() => {
-    try {
-      const cached = localStorage.getItem("cached_transaksi_tagihan");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // Data state dari Mock API
+  const [tagihanList, setTagihanList] = useState<TagihanData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
   // Row selection state
@@ -126,9 +117,6 @@ export default function TagihanPage() {
 
       if (list.length > 0) {
         setTagihanList(list);
-        try {
-          localStorage.setItem("cached_transaksi_tagihan", JSON.stringify(list));
-        } catch {}
       } else if (retryCount < 2) {
         setTimeout(() => fetchTagihan(retryCount + 1), 600);
       }
@@ -149,7 +137,17 @@ export default function TagihanPage() {
   // Handle klik tombol Simpan Filter di Card Filter
   const handleFilterSubmit = (filters: FilterValues) => {
     setActiveFilters(filters);
+    if (filters.penerima === "Pendaftar" && searchCategory === "NIM") {
+      setSearchCategory("ID Pendaftar");
+    } else if (filters.penerima !== "Pendaftar" && searchCategory === "ID Pendaftar") {
+      setSearchCategory("NIM");
+    }
   };
+
+  const searchCategoryOptions = useMemo(
+    () => buildSearchCategoryOptions(activeFilters.penerima),
+    [activeFilters.penerima]
+  );
 
   // Handle tombol Refresh: reset seluruh filter & pencarian ke default, lalu muat ulang data
   const handleRefresh = async () => {
@@ -159,9 +157,6 @@ export default function TagihanPage() {
     setSearchInput("");
     setSearchQuery("");
 
-    try {
-      localStorage.removeItem("cached_transaksi_tagihan");
-    } catch {}
     await fetchTagihan(0);
   };
 
@@ -204,13 +199,7 @@ export default function TagihanPage() {
       if (itemToDelete) {
         // Hapus single item
         await transaksiApi.deleteTagihan(itemToDelete.id).catch(() => {});
-        setTagihanList((prev) => {
-          const updated = prev.filter((item) => item.id !== itemToDelete.id);
-          try {
-            localStorage.setItem("cached_transaksi_tagihan", JSON.stringify(updated));
-          } catch {}
-          return updated;
-        });
+        setTagihanList((prev) => prev.filter((item) => item.id !== itemToDelete.id));
         setSelectedTagihan((prev) => prev.filter((item) => item.id !== itemToDelete.id));
       } else if (selectedTagihan.length > 0) {
         // Hapus batch yang dipilih
@@ -218,13 +207,7 @@ export default function TagihanPage() {
         for (const item of selectedTagihan) {
           await transaksiApi.deleteTagihan(item.id).catch(() => {});
         }
-        setTagihanList((prev) => {
-          const updated = prev.filter((item) => !idsToDelete.has(item.id));
-          try {
-            localStorage.setItem("cached_transaksi_tagihan", JSON.stringify(updated));
-          } catch {}
-          return updated;
-        });
+        setTagihanList((prev) => prev.filter((item) => !idsToDelete.has(item.id)));
         setSelectedTagihan([]);
       }
     } catch (err) {
@@ -276,17 +259,13 @@ export default function TagihanPage() {
       ? new Set(selectedTagihan.map((item) => item.id))
       : null;
 
-    setTagihanList((prev) => {
-      const updated = prev.map((item) =>
+    setTagihanList((prev) =>
+      prev.map((item) =>
         selectedIds === null || selectedIds.has(item.id)
           ? { ...item, tglJatuhTempo: tanggalFormatted }
           : item
-      );
-      try {
-        localStorage.setItem("cached_transaksi_tagihan", JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
+      )
+    );
 
     if (hasSelection) {
       setSelectedTagihan((prev) =>
@@ -304,17 +283,13 @@ export default function TagihanPage() {
       ? new Set(selectedTagihan.map((item) => item.id))
       : null;
 
-    setTagihanList((prev) => {
-      const updated = prev.map((item) =>
+    setTagihanList((prev) =>
+      prev.map((item) =>
         selectedIds === null || selectedIds.has(item.id)
           ? { ...item, tglAkhirDispensasi: tanggalFormatted }
           : item
-      );
-      try {
-        localStorage.setItem("cached_transaksi_tagihan", JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
+      )
+    );
 
     if (hasSelection) {
       setSelectedTagihan((prev) =>
@@ -332,17 +307,13 @@ export default function TagihanPage() {
       ? new Set(selectedTagihan.map((item) => item.id))
       : null;
 
-    setTagihanList((prev) => {
-      const updated = prev.map((item) =>
+    setTagihanList((prev) =>
+      prev.map((item) =>
         selectedIds === null || selectedIds.has(item.id)
           ? { ...item, tglAkhirDispensasi: "-" }
           : item
-      );
-      try {
-        localStorage.setItem("cached_transaksi_tagihan", JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
+      )
+    );
 
     if (hasSelection) {
       setSelectedTagihan((prev) =>
@@ -551,7 +522,7 @@ export default function TagihanPage() {
         const q = searchQuery.toLowerCase().trim();
         if (searchCategory === "Kode Tagihan") {
           return item.kodeTagihan?.toLowerCase().includes(q);
-        } else if (searchCategory === "NIM") {
+        } else if (searchCategory === "NIM" || searchCategory === "ID Pendaftar") {
           return item.nim?.toLowerCase().includes(q);
         } else if (searchCategory === "Nama") {
           return item.nama?.toLowerCase().includes(q);
@@ -638,7 +609,9 @@ export default function TagihanPage() {
               variant="success"
               className="text-xs font-medium cursor-pointer"
               onClick={() => {
-                navigate(ROUTES.TRANSAKSI.DATA_TAGIHAN);
+                navigate(ROUTES.TRANSAKSI.DATA_TAGIHAN, {
+                  state: { penerima: activeFilters.penerima },
+                });
               }}
             />
             <IconButton
@@ -725,6 +698,7 @@ export default function TagihanPage() {
           <TagihanTable
             data={filteredData}
             loading={loading}
+            penerima={activeFilters.penerima}
             onSelectionChange={setSelectedTagihan}
             onView={(item) => {
               navigate(`${ROUTES.TRANSAKSI.DETAIL_TAGIHAN}?id=${item.id}`);
@@ -733,7 +707,7 @@ export default function TagihanPage() {
           />
         </div>
 
-        {/* Bottom Legend Card (Data dari referensiStore) */}
+        {/* Bottom Legend Card (Data dari constants referensi) */}
         <InformasiJenisTagihanCard
           jenisTagihan={referensi.jenisTagihanDetails || []}
           className="mt-6 rounded-md"

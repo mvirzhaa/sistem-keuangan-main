@@ -111,6 +111,41 @@ export const initialVouchers: Voucher[] = [
   },
 ];
 
+let voucherStore: Voucher[] = initialVouchers.map((v) => ({ ...v }));
+
+export function getMockVouchers(): Voucher[] {
+  return voucherStore.map((v) => ({ ...v }));
+}
+
+export function upsertMockVoucher(
+  payload: Omit<Voucher, "id"> & { id?: string },
+): Voucher {
+  if (payload.id) {
+    const idx = voucherStore.findIndex((v) => v.id === payload.id);
+    if (idx !== -1) {
+      const updated: Voucher = {
+        ...voucherStore[idx],
+        ...payload,
+        id: payload.id,
+      };
+      voucherStore[idx] = updated;
+      return updated;
+    }
+  }
+  const created: Voucher = {
+    ...payload,
+    id: payload.id || `v-${Date.now()}`,
+  };
+  voucherStore = [created, ...voucherStore];
+  return created;
+}
+
+export function deleteMockVoucher(ids: string | string[]): Voucher[] {
+  const idSet = new Set(Array.isArray(ids) ? ids : [ids]);
+  voucherStore = voucherStore.filter((v) => !idSet.has(v.id));
+  return getMockVouchers();
+}
+
 interface VoucherTableProps {
   data?: Voucher[];
   loading?: boolean;

@@ -9,6 +9,7 @@ export type { VoucherData };
 interface VoucherTableProps {
   data: VoucherData[];
   loading?: boolean;
+  penerima?: string;
   onEdit?: (item: VoucherData, newValue: number) => void;
   onSelectionChange?: (selectedItems: VoucherData[]) => void;
 }
@@ -16,6 +17,7 @@ interface VoucherTableProps {
 const VoucherTable: React.FC<VoucherTableProps> = ({
   data,
   loading = false,
+  penerima = "Pendaftar",
   onEdit,
   onSelectionChange,
 }) => {
@@ -72,7 +74,7 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
     },
     {
       key: "idPendaftar",
-      header: "ID Pendaftar",
+      header: penerima === "Mahasiswa" ? "NIM" : "ID Pendaftar",
       sortable: true,
       className: "font-mono text-xs text-gray-800",
     },

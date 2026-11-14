@@ -1,5 +1,36 @@
-import { apiService } from "../../../common/services/apiService";
+import { apiService, mockResponse, USE_MOCK_DATA } from "../../../common/services/apiService";
 import type { ApiResponse } from "../../../common/types/apiTypes";
+import {
+  cancelMockPembayaran,
+  cancelMockVirtualAccount,
+  createMockDeposit,
+  createMockTagihan,
+  createMockVirtualAccount,
+  deleteMockDeposit,
+  deleteMockPenerimaVoucher,
+  deleteMockPotonganDanBeasiswa,
+  deleteMockTagihan,
+  deleteMockVirtualAccount,
+  generateMockPotonganDanBeasiswa,
+  getMockDeposit,
+  getMockDepositById,
+  getMockPembayaran,
+  getMockPembayaranById,
+  getMockPenerimaVoucher,
+  getMockPotonganDanBeasiswa,
+  getMockPotonganDanBeasiswaById,
+  getMockSaldoDepositMahasiswa,
+  getMockTagihan,
+  getMockTagihanById,
+  getMockTransaksiKeuangan,
+  getMockVirtualAccount,
+  getMockVirtualAccountById,
+  hapusGenerateMockPotonganDanBeasiswa,
+  updateMockDeposit,
+  updateMockPenerimaVoucher,
+  updateMockPotonganDanBeasiswa,
+  updateMockVirtualAccount,
+} from "../constants/mockTransaksi";
 
 export interface TransaksiKeuanganData {
   id: string;
@@ -58,6 +89,7 @@ export interface TagihanItemData {
   potonganLangsung?: number;
   potonganBeasiswa?: number;
   bayar: number;
+  sisaTagihan?: number;
   lunas: boolean;
   statusPembayaran: "lunas" | "belum_lunas" | "potongan_penuh";
   tglTagihan?: string;
@@ -137,6 +169,9 @@ export const transaksiApi = {
   getTransaksiKeuangan: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<TransaksiKeuanganData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockTransaksiKeuangan(params));
+    }
     return apiService.get<TransaksiKeuanganData[]>("/transaksi-keuangan", params);
   },
 
@@ -146,6 +181,9 @@ export const transaksiApi = {
   getTagihan: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<TagihanItemData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockTagihan(params));
+    }
     return apiService.get<TagihanItemData[]>("/tagihan", params);
   },
 
@@ -155,6 +193,10 @@ export const transaksiApi = {
   getTagihanById: (
     id: string,
   ): Promise<ApiResponse<TagihanItemData>> => {
+    if (USE_MOCK_DATA) {
+      const found = getMockTagihanById(id);
+      return mockResponse(found as TagihanItemData);
+    }
     return apiService.get<TagihanItemData>(`/tagihan/${id}`);
   },
 
@@ -164,6 +206,9 @@ export const transaksiApi = {
   createTagihan: (
     data: Partial<TagihanItemData> & Record<string, any>,
   ): Promise<ApiResponse<TagihanItemData>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(createMockTagihan(data), "Tagihan berhasil dibuat");
+    }
     return apiService.post<TagihanItemData>("/tagihan", data);
   },
 
@@ -171,6 +216,9 @@ export const transaksiApi = {
    * Menghapus data tagihan berdasarkan ID
    */
   deleteTagihan: (id: string): Promise<ApiResponse<any>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(deleteMockTagihan(id), "Tagihan berhasil dihapus");
+    }
     return apiService.delete<any>(`/tagihan/${id}`);
   },
 
@@ -180,6 +228,9 @@ export const transaksiApi = {
   getPembayaran: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<PembayaranDetailData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockPembayaran(params));
+    }
     return apiService.get<PembayaranDetailData[]>("/pembayaran", params);
   },
 
@@ -189,7 +240,29 @@ export const transaksiApi = {
   getPembayaranById: (
     id: string,
   ): Promise<ApiResponse<PembayaranDetailData>> => {
+    if (USE_MOCK_DATA) {
+      const found = getMockPembayaranById(id);
+      return mockResponse(found as PembayaranDetailData);
+    }
     return apiService.get<PembayaranDetailData>(`/pembayaran/${id}`);
+  },
+
+  /**
+   * Membatalkan transaksi pembayaran (batal -> true)
+   */
+  cancelPembayaran: (
+    id: string,
+  ): Promise<ApiResponse<PembayaranDetailData>> => {
+    if (USE_MOCK_DATA) {
+      const updated = cancelMockPembayaran(id);
+      return mockResponse(
+        (updated ?? {}) as PembayaranDetailData,
+        "Pembayaran berhasil dibatalkan",
+      );
+    }
+    return apiService.patch<PembayaranDetailData>(`/pembayaran/${id}`, {
+      batal: true,
+    });
   },
 
   /**
@@ -198,6 +271,9 @@ export const transaksiApi = {
   getDeposit: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<DepositData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockDeposit(params));
+    }
     return apiService.get<DepositData[]>("/deposit", params);
   },
 
@@ -207,6 +283,10 @@ export const transaksiApi = {
   getDepositById: (
     id: string,
   ): Promise<ApiResponse<DepositData>> => {
+    if (USE_MOCK_DATA) {
+      const found = getMockDepositById(id);
+      return mockResponse(found as DepositData);
+    }
     return apiService.get<DepositData>(`/deposit/${id}`);
   },
 
@@ -216,13 +296,33 @@ export const transaksiApi = {
   createDeposit: (
     data: Partial<DepositData>,
   ): Promise<ApiResponse<DepositData>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(createMockDeposit(data), "Deposit berhasil dibuat");
+    }
     return apiService.post<DepositData>("/deposit", data);
+  },
+
+  /**
+   * Mengupdate data deposit berdasarkan ID
+   */
+  updateDeposit: (
+    id: string,
+    data: Partial<DepositData>,
+  ): Promise<ApiResponse<DepositData>> => {
+    if (USE_MOCK_DATA) {
+      const updated = updateMockDeposit(id, data);
+      return mockResponse((updated ?? {}) as DepositData, "Deposit berhasil diperbarui");
+    }
+    return apiService.patch<DepositData>(`/deposit/${id}`, data);
   },
 
   /**
    * Menghapus data deposit berdasarkan ID
    */
   deleteDeposit: (id: string): Promise<ApiResponse<any>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(deleteMockDeposit(id), "Deposit berhasil dihapus");
+    }
     return apiService.delete<any>(`/deposit/${id}`);
   },
 
@@ -232,6 +332,9 @@ export const transaksiApi = {
   getSaldoDepositMahasiswa: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<SaldoDepositMahasiswaItem[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockSaldoDepositMahasiswa(params));
+    }
     return apiService.get<SaldoDepositMahasiswaItem[]>(
       "/saldoDepositMahasiswa",
       params
@@ -244,6 +347,9 @@ export const transaksiApi = {
   getVirtualAccount: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<VirtualAccountData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockVirtualAccount(params));
+    }
     return apiService.get<VirtualAccountData[]>("/virtualAccount", params);
   },
 
@@ -253,6 +359,10 @@ export const transaksiApi = {
   getVirtualAccountById: (
     id: string,
   ): Promise<ApiResponse<VirtualAccountData>> => {
+    if (USE_MOCK_DATA) {
+      const found = getMockVirtualAccountById(id);
+      return mockResponse(found as VirtualAccountData);
+    }
     return apiService.get<VirtualAccountData>(`/virtualAccount/${id}`);
   },
 
@@ -262,6 +372,9 @@ export const transaksiApi = {
   createVirtualAccount: (
     data: Partial<VirtualAccountData>,
   ): Promise<ApiResponse<VirtualAccountData>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(createMockVirtualAccount(data), "Virtual Account berhasil dibuat");
+    }
     return apiService.post<VirtualAccountData>("/virtualAccount", data);
   },
 
@@ -272,6 +385,10 @@ export const transaksiApi = {
     id: string,
     data: Partial<VirtualAccountData>,
   ): Promise<ApiResponse<VirtualAccountData>> => {
+    if (USE_MOCK_DATA) {
+      const updated = updateMockVirtualAccount(id, data);
+      return mockResponse((updated ?? {}) as VirtualAccountData);
+    }
     return apiService.patch<VirtualAccountData>(`/virtualAccount/${id}`, data);
   },
 
@@ -281,6 +398,10 @@ export const transaksiApi = {
   cancelVirtualAccount: (
     id: string,
   ): Promise<ApiResponse<VirtualAccountData>> => {
+    if (USE_MOCK_DATA) {
+      const updated = cancelMockVirtualAccount(id);
+      return mockResponse((updated ?? {}) as VirtualAccountData);
+    }
     return apiService.patch<VirtualAccountData>(`/virtualAccount/${id}`, {
       status: "BATAL",
     });
@@ -290,6 +411,9 @@ export const transaksiApi = {
    * Menghapus virtual account berdasarkan ID
    */
   deleteVirtualAccount: (id: string): Promise<ApiResponse<any>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(deleteMockVirtualAccount(id), "Virtual Account berhasil dihapus");
+    }
     return apiService.delete<any>(`/virtualAccount/${id}`);
   },
 
@@ -299,9 +423,65 @@ export const transaksiApi = {
   getPotonganDanBeasiswa: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<PotonganDanBeasiswaData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockPotonganDanBeasiswa(params));
+    }
     return apiService.get<PotonganDanBeasiswaData[]>(
       "/potonganDanBeasiswa",
       params,
+    );
+  },
+
+  /**
+   * Mengambil satu data detail potongan & beasiswa berdasarkan ID
+   */
+  getPotonganDanBeasiswaById: (
+    id: string,
+  ): Promise<ApiResponse<PotonganDanBeasiswaData>> => {
+    if (USE_MOCK_DATA) {
+      const found = getMockPotonganDanBeasiswaById(id);
+      return mockResponse(found as PotonganDanBeasiswaData);
+    }
+    return apiService.get<PotonganDanBeasiswaData>(`/potonganDanBeasiswa/${id}`);
+  },
+
+  /**
+   * Generate penerima potongan pada periode tertentu
+   */
+  generatePotonganDanBeasiswa: (
+    periode: string,
+    jenisPotongan?: string,
+    penerima?: string,
+  ): Promise<ApiResponse<PotonganDanBeasiswaData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(
+        generateMockPotonganDanBeasiswa(periode, jenisPotongan, penerima),
+        `Generate penerima potongan pada periode ${periode} berhasil`,
+      );
+    }
+    return apiService.post<PotonganDanBeasiswaData[]>(
+      "/potonganDanBeasiswa/generate",
+      { periode, jenisPotongan, penerima },
+    );
+  },
+
+  /**
+   * Hapus generate penerima potongan pada periode tertentu
+   */
+  hapusGeneratePotonganDanBeasiswa: (
+    periode: string,
+    jenisPotongan?: string,
+    penerima?: string,
+  ): Promise<ApiResponse<PotonganDanBeasiswaData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(
+        hapusGenerateMockPotonganDanBeasiswa(periode, jenisPotongan, penerima),
+        `Penghapusan penerima potongan pada periode ${periode} berhasil`,
+      );
+    }
+    return apiService.post<PotonganDanBeasiswaData[]>(
+      "/potonganDanBeasiswa/hapus-generate",
+      { periode, jenisPotongan, penerima },
     );
   },
 
@@ -312,6 +492,10 @@ export const transaksiApi = {
     id: string,
     data: Partial<PotonganDanBeasiswaData>,
   ): Promise<ApiResponse<PotonganDanBeasiswaData>> => {
+    if (USE_MOCK_DATA) {
+      const updated = updateMockPotonganDanBeasiswa(id, data);
+      return mockResponse((updated ?? {}) as PotonganDanBeasiswaData);
+    }
     return apiService.patch<PotonganDanBeasiswaData>(
       `/potonganDanBeasiswa/${id}`,
       data,
@@ -322,6 +506,9 @@ export const transaksiApi = {
    * Menghapus data potongan dan beasiswa berdasarkan ID
    */
   deletePotonganDanBeasiswa: (id: string): Promise<ApiResponse<any>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(deleteMockPotonganDanBeasiswa(id), "Data berhasil dihapus");
+    }
     return apiService.delete<any>(`/potonganDanBeasiswa/${id}`);
   },
 
@@ -331,6 +518,9 @@ export const transaksiApi = {
   getPenerimaVoucher: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<VoucherData[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockPenerimaVoucher(params));
+    }
     return apiService.get<VoucherData[]>("/penerimaVoucher", params);
   },
 
@@ -341,6 +531,10 @@ export const transaksiApi = {
     id: string,
     data: Partial<VoucherData>,
   ): Promise<ApiResponse<VoucherData>> => {
+    if (USE_MOCK_DATA) {
+      const updated = updateMockPenerimaVoucher(id, data);
+      return mockResponse((updated ?? {}) as VoucherData);
+    }
     return apiService.patch<VoucherData>(`/penerimaVoucher/${id}`, data);
   },
 
@@ -348,6 +542,9 @@ export const transaksiApi = {
    * Menghapus data penerima voucher berdasarkan ID
    */
   deletePenerimaVoucher: (id: string): Promise<ApiResponse<any>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(deleteMockPenerimaVoucher(id), "Data berhasil dihapus");
+    }
     return apiService.delete<any>(`/penerimaVoucher/${id}`);
   },
 };
@@ -364,6 +561,26 @@ export interface VoucherData {
   penerima?: string;
 }
 
+export interface AturanPotonganAkunItem {
+  jenisAkun: string;
+  aturanPotonganPerAkun: number;
+  nominalDigunakan: number;
+}
+
+export interface MonitoringBeasiswaTagihanItem {
+  kodeTagihan: string;
+  tagihanId?: string;
+  jenisAkun: string;
+  cicilan: number;
+  nominalTagihan: number;
+  denda: number;
+  nominalPotonganDigunakan: number;
+  totalPotongan: number;
+  bayar: number;
+  sisaTagihan: number;
+  lunas: boolean;
+}
+
 export interface PotonganDanBeasiswaData {
   id: string;
   no?: number;
@@ -378,6 +595,13 @@ export interface PotonganDanBeasiswaData {
   digunakan: number;
   jenisPotongan?: string;
   penerima?: string;
+  periodeMasuk?: string;
+  jalurPendaftaran?: string;
+  sistemKuliah?: string;
+  gelombang?: string;
+  tipeBeasiswa?: string;
+  aturanPotonganList?: AturanPotonganAkunItem[];
+  monitoringBeasiswaList?: MonitoringBeasiswaTagihanItem[];
 }
 
 export interface VATagihanItem {

@@ -233,6 +233,17 @@ export const routeConfig: RouteObject[] = [
     ),
   },
   {
+    path: ROUTES.TRANSAKSI.DETAIL_POTONGAN_BEASISWA,
+    element: withSuspense(
+      lazy(
+        () =>
+          import(
+            "../../features/transaksi/pages/DetailPotonganDanBeasiswaPage"
+          ),
+      ),
+    ),
+  },
+  {
     path: ROUTES.TRANSAKSI.VOUCHER,
     element: withSuspense(
       lazy(() => import("../../features/transaksi/pages/VoucherPage")),
@@ -302,6 +313,12 @@ export const routeConfig: RouteObject[] = [
     path: ROUTES.TARIF.UKT,
     element: withSuspense(
       lazy(() => import("../../features/tarif/pages/TarifUktPage")),
+    ),
+  },
+  {
+    path: ROUTES.TARIF.DETAIL_UKT,
+    element: withSuspense(
+      lazy(() => import("../../features/tarif/pages/DetailUktPage"))
     ),
   },
   {
@@ -453,7 +470,7 @@ export const routeConfig: RouteObject[] = [
     element: withSuspense(
       lazy(
         () =>
-          import("../../features/referensi/potongan/pages/AturanPotongaPage"),
+          import("../../features/referensi/potongan/pages/AturanPotonganPage"),
       ),
     ),
   },

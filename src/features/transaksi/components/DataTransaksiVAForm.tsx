@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Dropdown from "../../../components/inputs/Dropdown";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
-import { IoSearchOutline } from "react-icons/io5";
+import { IoSearchOutline, IoCalendarOutline } from "react-icons/io5";
 import { IoMdSave } from "react-icons/io";
-import { IoCalendarOutline } from "react-icons/io5";
-import { useReferensiStore } from "../../../common/stores/referensiStore";
+import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 import transaksiApi, {
   type VATagihanItem,
   type VirtualAccountData,
 } from "../services/transaksi.api";
-import { apiService } from "../../../common/services/apiService";
+import { operasionalApi } from "../../operasional/services/operasional.api";
+import { MOCK_MAHASISWA_TRANSAKSI } from "../constants/mockTransaksi";
+import { MOCK_PENDAFTAR } from "../../operasional/constants/mockOperasional";
 import { ROUTES } from "../../../common/routes/routes";
+import InformasiModal from "../../../components/modal/InformasiModal";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 
 interface StudentOption {
   id?: string;
@@ -21,41 +24,21 @@ interface StudentOption {
   fakultas?: string;
 }
 
-const defaultStudentOptions: StudentOption[] = [
-  {
-    nim: "231106040904",
-    nama: "RIANDI SIDDIK HARAHAP",
-    programStudi: "Teknik Informatika",
-  },
-  {
-    nim: "241105012115",
-    nama: "SYITS AHMAD YASIR",
-    programStudi: "Pendidikan Agama Islam",
-  },
-  {
-    nim: "251105020005",
-    nama: "MUHAMMAD RA'SYAD",
-    programStudi: "Teknik Informatika",
-  },
-  {
-    nim: "231106020993",
-    nama: "AGUN",
-    programStudi: "Teknik Informatika",
-  },
-  {
-    nim: "231104010484",
-    nama: "ADELIA FAKHIRA",
-    programStudi: "Manajemen",
-  },
-];
+const defaultStudentOptions: StudentOption[] = MOCK_MAHASISWA_TRANSAKSI;
+
+const defaultPendaftarOptions: StudentOption[] = MOCK_PENDAFTAR.map((p) => ({
+  nim: p.idPendaftar,
+  nama: p.nama,
+  programStudi: p.prodi,
+}));
 
 export default function DataTransaksiVAForm() {
   const navigate = useNavigate();
-  const { data: referensi, fetchReferensi } = useReferensiStore();
-
-  useEffect(() => {
-    fetchReferensi();
-  }, [fetchReferensi]);
+  const location = useLocation();
+  const initialPenerima =
+    (location.state as { penerima?: string } | null)?.penerima === "Pendaftar"
+      ? "Pendaftar"
+      : "Mahasiswa";
 
   // Students list from server
   const [students, setStudents] = useState<StudentOption[]>(defaultStudentOptions);
@@ -64,25 +47,36 @@ export default function DataTransaksiVAForm() {
   const [showStudentDropdown, setShowStudentDropdown] = useState<boolean>(false);
 
   // Form Fields
-  const [penerimaTagihan, setPenerimaTagihan] = useState<string>("Mahasiswa");
-  const [metodePembayaran, setMetodePembayaran] = useState<string>(
-    "-- Tentukan Mahasiswa terlebih dahulu --"
-  );
+  const [penerimaTagihan, setPenerimaTagihan] = useState<string>(initialPenerima);
+  const placeholderMetode =
+    penerimaTagihan === "Pendaftar"
+      ? "-- Tentukan Pendaftar terlebih dahulu --"
+      : "-- Tentukan Mahasiswa terlebih dahulu --";
+  const [metodePembayaran, setMetodePembayaran] = useState<string>(placeholderMetode);
   const [kelompokTagihan, setKelompokTagihan] = useState<string>(
     "-- Pilih Kelompok Tagihan --"
   );
   const [tanggalJatuhTempo, setTanggalJatuhTempo] = useState<string>("");
 
-  // State Table Tagihan (Gambar 2)
+  // State Table Tagihan & Modal Validasi / Konfirmasi
   const [showTagihan, setShowTagihan] = useState<boolean>(false);
   const [tagihanList, setTagihanList] = useState<VATagihanItem[]>([]);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
+  const [errors, setErrors] = useState<{ student: boolean; metodePembayaran: boolean }>({
+    student: false,
+    metodePembayaran: false,
+  });
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState<boolean>(false);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState<boolean>(false);
+
+  const isPendaftar = penerimaTagihan === "Pendaftar";
+  const activeRecipientList = isPendaftar ? defaultPendaftarOptions : students;
 
   // Load students from API
   useEffect(() => {
     const loadStudents = async () => {
       try {
-        const res = await apiService.get<any[]>("/students");
+        const res = await operasionalApi.getStudents();
         if (res && res.data && res.data.length > 0) {
           setStudents(res.data);
         }
@@ -95,29 +89,30 @@ export default function DataTransaksiVAForm() {
   }, []);
 
   // Filter students based on input
-  const filteredStudents = students.filter(
+  const filteredStudents = activeRecipientList.filter(
     (s) =>
       s.nim.toLowerCase().includes(studentInput.toLowerCase()) ||
       s.nama.toLowerCase().includes(studentInput.toLowerCase())
   );
 
-  // Options dari referensi store
+  // Options diambil dari constants referensi
   const penerimaOptions = referensi.penerima?.length
     ? referensi.penerima
     : ["Mahasiswa", "Pendaftar"];
 
-  const metodePembayaranOptions = selectedStudent
-    ? referensi.metodePembayaran?.filter(
-        (m) => m !== "-- Semua Metode Pembayaran --"
-      ) || [
-        "Bank Muamalat",
-        "Shopee",
-        "Tokopedia",
-        "Transfer",
-        "QRIS",
-        "Virtual Account",
-      ]
-    : ["-- Tentukan Mahasiswa terlebih dahulu --"];
+  const metodePembayaranOptions =
+    selectedStudent || studentInput.trim()
+      ? referensi.metodePembayaran?.filter(
+          (m) => m !== "-- Semua Metode Pembayaran --"
+        ) || [
+          "Bank Muamalat",
+          "Shopee",
+          "Tokopedia",
+          "Transfer",
+          "QRIS",
+          "Virtual Account",
+        ]
+      : [placeholderMetode];
 
   const kelompokOptions = [
     "-- Pilih Kelompok Tagihan --",
@@ -142,9 +137,10 @@ export default function DataTransaksiVAForm() {
     setStudentInput(`${student.nim} - ${student.nama}`);
     setShowStudentDropdown(false);
 
-    // Otomatis aktifkan metode pembayaran ke Bank Muamalat sesuai Gambar 2
+    // Otomatis aktifkan metode pembayaran ke Bank Muamalat
     setMetodePembayaran("Bank Muamalat");
     setKelompokTagihan("01 - Kuliah");
+    setErrors({ student: false, metodePembayaran: false });
   };
 
   // Format rupiah
@@ -153,43 +149,49 @@ export default function DataTransaksiVAForm() {
     return val.toLocaleString("id-ID");
   };
 
-  // Handle click Tampilkan Tagihan (Gambar 2)
-  const handleTampilkanTagihan = () => {
-    // Jika belum memilih mahasiswa, pilih RIANDI SIDDIK HARAHAP sebagai default (Gambar 2)
-    if (!selectedStudent) {
-      const defaultStudent =
-        students.find((s) => s.nim === "231106040904") || students[0];
-      if (defaultStudent) {
-        setSelectedStudent(defaultStudent);
-        setStudentInput(`${defaultStudent.nim} - ${defaultStudent.nama}`);
-        setMetodePembayaran("Bank Muamalat");
-        setKelompokTagihan("01 - Kuliah");
-      }
+  const validateRequiredFields = () => {
+    const studentMissing = !selectedStudent && !studentInput.trim();
+    const metodeMissing =
+      !metodePembayaran ||
+      metodePembayaran.startsWith("-- Tentukan") ||
+      metodePembayaran.startsWith("-- Pilih");
+    if (studentMissing || metodeMissing) {
+      setErrors({ student: studentMissing, metodePembayaran: metodeMissing });
+      setIsInfoModalOpen(true);
+      return false;
     }
+    setErrors({ student: false, metodePembayaran: false });
+    return true;
+  };
 
-    // Tagihan sesuai Gambar 2
+  // Handle click Tampilkan Tagihan
+  const handleTampilkanTagihan = () => {
+    if (!validateRequiredFields()) return;
+
     const bills: VATagihanItem[] = [
       {
         kodeTagihan: "INV/20261/0030730",
         jenisTagihan: "SKS - SKS",
         periode: "20261",
-        bulan: "",
+        bulan: "-",
         angsuran: 1,
         nominal: 1200000,
         denda: 0,
         potongan: 0,
         sisaTagihan: 1200000,
+        jumlahBayar: 1200000,
       },
       {
         kodeTagihan: "INV/20261/0030731",
         jenisTagihan: "1210 - Ujian Akhir Semester",
         periode: "20261",
-        bulan: "",
+        bulan: "-",
         angsuran: 1,
         nominal: 600000,
         denda: 0,
         potongan: 0,
         sisaTagihan: 600000,
+        jumlahBayar: 600000,
       },
     ];
 
@@ -197,14 +199,22 @@ export default function DataTransaksiVAForm() {
     setShowTagihan(true);
   };
 
-  // Handle click Generate VA
-  const handleGenerateVA = async () => {
-    const student =
-      selectedStudent ||
-      students.find((s) => s.nim === "231106040904") ||
-      students[0];
+  // Handle click Generate VA -> buka KonfirmasiModal bila valid
+  const handleGenerateVA = () => {
+    if (!validateRequiredFields()) return;
+    setIsConfirmModalOpen(true);
+  };
 
-    const currentBills =
+  // Eksekusi Generate VA setelah user konfirmasi
+  const handleConfirmGenerateVA = async () => {
+    const fallbackStudent: StudentOption = {
+      nim: studentInput.split(" - ")[0] || "231106040904",
+      nama: studentInput.split(" - ")[1] || studentInput,
+      programStudi: "Teknik Informatika",
+    };
+    const student = selectedStudent || fallbackStudent;
+
+    const currentBills: VATagihanItem[] =
       tagihanList.length > 0
         ? tagihanList
         : [
@@ -212,7 +222,7 @@ export default function DataTransaksiVAForm() {
               kodeTagihan: "INV/20261/0030730",
               jenisTagihan: "SKS - SKS",
               periode: "20261",
-              bulan: "",
+              bulan: "-",
               angsuran: 1,
               nominal: 1200000,
               denda: 0,
@@ -224,7 +234,7 @@ export default function DataTransaksiVAForm() {
               kodeTagihan: "INV/20261/0030731",
               jenisTagihan: "1210 - Ujian Akhir Semester",
               periode: "20261",
-              bulan: "",
+              bulan: "-",
               angsuran: 1,
               nominal: 600000,
               denda: 0,
@@ -242,15 +252,15 @@ export default function DataTransaksiVAForm() {
         kodeVA: student.nim || "70990600000" + Math.floor(Math.random() * 90000 + 10000),
         nim: student.nim,
         nama: student.nama,
-        channel: metodePembayaran !== "-- Tentukan Mahasiswa terlebih dahulu --" ? metodePembayaran : "Bank Muamalat",
-        tglJatuhTempo: "21 Okt 2026, 23:59:59",
+        channel: metodePembayaran,
+        tglJatuhTempo: tanggalJatuhTempo || "21 Okt 2026, 23:59:59",
         nominal: totalNominal,
         bayar: null,
         tglBayar: null,
         status: "AKTIF",
         penerimaTagihan,
         kelompokTagihan: kelompokTagihan !== "-- Pilih Kelompok Tagihan --" ? kelompokTagihan : "01 - Kuliah",
-        metodePembayaran: metodePembayaran !== "-- Tentukan Mahasiswa terlebih dahulu --" ? metodePembayaran : "Bank Muamalat",
+        metodePembayaran,
         prodi: student.programStudi || "Teknik Informatika",
         tglVA: "18 Oktober 2026, 10:00:00",
         paymentUrl: "",
@@ -258,18 +268,26 @@ export default function DataTransaksiVAForm() {
       };
 
       await transaksiApi.createVirtualAccount(newVA);
+      setIsConfirmModalOpen(false);
       navigate(ROUTES.TRANSAKSI.VIRTUAL_ACCOUNT);
     } catch (err) {
       console.error("Gagal membuat Virtual Account:", err);
-      // Fallback navigate anyway
+      setIsConfirmModalOpen(false);
       navigate(ROUTES.TRANSAKSI.VIRTUAL_ACCOUNT);
     } finally {
       setIsGenerating(false);
     }
   };
 
-  // Table columns untuk Gambar 2
+  // Table columns disamakan dengan detail_pembayaran (No, Kode Tagihan, Jenis Tagihan, Cicilan Ke-, Bulan, Nominal, Denda, Potongan, Bayar)
   const columns: Column<VATagihanItem>[] = [
+    {
+      key: "no",
+      header: "No.",
+      className: "text-center text-xs text-gray-800",
+      width: "50px",
+      render: (_item, idx) => idx + 1,
+    },
     {
       key: "kodeTagihan",
       header: "Kode Tagihan",
@@ -283,24 +301,18 @@ export default function DataTransaksiVAForm() {
       className: "text-xs text-gray-800",
     },
     {
-      key: "periode",
-      header: "Periode",
+      key: "angsuran",
+      header: "Cicilan Ke-",
       sortable: true,
       className: "text-center text-xs text-gray-800",
+      render: (item) => item.angsuran || 1,
     },
     {
       key: "bulan",
       header: "Bulan",
       sortable: true,
       className: "text-center text-xs text-gray-800",
-      render: (item) => item.bulan || "",
-    },
-    {
-      key: "angsuran",
-      header: "Angsuran",
-      sortable: true,
-      className: "text-center text-xs text-gray-800",
-      render: (item) => item.angsuran || 1,
+      render: (item) => item.bulan || "-",
     },
     {
       key: "nominal",
@@ -313,27 +325,32 @@ export default function DataTransaksiVAForm() {
       key: "denda",
       header: "Denda",
       sortable: true,
-      className: "text-center text-xs text-gray-800",
-      render: (item) => item.denda || 0,
+      className: "text-right text-xs text-gray-800",
+      render: (item) => formatCurrency(item.denda || 0),
     },
     {
       key: "potongan",
       header: "Potongan",
       sortable: true,
-      className: "text-center text-xs text-gray-800",
-      render: (item) => item.potongan || 0,
+      className: "text-right text-xs text-gray-800",
+      render: (item) => formatCurrency(item.potongan || 0),
     },
     {
-      key: "sisaTagihan",
-      header: "Sisa Tagihan",
+      key: "jumlahBayar",
+      header: "Bayar",
       sortable: true,
-      className: "text-right text-xs text-gray-800",
-      render: (item) => formatCurrency(item.sisaTagihan),
+      className: "text-right text-xs text-gray-800 font-medium",
+      render: (item) => formatCurrency(item.jumlahBayar ?? item.sisaTagihan ?? item.nominal),
     },
   ];
 
   const totalNominal = tagihanList.reduce((acc, curr) => acc + (curr.nominal || 0), 0);
-  const totalSisa = tagihanList.reduce((acc, curr) => acc + (curr.sisaTagihan || 0), 0);
+  const totalDenda = tagihanList.reduce((acc, curr) => acc + (curr.denda || 0), 0);
+  const totalPotongan = tagihanList.reduce((acc, curr) => acc + (curr.potongan || 0), 0);
+  const totalBayar = tagihanList.reduce(
+    (acc, curr) => acc + (curr.jumlahBayar ?? curr.sisaTagihan ?? curr.nominal ?? 0),
+    0
+  );
 
   const footerRow = (
     <tr className="font-bold text-gray-900 border border-slate-300 bg-white">
@@ -343,10 +360,14 @@ export default function DataTransaksiVAForm() {
       <td className="p-2 border border-slate-300 text-right font-bold text-xs">
         {formatCurrency(totalNominal)}
       </td>
-      <td className="p-2 border border-slate-300 text-center font-bold text-xs">0</td>
-      <td className="p-2 border border-slate-300 text-center font-bold text-xs">0</td>
       <td className="p-2 border border-slate-300 text-right font-bold text-xs">
-        {formatCurrency(totalSisa)}
+        {formatCurrency(totalDenda)}
+      </td>
+      <td className="p-2 border border-slate-300 text-right font-bold text-xs">
+        {formatCurrency(totalPotongan)}
+      </td>
+      <td className="p-2 border border-slate-300 text-right font-bold text-xs">
+        {formatCurrency(totalBayar)}
       </td>
     </tr>
   );
@@ -364,29 +385,48 @@ export default function DataTransaksiVAForm() {
             <Dropdown
               options={penerimaOptions}
               value={penerimaTagihan}
-              defaultValue="Mahasiswa"
-              onChange={(val) => setPenerimaTagihan(val)}
+              defaultValue={penerimaTagihan}
+              onChange={(val) => {
+                setPenerimaTagihan(val);
+                setSelectedStudent(null);
+                setStudentInput("");
+                setMetodePembayaran(
+                  val === "Pendaftar"
+                    ? "-- Tentukan Pendaftar terlebih dahulu --"
+                    : "-- Tentukan Mahasiswa terlebih dahulu --"
+                );
+                setShowTagihan(false);
+                setTagihanList([]);
+                setErrors({ student: false, metodePembayaran: false });
+              }}
               className="w-full text-sm"
             />
           </div>
         </div>
 
-        {/* Mahasiswa* */}
+        {/* Mahasiswa* / Pendaftar* */}
         <div className="flex flex-col sm:flex-row sm:items-center relative">
           <label className="w-52 text-blue-600 font-semibold text-sm mb-1 sm:mb-0">
-            Mahasiswa<span className="text-red-500">*</span>
+            {isPendaftar ? "Pendaftar" : "Mahasiswa"}
+            <span className="text-red-500">*</span>
           </label>
           <div className="flex-1 relative">
             <input
               type="text"
-              placeholder="Cari Mahasiswa"
+              placeholder={isPendaftar ? "Cari Pendaftar" : "Cari Mahasiswa"}
               value={studentInput}
               onChange={(e) => {
                 setStudentInput(e.target.value);
+                setSelectedStudent(null);
                 setShowStudentDropdown(true);
+                if (e.target.value.trim()) {
+                  setErrors((prev) => ({ ...prev, student: false }));
+                }
               }}
               onFocus={() => setShowStudentDropdown(true)}
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 bg-white"
+              className={`w-full px-3 py-2 border ${
+                errors.student ? "border-red-500 ring-1 ring-red-500" : "border-gray-300 focus:border-blue-500"
+              } rounded text-sm text-gray-800 placeholder-gray-400 focus:outline-none bg-white`}
             />
 
             {/* Dropdown Suggestions */}
@@ -418,7 +458,13 @@ export default function DataTransaksiVAForm() {
               options={metodePembayaranOptions}
               value={metodePembayaran}
               defaultValue={metodePembayaran}
-              onChange={(val) => setMetodePembayaran(val)}
+              error={errors.metodePembayaran}
+              onChange={(val) => {
+                setMetodePembayaran(val);
+                if (!val.startsWith("-- Tentukan")) {
+                  setErrors((prev) => ({ ...prev, metodePembayaran: false }));
+                }
+              }}
               className="w-full text-sm"
             />
           </div>
@@ -466,18 +512,18 @@ export default function DataTransaksiVAForm() {
           <button
             type="button"
             onClick={handleTampilkanTagihan}
-            className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-5 py-2.5 rounded text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+            className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
           >
-            <IoSearchOutline size={18} />
+            <IoSearchOutline size={15} />
             Tampilkan Tagihan
           </button>
           <button
             type="button"
             onClick={handleGenerateVA}
             disabled={isGenerating}
-            className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-5 py-2.5 rounded text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+            className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
           >
-            <IoMdSave size={18} />
+            <IoMdSave size={15} />
             {isGenerating ? "Menyimpan..." : "Generate VA"}
           </button>
         </div>
@@ -503,6 +549,26 @@ export default function DataTransaksiVAForm() {
           </div>
         </div>
       )}
+      {/* Modal Informasi Validasi */}
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
+      {/* Modal Konfirmasi Generate VA */}
+      <KonfirmasiModal
+        isOpen={isConfirmModalOpen}
+        onClose={() => setIsConfirmModalOpen(false)}
+        onConfirm={handleConfirmGenerateVA}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan membuat Virtual Account ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+        loading={isGenerating}
+      />
     </div>
   );
 }

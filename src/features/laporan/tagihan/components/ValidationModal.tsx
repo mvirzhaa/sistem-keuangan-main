@@ -1,5 +1,6 @@
 import React from "react";
 import { IoInformationCircle } from "react-icons/io5";
+import BaseModal from "../../../../components/modal/BaseModal";
 
 interface ValidationModalProps {
   isOpen: boolean;
@@ -14,12 +15,16 @@ export const ValidationModal: React.FC<ValidationModalProps> = ({
   title = "Informasi",
   message = "Mohon mengisi isian yang bergaris merah",
 }) => {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity animate-fade-in">
-      <div className="bg-white rounded-lg shadow-2xl max-w-sm w-full p-6 sm:p-7 relative transition-all transform scale-100 animate-scale-up">
-        {/* Round Yellow Info Icon */}
+    <BaseModal
+      isOpen={isOpen}
+      onClose={onClose}
+      showCloseButton={false}
+      noPadding
+      maxWidth="max-w-sm"
+      className="rounded-lg p-6 sm:p-7"
+    >
+      {/* Round Yellow Info Icon */}
         <div className="w-8 h-8 rounded-full bg-[#fef3c7] flex items-center justify-center mb-3">
           <IoInformationCircle className="text-[#f59e0b] text-3xl" />
         </div>
@@ -38,7 +43,6 @@ export const ValidationModal: React.FC<ValidationModalProps> = ({
         >
           Oke
         </button>
-      </div>
-    </div>
+    </BaseModal>
   );
 };

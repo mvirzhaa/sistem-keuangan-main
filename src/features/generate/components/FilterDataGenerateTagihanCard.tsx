@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
 import { IoFilter } from "react-icons/io5";
+import { GENERATE_REFERENSI } from "../constants/generateReferensi";
 
 interface FilterDataGenerateTagihanProps {
   onFilter?: (filters: FilterValues) => void;
@@ -18,8 +19,6 @@ export interface FilterValues {
   unitKerja: string;
 }
 
-const DEFAULT_STORAGE_KEY = "saved_filter_generate_tagihan_mahasiswa";
-
 const defaultFilters: FilterValues = {
   frekuensi: "Tiap Transaksi",
   periodeTagihan: "2025 Genap",
@@ -32,74 +31,18 @@ const defaultFilters: FilterValues = {
 
 const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = ({
   onFilter,
-  storageKey = DEFAULT_STORAGE_KEY,
   className = "",
 }) => {
-  const [filters, setFilters] = useState<FilterValues>(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        return { ...defaultFilters, ...JSON.parse(saved) };
-      }
-    } catch {
-      // ignore JSON parse error
-    }
-    return defaultFilters;
-  });
+  const [filters, setFilters] = useState<FilterValues>(defaultFilters);
 
-  // Options untuk dropdown
-  const frekuensiOptions = [
-    "Tiap Transaksi",
-    "Bulanan",
-    "Semesteran",
-    "Tahunan",
-  ];
-  const periodeTagihanOptions = [
-    "2027 Genap",
-    "2026 Genap",
-    "2025 Genap",
-    "2025 Ganjil",
-    "2024 Genap",
-    "2024 Ganjil",
-  ];
-  const periodeMasukOptions = [
-    "-- Semua Periode Masuk --",
-    "2026",
-    "2025",
-    "2024",
-    "2023",
-    "2022",
-    "2021",
-  ];
-  const gelombangOptions = [
-    "-- Semua Gelombang --",
-    "Gelombang 1",
-    "Gelombang 2",
-    "Gelombang 3",
-  ];
-  const jalurPendaftaranOptions = [
-    "-- Semua Jalur Pendaftaran --",
-    "SNMPTN",
-    "SBMPTN",
-    "Mandiri",
-    "UTBK",
-    "Prestasi",
-  ];
-  const sistemKuliahOptions = [
-    "-- Semua Sistem Kuliah --",
-    "Reguler",
-    "Kelas Karyawan",
-    "Online",
-  ];
-  const unitKerjaOptions = [
-    "Universitas Ibn Khaldun",
-    "Fakultas Teknik",
-    "Fakultas Ekonomi dan Bisnis",
-    "Fakultas Hukum",
-    "Fakultas Keguruan dan Ilmu Pendidikan",
-    "Fakultas Agama Islam",
-    "Fakultas Ilmu Kesehatan",
-  ];
+  // Options untuk dropdown dari generateReferensi
+  const frekuensiOptions = GENERATE_REFERENSI.frekuensi;
+  const periodeTagihanOptions = GENERATE_REFERENSI.periodeTagihan;
+  const periodeMasukOptions = GENERATE_REFERENSI.periodeMasukFilter;
+  const gelombangOptions = GENERATE_REFERENSI.gelombang;
+  const jalurPendaftaranOptions = GENERATE_REFERENSI.jalurPendaftaran;
+  const sistemKuliahOptions = GENERATE_REFERENSI.sistemKuliah;
+  const unitKerjaOptions = GENERATE_REFERENSI.unitKerja;
 
   // Handle perubahan filter
   const handleFilterChange = (key: keyof FilterValues, value: string) => {
@@ -111,12 +54,6 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
 
   // Handle submit filter
   const handleSubmit = () => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(filters));
-    } catch {
-      // ignore error
-    }
-
     if (onFilter) {
       onFilter(filters);
     }

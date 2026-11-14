@@ -16,17 +16,10 @@ export default function MonitoringTagihanMahasiswaPage() {
   document.title = "Monitoring Tagihan Mahasiswa";
   const navigate = useNavigate();
 
-  // State data Monitoring Tagihan Mahasiswa dari Mock JSON API (dengan cache)
-  const [tagihanData, setTagihanData] = useState<MonitoringTagihanMahasiswaData[]>(() => {
-    try {
-      const cached = localStorage.getItem("cached_monitoring_tagihan_mahasiswa");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // State data Monitoring Tagihan Mahasiswa dari Mock API
+  const [tagihanData, setTagihanData] = useState<
+    MonitoringTagihanMahasiswaData[]
+  >([]);
   const [loading, setLoading] = useState(false);
 
   // Fetch data dari mock API
@@ -37,19 +30,13 @@ export default function MonitoringTagihanMahasiswaPage() {
       const list = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
-        ? response.data
-        : Array.isArray((response as any)?.data?.data)
-        ? (response as any).data.data
-        : [];
+          ? response.data
+          : Array.isArray((response as any)?.data?.data)
+            ? (response as any).data.data
+            : [];
 
       if (list.length > 0) {
         setTagihanData(list);
-        try {
-          localStorage.setItem(
-            "cached_monitoring_tagihan_mahasiswa",
-            JSON.stringify(list)
-          );
-        } catch {}
       } else if (retryCount < 2) {
         setTimeout(() => fetchMonitoringTagihan(retryCount + 1), 600);
       }
@@ -79,7 +66,9 @@ export default function MonitoringTagihanMahasiswaPage() {
     "Sistem Kuliah",
     "Gelombang",
     "Periode Masuk",
+    "Jumlah Mahasiswa",
   ];
+
   const [searchCategory, setSearchCategory] = useState("-- Semua --");
   const [searchInput, setSearchInput] = useState("");
 
@@ -123,9 +112,10 @@ export default function MonitoringTagihanMahasiswaPage() {
     return tagihanData.filter((item) => {
       // 1. Filter dari Card Atas jika sudah ada yang disimpan
       if (activeFilters) {
+        const isAllOption = (val?: string) => !val || val.startsWith("-- Semua");
+
         if (
-          activeFilters.periodeTagihan &&
-          activeFilters.periodeTagihan !== "-- Semua --" &&
+          !isAllOption(activeFilters.periodeTagihan) &&
           item.periodeTagihan &&
           item.periodeTagihan.toLowerCase() !==
             activeFilters.periodeTagihan.toLowerCase()
@@ -134,8 +124,7 @@ export default function MonitoringTagihanMahasiswaPage() {
         }
 
         if (
-          activeFilters.periodeMasuk &&
-          activeFilters.periodeMasuk !== "-- Semua --" &&
+          !isAllOption(activeFilters.periodeMasuk) &&
           !item.periodeMasuk
             .toLowerCase()
             .includes(activeFilters.periodeMasuk.toLowerCase())
@@ -144,17 +133,15 @@ export default function MonitoringTagihanMahasiswaPage() {
         }
 
         if (
-          activeFilters.unit &&
+          !isAllOption(activeFilters.unit) &&
           activeFilters.unit !== "Universitas Ibn Khaldun" &&
-          activeFilters.unit !== "-- Semua --" &&
           !item.unit.toLowerCase().includes(activeFilters.unit.toLowerCase())
         ) {
           return false;
         }
 
         if (
-          activeFilters.jalurPendaftaran &&
-          activeFilters.jalurPendaftaran !== "-- Semua --" &&
+          !isAllOption(activeFilters.jalurPendaftaran) &&
           item.jalurPendaftaran.toLowerCase() !==
             activeFilters.jalurPendaftaran.toLowerCase()
         ) {
@@ -162,8 +149,7 @@ export default function MonitoringTagihanMahasiswaPage() {
         }
 
         if (
-          activeFilters.sistemKuliah &&
-          activeFilters.sistemKuliah !== "-- Semua --" &&
+          !isAllOption(activeFilters.sistemKuliah) &&
           item.sistemKuliah.toLowerCase() !==
             activeFilters.sistemKuliah.toLowerCase()
         ) {
@@ -171,16 +157,14 @@ export default function MonitoringTagihanMahasiswaPage() {
         }
 
         if (
-          activeFilters.gelombang &&
-          activeFilters.gelombang !== "-- Semua --" &&
+          !isAllOption(activeFilters.gelombang) &&
           item.gelombang.toLowerCase() !== activeFilters.gelombang.toLowerCase()
         ) {
           return false;
         }
 
         if (
-          activeFilters.jenisAkun &&
-          activeFilters.jenisAkun !== "-- Semua --" &&
+          !isAllOption(activeFilters.jenisAkun) &&
           item.jenisAkun &&
           item.jenisAkun.toLowerCase() !== activeFilters.jenisAkun.toLowerCase()
         ) {
@@ -188,8 +172,7 @@ export default function MonitoringTagihanMahasiswaPage() {
         }
 
         if (
-          activeFilters.frekuensi &&
-          activeFilters.frekuensi !== "-- Semua --" &&
+          !isAllOption(activeFilters.frekuensi) &&
           item.frekuensi &&
           item.frekuensi.toLowerCase() !== activeFilters.frekuensi.toLowerCase()
         ) {
@@ -197,8 +180,7 @@ export default function MonitoringTagihanMahasiswaPage() {
         }
 
         if (
-          activeFilters.kelompok &&
-          activeFilters.kelompok !== "-- Semua --" &&
+          !isAllOption(activeFilters.kelompok) &&
           item.kelompok &&
           item.kelompok.toLowerCase() !== activeFilters.kelompok.toLowerCase()
         ) {
@@ -221,6 +203,8 @@ export default function MonitoringTagihanMahasiswaPage() {
           return item.gelombang.toLowerCase().includes(term);
         } else if (cat === "Periode Masuk") {
           return item.periodeMasuk.toLowerCase().includes(term);
+        } else if (cat === "Jumlah Mahasiswa") {
+          return String(item.jumlahMahasiswa).includes(term);
         } else {
           // "-- Semua --": cocokkan di semua kolom tabel
           return (

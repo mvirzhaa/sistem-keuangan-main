@@ -9,6 +9,7 @@ import {
 } from "react-icons/io5";
 import { useAuth } from "../hooks/useAuth";
 import { getInitials } from "../../../common/helpers/helpers";
+import BaseModal from "../../../components/modal/BaseModal";
 
 export default function ProfilePage() {
   document.title = "Profil Pengguna - Sistem Informasi Keuangan UIKA";
@@ -214,114 +215,118 @@ export default function ProfilePage() {
       </div>
 
       {/* Modal Ganti Kata Sandi */}
-      {showPasswordModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white rounded-lg shadow-2xl max-w-md w-full overflow-hidden border border-gray-200">
-            <div className="px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-              <h3 className="font-bold text-gray-800 text-base">
-                Ganti Kata Sandi
-              </h3>
+      <BaseModal
+        isOpen={showPasswordModal}
+        onClose={() => setShowPasswordModal(false)}
+        showCloseButton={false}
+        noPadding
+        maxWidth="max-w-md"
+        className="rounded-lg overflow-hidden border border-gray-200"
+      >
+        <div className="px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+          <h3 className="font-bold text-gray-800 text-base">
+            Ganti Kata Sandi
+          </h3>
+          <button
+            type="button"
+            onClick={() => setShowPasswordModal(false)}
+            className="text-gray-400 hover:text-gray-600 transition-colors p-1 cursor-pointer"
+            aria-label="Tutup modal"
+          >
+            <IoClose size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSimpanPassword} className="p-6 space-y-4">
+          {passwordError && (
+            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded">
+              {passwordError}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Kata Sandi Saat Ini<span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type={showCurrentPw ? "text" : "password"}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Masukkan kata sandi saat ini"
+                className="w-full px-3 py-2 pr-10 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
               <button
                 type="button"
-                onClick={() => setShowPasswordModal(false)}
-                className="text-gray-400 hover:text-gray-600 transition-colors p-1"
+                onClick={() => setShowCurrentPw(!showCurrentPw)}
+                className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
               >
-                <IoClose size={20} />
+                {showCurrentPw ? <IoEyeOffOutline size={18} /> : <IoEyeOutline size={18} />}
               </button>
             </div>
-
-            <form onSubmit={handleSimpanPassword} className="p-6 space-y-4">
-              {passwordError && (
-                <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded">
-                  {passwordError}
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Kata Sandi Saat Ini<span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showCurrentPw ? "text" : "password"}
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="Masukkan kata sandi saat ini"
-                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPw(!showCurrentPw)}
-                    className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
-                  >
-                    {showCurrentPw ? <IoEyeOffOutline size={18} /> : <IoEyeOutline size={18} />}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Kata Sandi Baru<span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showNewPw ? "text" : "password"}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimal 6 karakter"
-                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPw(!showNewPw)}
-                    className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
-                  >
-                    {showNewPw ? <IoEyeOffOutline size={18} /> : <IoEyeOutline size={18} />}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Konfirmasi Kata Sandi Baru<span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showConfirmPw ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Ulangi kata sandi baru"
-                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPw(!showConfirmPw)}
-                    className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
-                  >
-                    {showConfirmPw ? <IoEyeOffOutline size={18} /> : <IoEyeOutline size={18} />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setShowPasswordModal(false)}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 text-xs font-semibold rounded hover:bg-gray-50 transition-colors cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded transition-colors shadow-sm cursor-pointer"
-                >
-                  Simpan Kata Sandi
-                </button>
-              </div>
-            </form>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Kata Sandi Baru<span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type={showNewPw ? "text" : "password"}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Minimal 6 karakter"
+                className="w-full px-3 py-2 pr-10 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPw(!showNewPw)}
+                className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                {showNewPw ? <IoEyeOffOutline size={18} /> : <IoEyeOutline size={18} />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Konfirmasi Kata Sandi Baru<span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type={showConfirmPw ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Ulangi kata sandi baru"
+                className="w-full px-3 py-2 pr-10 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPw(!showConfirmPw)}
+                className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                {showConfirmPw ? <IoEyeOffOutline size={18} /> : <IoEyeOutline size={18} />}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onClick={() => setShowPasswordModal(false)}
+              className="px-4 py-2 border border-gray-300 text-gray-700 text-xs font-semibold rounded hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded transition-colors shadow-sm cursor-pointer"
+            >
+              Simpan Kata Sandi
+            </button>
+          </div>
+        </form>
+      </BaseModal>
     </div>
   );
 }

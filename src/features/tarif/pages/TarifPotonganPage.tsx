@@ -1,79 +1,30 @@
 import { useState, useMemo, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import {
-  IoMdSearch,
-  IoMdRefresh,
-  IoMdClose,
-  IoMdAdd,
-} from "react-icons/io";
-import IconButton from "../../../components/button/IconButton";
-import Dropdown from "../../../components/inputs/Dropdown";
-import TextField from "../../../components/inputs/TextField";
-import InformasiModal from "../../../components/modal/InformasiModal";
-import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
-import { ROUTES } from "../../../common/routes/routes";
 import FilterDataTarifPotonganCard, {
   type FilterValues,
 } from "../components/FilterDataTarifPotonganCard";
-import TarifPotonganTable from "../components/TarifPotonganTable";
-
-const initialData = [
-  {
-    id: "1",
-    nim: "221105062581",
-    nama: "SITI SALMA NURHOUIS",
-    potongan: "Baznas Jawa Barat",
-    periodeMulai: "2024 Genap",
-    nominal: 1000000,
-    isActive: true,
-    jenisPotongan: "Beasiswa",
-    penerima: "Mahasiswa",
-  },
-  {
-    id: "2",
-    nim: "221105080770",
-    nama: "SITI KOMARIAH",
-    potongan: "Baznas Jawa Barat",
-    periodeMulai: "2024 Genap",
-    nominal: 1000000,
-    isActive: true,
-    jenisPotongan: "Beasiswa",
-    penerima: "Mahasiswa",
-  },
-  {
-    id: "3",
-    nim: "221105091234",
-    nama: "AHMAD FAUZI",
-    potongan: "Potongan UKT",
-    periodeMulai: "2024 Genap",
-    nominal: 750000,
-    isActive: true,
-    jenisPotongan: "Potongan",
-    penerima: "Mahasiswa",
-  },
-  {
-    id: "4",
-    nim: "231105012399",
-    nama: "RINA ANGGRAENI",
-    potongan: "Potongan Formulir",
-    periodeMulai: "2024 Ganjil",
-    nominal: 150000,
-    isActive: true,
-    jenisPotongan: "Diskon",
-    penerima: "Calon Mahasiswa",
-  },
-  {
-    id: "5",
-    nim: "211105033881",
-    nama: "BUDI SANTOSO",
-    potongan: "Potongan Wisuda",
-    periodeMulai: "2023 Genap",
-    nominal: 500000,
-    isActive: false,
-    jenisPotongan: "Potongan",
-    penerima: "Alumni",
-  },
-];
+import TarifPotonganTable, {
+  type InlinePotonganPayload,
+} from "../components/TarifPotonganTable";
+import UploadExcelPotonganModal from "../components/UploadExcelPotonganModal";
+import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
+import TextField from "../../../components/inputs/TextField";
+import IconButton from "../../../components/button/IconButton";
+import InformasiModal from "../../../components/modal/InformasiModal";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import {
+  IoAdd,
+  IoCloudUpload,
+  IoSettingsSharp,
+  IoChevronDown,
+  IoTrash,
+  IoCloseCircle,
+  IoCheckmarkCircle,
+} from "react-icons/io5";
+import { IoMdSearch, IoMdRefresh } from "react-icons/io";
+import {
+  MOCK_TARIF_POTONGAN,
+  type TarifPotonganItem,
+} from "../constants/mockTarif";
 
 const defaultFilters: FilterValues = {
   jenisPotongan: "-- Semua Jenis --",
@@ -82,47 +33,61 @@ const defaultFilters: FilterValues = {
   periodeMulai: "-- Semua Periode --",
 };
 
+type BulkActionType = "delete" | "deactivate" | "activate" | null;
+
 export default function TarifPotonganPage() {
-  document.title = "Tarif - Penerima Potongan";
-
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const [dataList, setDataList] = useState(initialData);
-  const [selectedItems, setSelectedItems] = useState<any[]>([]);
-
-  // Modals state
-  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
-  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
-  const [itemToDelete, setItemToDelete] = useState<any | null>(null);
-
-  // Sync saved item from DetailPenerimaPotonganPage
   useEffect(() => {
-    if (location.state?.savedItem) {
-      const saved = location.state.savedItem;
-      setDataList((prev) => {
-        const exists = prev.some((item) => item.id === saved.id);
-        if (exists) {
-          return prev.map((item) => (item.id === saved.id ? { ...item, ...saved } : item));
-        }
-        return [saved, ...prev];
-      });
-      // Clear location state
-      window.history.replaceState({}, document.title);
-    }
-  }, [location.state]);
+    document.title = "Tarif Potongan - Daftar Penerima Potongan Mahasiswa";
+  }, []);
+  const [dataList, setDataList] = useState<TarifPotonganItem[]>(() =>
+    MOCK_TARIF_POTONGAN.map((item) => ({
+      ...item,
+      jenisPotongan: item.potongan.toLowerCase().includes("beasiswa")
+        ? "Beasiswa"
+        : "Potongan",
+      penerima: "Mahasiswa",
+    }))
+  );
 
+  const [selectedItems, setSelectedItems] = useState<TarifPotonganItem[]>([]);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isAksiDropdownOpen, setIsAksiDropdownOpen] = useState(false);
+
+  // Inline Add / Edit state
+  const [isAdding, setIsAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  // Modal state
+  const [infoMessage, setInfoMessage] = useState<string>("");
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+
+  const [itemToDelete, setItemToDelete] = useState<TarifPotonganItem | null>(
+    null
+  );
+  const [bulkAction, setBulkAction] = useState<BulkActionType>(null);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+
+  // Filter state
   const [filterForm, setFilterForm] = useState<FilterValues>(defaultFilters);
-  const [appliedFilters, setAppliedFilters] = useState<FilterValues>(defaultFilters);
+  const [appliedFilters, setAppliedFilters] =
+    useState<FilterValues>(defaultFilters);
 
+  // Search state
   const [searchCategory, setSearchCategory] = useState("-- Semua --");
   const [searchKeyword, setSearchKeyword] = useState("");
   const [appliedKeyword, setAppliedKeyword] = useState("");
 
-  const handleFilterChange = (key: keyof FilterValues, val: string) => {
+  const searchCategoryOptions = [
+    "-- Semua --",
+    "Mahasiswa",
+    "Potongan",
+    "Periode Mulai",
+  ];
+
+  const handleFilterChange = (key: keyof FilterValues, value: string) => {
     setFilterForm((prev) => ({
       ...prev,
-      [key]: val,
+      [key]: value,
     }));
   };
 
@@ -130,147 +95,267 @@ export default function TarifPotonganPage() {
     setAppliedFilters(filters);
   };
 
-  const handleSearch = () => {
-    setAppliedKeyword(searchKeyword.trim());
-  };
-
   const handleReset = () => {
-    setFilterForm(defaultFilters);
-    setAppliedFilters(defaultFilters);
+    setSearchCategory("-- Semua --");
     setSearchKeyword("");
     setAppliedKeyword("");
-    setSearchCategory("-- Semua --");
+    setFilterForm(defaultFilters);
+    setAppliedFilters(defaultFilters);
   };
 
   const filteredData = useMemo(() => {
-    return dataList.filter((item) => {
-      // Filter dari Card
-      if (
-        appliedFilters.jenisPotongan &&
-        !appliedFilters.jenisPotongan.includes("Semua") &&
-        item.jenisPotongan !== appliedFilters.jenisPotongan
-      ) {
-        return false;
-      }
-      if (
-        appliedFilters.potongan &&
-        !appliedFilters.potongan.includes("Semua") &&
-        item.potongan !== appliedFilters.potongan
-      ) {
-        return false;
-      }
-      if (
-        appliedFilters.penerima &&
-        !appliedFilters.penerima.includes("Semua") &&
-        item.penerima !== appliedFilters.penerima
-      ) {
-        return false;
-      }
-      if (
-        appliedFilters.periodeMulai &&
-        !appliedFilters.periodeMulai.includes("Semua") &&
-        item.periodeMulai !== appliedFilters.periodeMulai
-      ) {
-        return false;
-      }
+    return dataList
+      .filter((item) => {
+        if (
+          appliedFilters.jenisPotongan &&
+          !appliedFilters.jenisPotongan.includes("Semua") &&
+          item.jenisPotongan !== appliedFilters.jenisPotongan
+        ) {
+          return false;
+        }
+        if (
+          appliedFilters.potongan &&
+          !appliedFilters.potongan.includes("Semua") &&
+          item.potongan !== appliedFilters.potongan
+        ) {
+          return false;
+        }
+        if (
+          appliedFilters.penerima &&
+          !appliedFilters.penerima.includes("Semua") &&
+          item.penerima !== appliedFilters.penerima
+        ) {
+          return false;
+        }
+        if (
+          appliedFilters.periodeMulai &&
+          !appliedFilters.periodeMulai.includes("Semua") &&
+          item.periodeMulai !== appliedFilters.periodeMulai
+        ) {
+          return false;
+        }
 
-      // Filter dari Search Bar
-      if (appliedKeyword) {
-        const kw = appliedKeyword.toLowerCase();
-        if (searchCategory === "NIM") {
-          return item.nim.toLowerCase().includes(kw);
+        if (appliedKeyword.trim()) {
+          const kw = appliedKeyword.toLowerCase();
+          if (searchCategory === "Mahasiswa") {
+            return (
+              item.nim.toLowerCase().includes(kw) ||
+              item.nama.toLowerCase().includes(kw)
+            );
+          }
+          if (searchCategory === "Potongan") {
+            return item.potongan.toLowerCase().includes(kw);
+          }
+          if (searchCategory === "Periode Mulai") {
+            return item.periodeMulai.toLowerCase().includes(kw);
+          }
+          return (
+            item.nim.toLowerCase().includes(kw) ||
+            item.nama.toLowerCase().includes(kw) ||
+            item.potongan.toLowerCase().includes(kw) ||
+            item.periodeMulai.toLowerCase().includes(kw)
+          );
         }
-        if (searchCategory === "Nama") {
-          return item.nama.toLowerCase().includes(kw);
-        }
-        if (searchCategory === "Potongan") {
-          return item.potongan.toLowerCase().includes(kw);
-        }
-        return (
-          item.nim.toLowerCase().includes(kw) ||
-          item.nama.toLowerCase().includes(kw) ||
-          item.potongan.toLowerCase().includes(kw)
-        );
-      }
 
-      return true;
-    });
+        return true;
+      })
+      .map((item, idx) => ({ ...item, no: idx + 1 }));
   }, [dataList, appliedFilters, appliedKeyword, searchCategory]);
 
-  const handleNonaktif = () => {
+  const handleSearch = () => {
+    setAppliedKeyword(searchKeyword);
+  };
+
+  // Inline Add Handlers
+  const handleStartAdd = () => {
+    setEditingId(null);
+    setIsAdding(true);
+    setIsAksiDropdownOpen(false);
+  };
+
+  const handleSaveAdd = (payload: InlinePotonganPayload) => {
+    const newItem: TarifPotonganItem = {
+      id: `pot-${Date.now()}`,
+      no: 1,
+      nim: payload.nim,
+      nama: payload.nama,
+      potongan: payload.potongan,
+      jenisPotongan: payload.potongan.toLowerCase().includes("beasiswa")
+        ? "Beasiswa"
+        : "Potongan",
+      penerima: "Mahasiswa",
+      periodeMulai: payload.periodeMulai,
+      nominal: payload.nominal,
+      persentase: null,
+      aktif: payload.aktif,
+      angkatan: payload.angkatan,
+      programStudi: payload.programStudi,
+    };
+
+    setDataList((prev) =>
+      [newItem, ...prev].map((item, idx) => ({ ...item, no: idx + 1 }))
+    );
+    setIsAdding(false);
+  };
+
+  // Inline Edit Handlers
+  const handleStartEdit = (item: TarifPotonganItem) => {
+    setIsAdding(false);
+    setEditingId(item.id);
+  };
+
+  const handleSaveEdit = (
+    id: string,
+    payload: Omit<InlinePotonganPayload, "nim" | "nama">
+  ) => {
+    setDataList((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              potongan: payload.potongan,
+              jenisPotongan: payload.potongan.toLowerCase().includes("beasiswa")
+                ? "Beasiswa"
+                : "Potongan",
+              periodeMulai: payload.periodeMulai,
+              nominal: payload.nominal,
+              aktif: payload.aktif,
+            }
+          : item
+      )
+    );
+    setEditingId(null);
+  };
+
+  // Single Delete Handler
+  const handleDeleteRow = (item: TarifPotonganItem) => {
+    setBulkAction(null);
+    setItemToDelete(item);
+    setIsConfirmModalOpen(true);
+  };
+
+  // Aksi Bulk Dropdown Handler
+  const handleTriggerBulkAction = (action: Exclude<BulkActionType, null>) => {
+    setIsAksiDropdownOpen(false);
+
     if (selectedItems.length === 0) {
+      if (action === "delete") {
+        setInfoMessage("Silakan centang data yang ingin dihapus terlebih dahulu");
+      } else if (action === "deactivate") {
+        setInfoMessage(
+          "Silakan centang data yang ingin dinonaktifkan terlebih dahulu"
+        );
+      } else {
+        setInfoMessage(
+          "Silakan centang data yang ingin diaktifkan terlebih dahulu"
+        );
+      }
       setIsInfoModalOpen(true);
       return;
     }
 
-    const selectedIds = new Set(selectedItems.map((item) => item.id));
-    setDataList((prev) =>
-      prev.map((item) =>
-        selectedIds.has(item.id) ? { ...item, isActive: false } : item
-      )
-    );
-    setSelectedItems([]);
+    setItemToDelete(null);
+    setBulkAction(action);
+    setIsConfirmModalOpen(true);
   };
 
-  const handleEdit = (item: any) => {
-    navigate(ROUTES.TARIF.DETAIL_PENERIMA_POTONGAN, { state: { item } });
-  };
-
-  const handleDelete = (item: any) => {
-    setItemToDelete(item);
-    setIsConfirmDeleteOpen(true);
-  };
-
-  const handleConfirmDelete = () => {
+  const handleConfirmModal = () => {
     if (itemToDelete) {
-      setDataList((prev) => prev.filter((item) => item.id !== itemToDelete.id));
-      setSelectedItems((prev) => prev.filter((item) => item.id !== itemToDelete.id));
+      setDataList((prev) =>
+        prev
+          .filter((item) => item.id !== itemToDelete.id)
+          .map((item, idx) => ({ ...item, no: idx + 1 }))
+      );
+      setSelectedItems((prev) =>
+        prev.filter((item) => item.id !== itemToDelete.id)
+      );
       setItemToDelete(null);
+      setIsConfirmModalOpen(false);
+      return;
     }
-    setIsConfirmDeleteOpen(false);
+
+    const selectedIds = new Set(selectedItems.map((item) => item.id));
+    if (bulkAction === "delete") {
+      setDataList((prev) =>
+        prev
+          .filter((item) => !selectedIds.has(item.id))
+          .map((item, idx) => ({ ...item, no: idx + 1 }))
+      );
+      setSelectedItems([]);
+    } else if (bulkAction === "deactivate") {
+      setDataList((prev) =>
+        prev.map((item) =>
+          selectedIds.has(item.id) ? { ...item, aktif: false } : item
+        )
+      );
+    } else if (bulkAction === "activate") {
+      setDataList((prev) =>
+        prev.map((item) =>
+          selectedIds.has(item.id) ? { ...item, aktif: true } : item
+        )
+      );
+    }
+
+    setBulkAction(null);
+    setIsConfirmModalOpen(false);
   };
+
+  const confirmModalMessage = itemToDelete
+    ? "Apakah anda yakin akan menghapus data ini?"
+    : bulkAction === "delete"
+      ? "Apakah anda yakin akan menghapus data ini?"
+      : bulkAction === "deactivate"
+        ? "Apakah anda yakin untuk menonaktifkan tarif potongan?"
+        : "Apakah anda yakin untuk mengaktifkan tarif potongan?";
 
   return (
-    <>
-      <div className="flex items-baseline space-x-3 mb-4">
-        <h1 className="text-2xl font-medium text-gray-900">Tarif</h1>
-        <p className="text-sm text-gray-500 mb-1">Penerima Potongan</p>
+    <div className="space-y-6">
+      <div className="flex items-baseline gap-2">
+        <h1 className="text-2xl font-medium text-gray-900">Tarif Potongan</h1>
+        <span className="text-sm text-gray-500">
+          Daftar Penerima Potongan Mahasiswa
+        </span>
       </div>
-
-      <div className="mb-4">
+      <div className="space-y-6">
+        {/* Filter Card */}
         <FilterDataTarifPotonganCard
           value={filterForm}
           onChange={handleFilterChange}
           onFilter={handleApplyFilter}
         />
-      </div>
 
-      <div className="container shadow-md rounded-md border-t-green-800 border-t-4 p-4 mt-4 bg-white">
-        <div className="flex flex-col sm:flex-row space-y-2 justify-between mb-4">
-          <div className="flex flex-col sm:flex-row space-x-2 items-center">
-            <Dropdown
-              options={["-- Semua --", "NIM", "Nama", "Potongan"]}
-              value={searchCategory}
-              onChange={(val) => setSearchCategory(val)}
-              className="mr-2 mb-2 sm:mb-0 w-40 text-xs"
-            />
-            <div className="flex space-x-1 items-center">
-              <TextField
-                placeholder="Cari Penerima Potongan"
-                value={searchKeyword}
-                onChange={(val) => {
-                  setSearchKeyword(val);
-                  if (!val) setAppliedKeyword("");
-                }}
-                onEnter={handleSearch}
-                className="w-full sm:w-80 text-xs"
-              />
+        {/* Table Section Card */}
+        <div className="bg-white rounded-md shadow-md p-6 border-t-4 border-t-amber-500">
+          {/* Toolbar */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            {/* Search Box & Buttons (Kiri) */}
+            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+              <div className="w-40">
+                <SearchableDropdown
+                  options={searchCategoryOptions}
+                  value={searchCategory}
+                  onChange={setSearchCategory}
+                  placeholder="-- Semua --"
+                />
+              </div>
+
+              <div className="w-56">
+                <TextField
+                  placeholder="Cari Data Tarif Potongan"
+                  value={searchKeyword}
+                  onChange={(val) => setSearchKeyword(val)}
+                  onEnter={handleSearch}
+                  fullWidth
+                />
+              </div>
+
               <IconButton
                 icon={<IoMdSearch className="text-base" />}
                 variant="success"
                 onClick={handleSearch}
                 title="Cari"
               />
+
               <IconButton
                 icon={<IoMdRefresh className="text-base" />}
                 variant="info"
@@ -278,62 +363,115 @@ export default function TarifPotonganPage() {
                 title="Reset & Refresh Data"
               />
             </div>
+
+            {/* Action Buttons (Kanan) */}
+            <div className="flex flex-wrap items-center gap-2">
+              <IconButton
+                icon={<IoCloudUpload className="text-base" />}
+                text="Upload Excel"
+                variant="primary"
+                className="text-sm cursor-pointer shadow-sm"
+                onClick={() => setIsUploadModalOpen(true)}
+              />
+
+              <IconButton
+                icon={<IoAdd className="text-base" />}
+                text="Tambah"
+                variant="success"
+                className="text-sm cursor-pointer shadow-sm"
+                onClick={handleStartAdd}
+              />
+
+              {/* Aksi Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsAksiDropdownOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors cursor-pointer"
+                >
+                  <IoSettingsSharp className="text-base" />
+                  <span>Aksi</span>
+                  <IoChevronDown className="text-xs ml-0.5" />
+                </button>
+
+                {isAksiDropdownOpen && (
+                  <div className="absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-md shadow-lg z-30 py-1">
+                    <button
+                      type="button"
+                      onClick={() => handleTriggerBulkAction("delete")}
+                      className="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 cursor-pointer"
+                    >
+                      <IoTrash className="text-red-500" />
+                      <span>Hapus</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTriggerBulkAction("deactivate")}
+                      className="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 cursor-pointer"
+                    >
+                      <IoCloseCircle className="text-amber-500" />
+                      <span>Set Nonaktif</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTriggerBulkAction("activate")}
+                      className="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 cursor-pointer"
+                    >
+                      <IoCheckmarkCircle className="text-green-600" />
+                      <span>Set Aktif</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="flex space-x-2">
-            <IconButton
-              icon={<IoMdClose />}
-              responsive={false}
-              text="Nonaktif"
-              variant="warning"
-              className="text-sm cursor-pointer"
-              onClick={handleNonaktif}
-            />
-            <IconButton
-              icon={<IoMdAdd />}
-              responsive={false}
-              text="Tambah"
-              variant="success"
-              className="text-sm cursor-pointer"
-              onClick={() => navigate(ROUTES.TARIF.DETAIL_PENERIMA_POTONGAN)}
-            />
-          </div>
-        </div>
-        <div className="mb-4">
+
+          {/* Data Table */}
           <TarifPotonganTable
             data={filteredData}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
+            isAdding={isAdding}
+            editingId={editingId}
+            onSaveAdd={handleSaveAdd}
+            onCancelAdd={() => setIsAdding(false)}
+            onStartEdit={handleStartEdit}
+            onSaveEdit={handleSaveEdit}
+            onCancelEdit={() => setEditingId(null)}
+            onDelete={handleDeleteRow}
             onSelectionChange={setSelectedItems}
           />
         </div>
       </div>
 
-      {/* Modal Informasi jika klik Nonaktif tapi belum centang data */}
+      {/* Upload Excel Modal */}
+      <UploadExcelPotonganModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+      />
+
+      {/* Info Modal */}
       <InformasiModal
         isOpen={isInfoModalOpen}
         onClose={() => setIsInfoModalOpen(false)}
         title="Informasi"
-        message="Silakan centang data yang ingin dinonaktifkan terlebih dahulu"
+        message={infoMessage}
         buttonText="Oke"
       />
 
-      {/* Modal Konfirmasi Hapus Data */}
+      {/* Konfirmasi Modal */}
       <KonfirmasiModal
-        isOpen={isConfirmDeleteOpen}
+        isOpen={isConfirmModalOpen}
         onClose={() => {
-          setIsConfirmDeleteOpen(false);
+          setIsConfirmModalOpen(false);
           setItemToDelete(null);
+          setBulkAction(null);
         }}
-        onConfirm={handleConfirmDelete}
-        title="Konfirmasi Hapus"
-        message={
-          itemToDelete
-            ? `Apakah anda yakin ingin menghapus data penerima potongan untuk "${itemToDelete.nama}"?`
-            : "Apakah anda yakin ingin menghapus data penerima potongan ini?"
-        }
-        confirmText="Ya, Yakin"
+        onConfirm={handleConfirmModal}
+        title="Konfirmasi"
+        message={confirmModalMessage}
         cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+        confirmVariant="primary"
       />
-    </>
+    </div>
   );
 }

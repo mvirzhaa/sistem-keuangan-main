@@ -19,6 +19,7 @@ import {
   exportLaporanDepositToPdf,
   exportLaporanDepositToExcel,
 } from "../utils/exportLaporanDeposit";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanDepositPage() {
   document.title = "Laporan Deposit - Sistem Informasi Keuangan UIKA";
@@ -37,6 +38,7 @@ export default function LaporanDepositPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<LaporanDepositRowData[]>([]);
 
   const formatRupiah = (num: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -47,199 +49,22 @@ export default function LaporanDepositPage() {
   };
 
   // Mock data for Laporan Deposit
-  const getMockData = (): LaporanDepositRowData[] => {
-    const rawData: LaporanDepositRowData[] = [
-      {
-        no: 1,
-        kodeDeposit: "DEP-2026-001",
-        nim: "2311010001",
-        nama: "Ahmad Fauzi",
-        prodi: "S1 - Teknik Informatika",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank BSI",
-        keterangan: "Deposit Awal Mahasiswa Baru",
-        tanggal: "14-10-2026",
-        tanggalDeposit: "14-10-2026",
-        masuk: 1500000,
-        keluar: 0,
-        nominalDeposit: 1500000,
-        status: "Tersedia",
-      },
-      {
-        no: 2,
-        kodeDeposit: "DEP-2026-002",
-        nim: "2311010014",
-        nama: "Siti Rahmawati",
-        prodi: "S1 - Teknik Informatika",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "Transfer Bank",
-        channel: "Bank BNI",
-        keterangan: "Kelebihan Pembayaran SPP",
-        tanggal: "12-10-2026",
-        tanggalDeposit: "12-10-2026",
-        masuk: 750000,
-        keluar: 250000,
-        nominalDeposit: 750000,
-        status: "Terpakai Sebagian",
-      },
-      {
-        no: 3,
-        kodeDeposit: "DEP-2026-003",
-        nim: "2312020023",
-        nama: "Muhammad Rizky",
-        prodi: "S1 - Manajemen",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "SevimaPay",
-        channel: "Bank Mandiri",
-        keterangan: "Deposit Biaya Praktikum",
-        tanggal: "10-10-2026",
-        tanggalDeposit: "10-10-2026",
-        masuk: 2000000,
-        keluar: 0,
-        nominalDeposit: 2000000,
-        status: "Tersedia",
-      },
-      {
-        no: 4,
-        kodeDeposit: "DEP-2026-004",
-        nim: "2312020045",
-        nama: "Nurul Hidayah",
-        prodi: "S1 - Manajemen",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "Cash / Teller",
-        channel: "Teller Kampus",
-        keterangan: "Deposit Pembayaran Tagihan",
-        tanggal: "08-10-2026",
-        tanggalDeposit: "08-10-2026",
-        masuk: 500000,
-        keluar: 500000,
-        nominalDeposit: 500000,
-        status: "Habis",
-      },
-      {
-        no: 5,
-        kodeDeposit: "DEP-2026-005",
-        nim: "2313030012",
-        nama: "Dimas Pratama",
-        prodi: "S1 - Ilmu Hukum",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank Muamalat",
-        keterangan: "Topup Saldo Deposit",
-        tanggal: "05-10-2026",
-        tanggalDeposit: "05-10-2026",
-        masuk: 3000000,
-        keluar: 0,
-        nominalDeposit: 3000000,
-        status: "Tersedia",
-      },
-      {
-        no: 6,
-        kodeDeposit: "DEP-2026-006",
-        nim: "2314040008",
-        nama: "Fathimah Azzahra",
-        prodi: "S1 - Pendidikan Agama Islam",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "QRIS",
-        channel: "Bank BSI",
-        keterangan: "Deposit Dana Kegiatan",
-        tanggal: "04-10-2026",
-        tanggalDeposit: "04-10-2026",
-        masuk: 1200000,
-        keluar: 400000,
-        nominalDeposit: 1200000,
-        status: "Terpakai Sebagian",
-      },
-      {
-        no: 7,
-        kodeDeposit: "DEP-2026-007",
-        nim: "2311050019",
-        nama: "Bagas Setiawan",
-        prodi: "S1 - Sistem Informasi",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank Mandiri",
-        keterangan: "Deposit Awal Mahasiswa Baru",
-        tanggal: "03-10-2026",
-        tanggalDeposit: "03-10-2026",
-        masuk: 2500000,
-        keluar: 0,
-        nominalDeposit: 2500000,
-        status: "Tersedia",
-      },
-      {
-        no: 8,
-        kodeDeposit: "DEP-2026-008",
-        nim: "2312060031",
-        nama: "Anisa Putri",
-        prodi: "S1 - Akuntansi",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "SevimaPay",
-        channel: "Bank BNI",
-        keterangan: "Kelebihan Uang Kuliah",
-        tanggal: "02-10-2026",
-        tanggalDeposit: "02-10-2026",
-        masuk: 1800000,
-        keluar: 0,
-        nominalDeposit: 1800000,
-        status: "Tersedia",
-      },
-      {
-        no: 9,
-        kodeDeposit: "DEP-2026-009",
-        nim: "2315070005",
-        nama: "Reza Firmansyah",
-        prodi: "S1 - Kesehatan Masyarakat",
-        periode: "2026/2027 Ganjil",
-        metodePembayaran: "Transfer Bank",
-        channel: "Bank Muamalat",
-        keterangan: "Deposit Pembayaran Tagihan",
-        tanggal: "01-10-2026",
-        tanggalDeposit: "01-10-2026",
-        masuk: 900000,
-        keluar: 300000,
-        nominalDeposit: 900000,
-        status: "Terpakai Sebagian",
-      },
-    ];
-
-    return rawData
-      .filter((item) => {
-        if (
-          programStudi &&
-          programStudi !== "-- Pilih Program Studi --" &&
-          !item.prodi.includes(programStudi)
-        ) {
-          return false;
-        }
-        if (
-          metodePembayaran &&
-          metodePembayaran !== "-- Pilih Metode Pembayaran --" &&
-          item.metodePembayaran !== metodePembayaran
-        ) {
-          return false;
-        }
-        if (
-          channel &&
-          channel !== "-- Pilih Channel --" &&
-          item.channel !== channel
-        ) {
-          return false;
-        }
-        if (mahasiswaQuery.trim()) {
-          const q = mahasiswaQuery.toLowerCase();
-          return (
-            item.nama.toLowerCase().includes(q) ||
-            item.nim.toLowerCase().includes(q)
-          );
-        }
-        return true;
-      })
-      .map((item, idx) => ({ ...item, no: idx + 1 }));
+  // Ambil data deposit terfilter dari service layer
+  const fetchReportData = async (): Promise<LaporanDepositRowData[]> => {
+    const res = await laporanApi.getLaporanDeposit({
+      tahunAkademik,
+      programStudi,
+      metodePembayaran,
+      channel,
+      mahasiswaQuery,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -249,7 +74,7 @@ export default function LaporanDepositPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportLaporanDepositToPdf({
@@ -466,7 +291,7 @@ export default function LaporanDepositPage() {
           channel={channel}
           penerima={penerima}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

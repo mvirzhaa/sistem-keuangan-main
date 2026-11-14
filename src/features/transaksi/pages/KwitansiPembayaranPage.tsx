@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { IoPrintOutline, IoArrowBack, IoCheckmark } from "react-icons/io5";
-import { BsCreditCard2Front } from "react-icons/bs";
 import logoUika from "../../../assets/logo-uika.png";
 import transaksiApi, {
   type PembayaranDetailData,
   type TagihanDibayarItem,
-  type DepositItem,
 } from "../services/transaksi.api";
 
 export default function KwitansiPembayaranPage() {
@@ -61,15 +59,9 @@ export default function KwitansiPembayaranPage() {
   };
 
   const tagihanList: TagihanDibayarItem[] = pembayaran?.tagihanList || [];
-  const depositList: DepositItem[] = pembayaran?.depositList || [];
 
   const totalBayar = tagihanList.reduce(
     (sum, item) => sum + (item.bayar || 0),
-    0
-  );
-
-  const totalDeposit = depositList.reduce(
-    (sum, item) => sum + (item.nominal || 0),
     0
   );
 
@@ -167,7 +159,9 @@ export default function KwitansiPembayaranPage() {
               <span>{pembayaran.tanggal}</span>
             </div>
             <div className="flex">
-              <span className="w-28 sm:w-36 shrink-0">NIM</span>
+              <span className="w-28 sm:w-36 shrink-0">
+                {pembayaran.penerima === "Pendaftar" ? "ID Pendaftar" : "NIM"}
+              </span>
               <span className="mr-2">:</span>
               <span>{pembayaran.nim}</span>
             </div>
@@ -306,66 +300,6 @@ export default function KwitansiPembayaranPage() {
             </tfoot>
           </table>
         </div>
-
-        {/* Deposit Masuk Section (sesuai Gambar 2 & 3) */}
-        {depositList.length > 0 && (
-          <div className="mb-6">
-            <div className="flex items-center space-x-1.5 text-xs font-bold text-black my-3">
-              <BsCreditCard2Front className="text-sm" />
-              <span>Deposit Masuk</span>
-            </div>
-
-            <div className="overflow-x-auto print:overflow-visible">
-              <table className="w-full text-xs sm:text-sm print:text-[11px] border-collapse border border-black print:w-full">
-                <thead>
-                  <tr className="border-b border-black text-center font-semibold bg-gray-50">
-                    <th className="border border-black py-2 px-2 w-8 text-center">No.</th>
-                    <th className="border border-black py-2 px-4 text-center whitespace-nowrap">
-                      Kode Deposit
-                    </th>
-                    <th className="border border-black py-2 px-4 text-center whitespace-nowrap">
-                      Posisi Deposit
-                    </th>
-                    <th className="border border-black py-2 px-4 text-center whitespace-nowrap">
-                      Nominal
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {depositList.map((dep, idx) => (
-                    <tr key={idx} className="text-black">
-                      <td className="border border-black py-2 px-2 text-center">
-                        {dep.no || idx + 1}
-                      </td>
-                      <td className="border border-black py-2 px-4 text-center font-mono whitespace-nowrap">
-                        {dep.kodeDeposit}
-                      </td>
-                      <td className="border border-black py-2 px-4 text-center whitespace-nowrap">
-                        {dep.posisiDeposit}
-                      </td>
-                      <td className="border border-black py-2 px-4 text-right whitespace-nowrap">
-                        {formatCurrencyDecimal(dep.nominal)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="border-t border-black font-bold">
-                    <td
-                      colSpan={3}
-                      className="border border-black py-2 px-3 text-center tracking-widest text-black"
-                    >
-                      TOTAL
-                    </td>
-                    <td className="border border-black py-2 px-4 text-right text-black whitespace-nowrap">
-                      {formatCurrencyDecimal(totalDeposit)}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        )}
 
         {/* Signature Area */}
         <div className="flex justify-end mt-10 text-xs text-black">

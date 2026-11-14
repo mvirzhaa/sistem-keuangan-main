@@ -101,4 +101,42 @@ export function getHighcharts(): typeof Highcharts {
   return Highcharts;
 }
 
+export const HIGHCHARTS_EXPORTING_OPTIONS: Highcharts.ExportingOptions = {
+  enabled: true,
+  fallbackToExportServer: false,
+  buttons: {
+    contextButton: {
+      symbol: "menu",
+      symbolStroke: "#4b5563",
+      symbolFill: "#4b5563",
+      symbolSize: 14,
+      symbolX: 14,
+      symbolY: 14,
+      theme: {
+        fill: "transparent",
+        stroke: "none",
+        r: 4,
+        states: {
+          hover: {
+            fill: "#f3f4f6",
+            stroke: "none",
+          },
+          select: {
+            fill: "#e5e7eb",
+            stroke: "none",
+          },
+        },
+      } as any,
+      menuItems: [
+        "printChart",
+        "separator",
+        "downloadPNG",
+        "downloadJPEG",
+        "downloadPDF",
+        "downloadSVG",
+      ],
+    },
+  },
+};
+
 export default Highcharts;

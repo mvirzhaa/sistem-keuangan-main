@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import SearchableDropdown from "../../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 
 interface FilterDataAturanPotonganCardProps {
   onFilter?: (selectedPotongan: string) => void;
@@ -26,11 +25,8 @@ const FilterDataAturanPotonganCard: React.FC<
 
   const handlePotonganChange = (value: string) => {
     setSelectedPotongan(value);
-  };
-
-  const handleSubmit = () => {
     if (onFilter) {
-      onFilter(selectedPotongan);
+      onFilter(value);
     }
   };
 
@@ -38,8 +34,8 @@ const FilterDataAturanPotonganCard: React.FC<
     <div
       className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 text-xs ${className}`}
     >
-      <div className="flex flex-col md:flex-row md:items-center">
-        <label className="w-32 text-sm font-medium text-amber-600 mb-2 md:mb-0">
+      <div className="flex flex-col md:flex-row md:items-center max-w-2xl">
+        <label className="w-32 text-sm font-medium text-amber-600 mb-2 md:mb-0 shrink-0">
           Potongan
         </label>
         <div className="flex-1">
@@ -53,18 +49,6 @@ const FilterDataAturanPotonganCard: React.FC<
             searchPlaceholder="Cari potongan..."
           />
         </div>
-      </div>
-
-      {/* Tombol Simpan Filter */}
-      <div className="flex justify-end mt-4">
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md flex items-center text-xs font-medium cursor-pointer shadow-xs transition-colors"
-        >
-          <IoFilter className="mr-2 text-sm" />
-          Simpan Filter
-        </button>
       </div>
     </div>
   );

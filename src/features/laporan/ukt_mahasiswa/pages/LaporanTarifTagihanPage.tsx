@@ -20,6 +20,7 @@ import {
   exportLaporanTarifTagihanToPdf,
   exportLaporanTarifTagihanToExcel,
 } from "../utils/exportLaporanUkt";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanTarifTagihanPage() {
   document.title = "Laporan Tarif Tagihan - Sistem Informasi Keuangan UIKA";
@@ -40,6 +41,9 @@ export default function LaporanTarifTagihanPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<LaporanTarifTagihanRowData[]>(
+    [],
+  );
 
   const formatRupiah = (num: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -49,240 +53,23 @@ export default function LaporanTarifTagihanPage() {
     }).format(num);
   };
 
-  // Mock data for Laporan Tarif Tagihan
-  const getMockData = (): LaporanTarifTagihanRowData[] => {
-    const rawData: LaporanTarifTagihanRowData[] = [
-      {
-        no: 1,
-        prodi: "S1 - Teknik Informatika",
-        jenisAkun: "BPP Pokok",
-        jenisTagihan: "BPP Pokok",
-        jalurPendaftaran: "SNMPTN / SNBP",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Per Semester",
-        nominalTarif: 3200000,
-        besaranTarif: 3200000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-      {
-        no: 2,
-        prodi: "S1 - Teknik Informatika",
-        jenisAkun: "Biaya SKS",
-        jenisTagihan: "Biaya SKS",
-        jalurPendaftaran: "SNMPTN / SNBP",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Per SKS",
-        nominalTarif: 125000,
-        besaranTarif: 125000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-      {
-        no: 3,
-        prodi: "S1 - Teknik Informatika",
-        jenisAkun: "DPP / Uang Gedung",
-        jenisTagihan: "DPP / Uang Gedung",
-        jalurPendaftaran: "Mandiri Reguler",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Satu Kali",
-        nominalTarif: 6500000,
-        besaranTarif: 6500000,
-        jmlCicilan: 3,
-        semester: "1",
-      },
-      {
-        no: 4,
-        prodi: "S1 - Teknik Informatika",
-        jenisAkun: "Biaya Praktikum Laboratorium",
-        jenisTagihan: "Biaya Praktikum Laboratorium",
-        jalurPendaftaran: "Semua Jalur",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Per Semester",
-        nominalTarif: 750000,
-        besaranTarif: 750000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-      {
-        no: 5,
-        prodi: "S1 - Manajemen",
-        jenisAkun: "BPP Pokok",
-        jenisTagihan: "BPP Pokok",
-        jalurPendaftaran: "SNMPTN / SNBP",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Per Semester",
-        nominalTarif: 2800000,
-        besaranTarif: 2800000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-      {
-        no: 6,
-        prodi: "S1 - Manajemen",
-        jenisAkun: "Biaya SKS",
-        jenisTagihan: "Biaya SKS",
-        jalurPendaftaran: "SBMPTN / SNBT",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Per SKS",
-        nominalTarif: 110000,
-        besaranTarif: 110000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-      {
-        no: 7,
-        prodi: "S1 - Manajemen",
-        jenisAkun: "DPP / Uang Gedung",
-        jenisTagihan: "DPP / Uang Gedung",
-        jalurPendaftaran: "Mandiri Reguler",
-        sistemKuliah: "Kelas Karyawan",
-        gelombang: "Gelombang 2",
-        frekuensi: "Satu Kali",
-        nominalTarif: 5500000,
-        besaranTarif: 5500000,
-        jmlCicilan: 3,
-        semester: "1",
-      },
-      {
-        no: 8,
-        prodi: "S1 - Ilmu Hukum",
-        jenisAkun: "BPP Pokok",
-        jenisTagihan: "BPP Pokok",
-        jalurPendaftaran: "SNMPTN / SNBP",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Per Semester",
-        nominalTarif: 2900000,
-        besaranTarif: 2900000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-      {
-        no: 9,
-        prodi: "S1 - Ilmu Hukum",
-        jenisAkun: "Biaya Ujian Skripsi / Tesis",
-        jenisTagihan: "Biaya Ujian Skripsi / Tesis",
-        jalurPendaftaran: "Semua Jalur",
-        sistemKuliah: "Reguler",
-        gelombang: "Semua Gelombang",
-        frekuensi: "Satu Kali",
-        nominalTarif: 1500000,
-        besaranTarif: 1500000,
-        jmlCicilan: 1,
-        semester: "7",
-      },
-      {
-        no: 10,
-        prodi: "S1 - Pendidikan Agama Islam",
-        jenisAkun: "SPP / UKT",
-        jenisTagihan: "SPP / UKT",
-        jalurPendaftaran: "Prestasi Tahfidz & Keagamaan",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Per Semester",
-        nominalTarif: 2100000,
-        besaranTarif: 2100000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-      {
-        no: 11,
-        prodi: "S1 - Kesehatan Masyarakat",
-        jenisAkun: "BPP Pokok",
-        jenisTagihan: "BPP Pokok",
-        jalurPendaftaran: "Mandiri Reguler",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 2",
-        frekuensi: "Per Semester",
-        nominalTarif: 3400000,
-        besaranTarif: 3400000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-      {
-        no: 12,
-        prodi: "Universitas Ibn Khaldun",
-        jenisAkun: "Biaya Wisuda",
-        jenisTagihan: "Biaya Wisuda",
-        jalurPendaftaran: "Semua Jalur",
-        sistemKuliah: "Semua Sistem",
-        gelombang: "Semua Gelombang",
-        frekuensi: "Satu Kali",
-        nominalTarif: 2250000,
-        besaranTarif: 2250000,
-        jmlCicilan: 1,
-        semester: "8",
-      },
-      {
-        no: 13,
-        prodi: "Universitas Ibn Khaldun",
-        jenisAkun: "Dana Kemahasiswaan & Jas Almamater",
-        jenisTagihan: "Dana Kemahasiswaan & Jas Almamater",
-        jalurPendaftaran: "Semua Jalur",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        frekuensi: "Satu Kali",
-        nominalTarif: 850000,
-        besaranTarif: 850000,
-        jmlCicilan: 1,
-        semester: "1",
-      },
-    ];
-
-    return rawData
-      .filter((item) => {
-        if (
-          programStudi &&
-          programStudi !== "Universitas Ibn Khaldun" &&
-          !item.prodi.includes(programStudi) &&
-          item.prodi !== "Universitas Ibn Khaldun"
-        ) {
-          return false;
-        }
-        if (
-          jenisTagihan &&
-          jenisTagihan !== "-- Pilih Jenis Tagihan --" &&
-          item.jenisTagihan !== jenisTagihan
-        ) {
-          return false;
-        }
-        if (
-          sistemKuliah &&
-          sistemKuliah !== "-- Pilih Sistem Kuliah --" &&
-          item.sistemKuliah !== sistemKuliah &&
-          item.sistemKuliah !== "Semua Sistem"
-        ) {
-          return false;
-        }
-        if (
-          jalurPendaftaran &&
-          jalurPendaftaran !== "-- Pilih Jalur Pendaftaran --" &&
-          item.jalurPendaftaran !== jalurPendaftaran &&
-          item.jalurPendaftaran !== "Semua Jalur"
-        ) {
-          return false;
-        }
-        if (
-          gelombang &&
-          gelombang !== "-- Pilih Gelombang --" &&
-          item.gelombang !== gelombang &&
-          item.gelombang !== "Semua Gelombang"
-        ) {
-          return false;
-        }
-        return true;
-      })
-      .map((item, idx) => ({ ...item, no: idx + 1 }));
+  // Ambil data tarif tagihan terfilter dari service layer
+  const fetchReportData = async (): Promise<LaporanTarifTagihanRowData[]> => {
+    const res = await laporanApi.getLaporanTarifTagihan({
+      tahunAkademik,
+      programStudi,
+      sistemKuliah,
+      jalurPendaftaran,
+      gelombang,
+      jenisTagihan,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -292,7 +79,7 @@ export default function LaporanTarifTagihanPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportLaporanTarifTagihanToPdf({
@@ -510,7 +297,7 @@ export default function LaporanTarifTagihanPage() {
           gelombang={gelombang}
           jenisTagihan={jenisTagihan}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

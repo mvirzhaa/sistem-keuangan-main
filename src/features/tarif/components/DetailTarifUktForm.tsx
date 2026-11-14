@@ -1,248 +1,486 @@
-import React from "react";
-import TextField from "../../../components/inputs/TextField";
+import React, { useMemo } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
+import TextField from "../../../components/inputs/TextField";
+import {
+  TARIF_FREKUENSI_DENDA_OPTIONS,
+  TARIF_GELOMBANG_OPTIONS,
+  TARIF_JALUR_PENDAFTARAN_OPTIONS,
+  TARIF_JUMLAH_CICILAN_OPTIONS,
+  TARIF_KELOMPOK_UKT_OPTIONS,
+  TARIF_PERIODE_OPTIONS,
+  TARIF_PROGRAM_STUDI_OPTIONS,
+  TARIF_SISTEM_KULIAH_OPTIONS,
+} from "../constants/tarifReferensi";
+
+export interface UktFormData {
+  periodeMasuk: string;
+  gelombang: string;
+  sistemKuliah: string;
+  jalurPendaftaran: string;
+  programStudi: string;
+  kelompokUKT: string;
+  nominalTarif: string;
+  kuotaPenerima: string;
+  jmlCicilan: string;
+  cicilanList?: string[];
+  frekuensiDenda: string;
+  nominalDenda: string;
+  maxDenda: string;
+}
+
+export type FormData = UktFormData;
 
 interface DetailTarifUktFormProps {
-  formData: {
-    periodeMasuk: string;
-    jalurPendaftaran: string;
-    gelombang: string;
-    programStudi: string;
-    sistemKuliah: string;
-    kelompokUKT: string;
-    kuotaPenerima: string;
-    nominalTarif: string;
-    jmlCicilan: string;
-    frekuensiDenda: string;
-    nominalDenda: string;
-    maxDenda: string;
-  };
-  onChange: (field: string, value: string) => void;
-  readOnly?: boolean;
+  formData: UktFormData;
+  onChange: (
+    key: keyof UktFormData,
+    value: string | string[]
+  ) => void;
+  mode?: "create" | "view" | "edit";
+  errors?: Partial<Record<keyof UktFormData, boolean>>;
+  className?: string;
 }
+
+const formatDisplayCurrency = (raw: string | number | undefined) => {
+  if (raw === undefined || raw === null || raw === "") return "";
+  const cleaned = String(raw).replace(/[^\d]/g, "");
+  if (!cleaned) return "";
+  const num = Number(cleaned);
+  return `${num.toLocaleString("id-ID")},00`;
+};
+
+const formatEditableCurrency = (raw: string | undefined) => {
+  if (!raw) return "";
+  return raw;
+};
 
 const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
   formData,
   onChange,
-  readOnly = false,
+  mode = "edit",
+  errors = {},
+  className = "",
 }) => {
-  // Options for dropdowns
-  const periodeOptions = [
-    "2025 Genap",
-    "2025 Ganjil",
-    "2024 Genap",
-    "2024 Ganjil",
+  const isView = mode === "view";
+
+  const periodeMasukOptions = [
+    "-- Pilih Periode Masuk --",
+    ...TARIF_PERIODE_OPTIONS,
   ];
   const gelombangOptions = [
-    "Gelombang 1",
-    "Gelombang 2",
-    "Gelombang 3",
-    "Gelombang 4",
+    "-- Pilih Gelombang --",
+    ...TARIF_GELOMBANG_OPTIONS,
   ];
-  const sistemKuliahOptions = ["Reguler", "Kelas Karyawan", "Online"];
-  const jalurOptions = ["SBMPTN", "SNMPTN", "Mandiri"];
-  const programStudiOptions = [
-    "Universitas Ibn Khaldun",
-    "Teknik Informatika",
-    "Manajemen",
+  const sistemKuliahOptions = [
+    "-- Pilih Sistem Kuliah --",
+    ...TARIF_SISTEM_KULIAH_OPTIONS,
   ];
+  const jalurPendaftaranOptions = [
+    "-- Pilih Jalur Pendaftaran --",
+    ...TARIF_JALUR_PENDAFTARAN_OPTIONS,
+  ];
+  const programStudiOptions = TARIF_PROGRAM_STUDI_OPTIONS;
   const kelompokUKTOptions = [
     "-- Pilih Kelompok UKT --",
-    "UKT 1",
-    "UKT 2",
-    "UKT 3",
-    "UKT 4",
-    "UKT 5",
+    ...TARIF_KELOMPOK_UKT_OPTIONS,
   ];
-  const cicilanOptions = ["Sekali Bayar", "2 Kali", "3 Kali", "4 Kali"];
-  const frekuensiDendaOptions = [
-    "-- Pilih Frekuensi Denda --",
-    "Harian",
-    "Mingguan",
-    "Bulanan",
-    "Semesteran",
-  ];
+
+  const cicilanCount = Math.max(1, parseInt(formData.jmlCicilan || "1", 10) || 1);
+
+  const normalizedCicilanList = useMemo(() => {
+    const base = Array.isArray(formData.cicilanList)
+      ? [...formData.cicilanList]
+      : [];
+    while (base.length < cicilanCount) base.push("");
+    return base.slice(0, cicilanCount);
+  }, [formData.cicilanList, cicilanCount]);
+
+  const handleJmlCicilanChange = (val: string) => {
+    onChange("jmlCicilan", val);
+    const nextCount = Math.max(1, parseInt(val, 10) || 1);
+    const nextList = [...normalizedCicilanList];
+    while (nextList.length < nextCount) nextList.push("");
+    onChange("cicilanList", nextList.slice(0, nextCount));
+  };
+
+  const handleCicilanItemChange = (index: number, val: string) => {
+    const nextList = [...normalizedCicilanList];
+    nextList[index] = val;
+    onChange("cicilanList", nextList);
+  };
+
+  const midIndex = Math.ceil(normalizedCicilanList.length / 2);
+  const leftCicilan = normalizedCicilanList
+    .slice(0, midIndex)
+    .map((val, idx) => ({ index: idx, labelNo: idx + 1, value: val }));
+  const rightCicilan = normalizedCicilanList
+    .slice(midIndex)
+    .map((val, idx) => ({
+      index: midIndex + idx,
+      labelNo: midIndex + idx + 1,
+      value: val,
+    }));
+
+  const viewTextValue = (val: string) => {
+    if (!val || val.startsWith("-- Pilih")) return "";
+    return val;
+  };
 
   return (
-    <div className="text-sm ">
-      {/* Main Form Fields */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-        {/* Left Column */}
-        <div className="space-y-4">
-          <div className="flex items-center">
-            <label className="flex-1 font-medium text-blue-600 text-sm">
-              Periode Masuk<span className="text-red-500">*</span>
+    <div className={`space-y-8 ${className}`}>
+      {/* Bagian Atas Form - Informasi Umum */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
+        {/* Kolom Kiri */}
+        <div className="space-y-3">
+          <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+            <label className="col-span-4 text-sm font-medium text-blue-800">
+              Periode Masuk<span className="text-red-500 ml-0.5">*</span>
             </label>
-            <Dropdown
-              options={periodeOptions}
-              defaultValue={formData.periodeMasuk}
-              onChange={(value) => onChange("periodeMasuk", value)}
-              className="flex-4"
-            />
+            <div className="col-span-8 text-sm text-gray-800">
+              {isView ? (
+                <span className="block py-1">
+                  {viewTextValue(formData.periodeMasuk)}
+                </span>
+              ) : (
+                <Dropdown
+                  options={periodeMasukOptions}
+                  value={formData.periodeMasuk}
+                  onChange={(val) => onChange("periodeMasuk", val)}
+                  error={!!errors.periodeMasuk}
+                  className="w-full"
+                />
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center">
-            <label className="flex-1 font-medium text-blue-600 text-sm">
-              Gelombang<span className="text-red-500">*</span>
+          <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+            <label className="col-span-4 text-sm font-medium text-blue-800">
+              Gelombang<span className="text-red-500 ml-0.5">*</span>
             </label>
-            <Dropdown
-              options={gelombangOptions}
-              defaultValue={formData.gelombang}
-              onChange={(value) => onChange("gelombang", value)}
-              className="flex-4 "
-            />
+            <div className="col-span-8 text-sm text-gray-800">
+              {isView ? (
+                <span className="block py-1">
+                  {viewTextValue(formData.gelombang)}
+                </span>
+              ) : (
+                <Dropdown
+                  options={gelombangOptions}
+                  value={formData.gelombang}
+                  onChange={(val) => onChange("gelombang", val)}
+                  error={!!errors.gelombang}
+                  className="w-full"
+                />
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center">
-            <label className="flex-1 font-medium text-blue-600 text-sm">
-              Sistem Kuliah<span className="text-red-500">*</span>
+          <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+            <label className="col-span-4 text-sm font-medium text-blue-800">
+              Sistem Kuliah<span className="text-red-500 ml-0.5">*</span>
             </label>
-            <Dropdown
-              options={sistemKuliahOptions}
-              defaultValue={formData.sistemKuliah}
-              onChange={(value) => onChange("sistemKuliah", value)}
-              className="flex-4"
-            />
+            <div className="col-span-8 text-sm text-gray-800">
+              {isView ? (
+                <span className="block py-1">
+                  {viewTextValue(formData.sistemKuliah)}
+                </span>
+              ) : (
+                <Dropdown
+                  options={sistemKuliahOptions}
+                  value={formData.sistemKuliah}
+                  onChange={(val) => onChange("sistemKuliah", val)}
+                  error={!!errors.sistemKuliah}
+                  className="w-full"
+                />
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Right Column */}
-        <div className="space-y-4">
-          <div className="flex items-center">
-            <label className="flex-1 font-medium text-blue-600 text-sm">
-              Jalur Pendaftaran<span className="text-red-500">*</span>
+        {/* Kolom Kanan */}
+        <div className="space-y-3">
+          <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+            <label className="col-span-4 text-sm font-medium text-blue-800">
+              Jalur Pendaftaran<span className="text-red-500 ml-0.5">*</span>
             </label>
-            <Dropdown
-              options={jalurOptions}
-              defaultValue={formData.jalurPendaftaran}
-              onChange={(value) => onChange("jalurPendaftaran", value)}
-              className="flex-4"
-            />
+            <div className="col-span-8 text-sm text-gray-800">
+              {isView ? (
+                <span className="block py-1">
+                  {viewTextValue(formData.jalurPendaftaran)}
+                </span>
+              ) : (
+                <Dropdown
+                  options={jalurPendaftaranOptions}
+                  value={formData.jalurPendaftaran}
+                  onChange={(val) => onChange("jalurPendaftaran", val)}
+                  error={!!errors.jalurPendaftaran}
+                  className="w-full"
+                />
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center">
-            <label className="flex-1 font-medium text-blue-600 text-sm">
-              Program Studi<span className="text-red-500">*</span>
+          <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+            <label className="col-span-4 text-sm font-medium text-blue-800">
+              Program Studi<span className="text-red-500 ml-0.5">*</span>
             </label>
-            <Dropdown
-              options={programStudiOptions}
-              defaultValue={formData.programStudi}
-              onChange={(value) => onChange("programStudi", value)}
-              className="flex-4"
-            />
+            <div className="col-span-8 text-sm text-gray-800">
+              {isView ? (
+                <span className="block py-1">
+                  {viewTextValue(formData.programStudi)}
+                </span>
+              ) : (
+                <Dropdown
+                  options={programStudiOptions}
+                  value={formData.programStudi}
+                  onChange={(val) => onChange("programStudi", val)}
+                  error={!!errors.programStudi}
+                  className="w-full"
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Tarif dan Kuota Section */}
-      <div className="mt-8">
-        <h2 className="text-green-800 font-medium border-b-2 border-green-800 pb-1 mb-4">
+      {/* Section: Tarif dan Kuota Penerima UKT */}
+      <div className="space-y-4 pt-2">
+        <h3 className="text-sm font-semibold text-green-800 border-b-2 border-[#0e9f6e] pb-1.5 w-full">
           Tarif dan Kuota Penerima UKT
-        </h2>
+        </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-          {/* Left Column */}
-          <div className="space-y-4">
-            <div className="flex items-center ">
-              <label className="flex-1 font-medium text-blue-600 text-sm">
-                Kelompok UKT<span className="text-red-500">*</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
+          {/* Kolom Kiri */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+              <label className="col-span-4 text-sm font-medium text-blue-800">
+                Kelompok UKT<span className="text-red-500 ml-0.5">*</span>
               </label>
-              <Dropdown
-                options={kelompokUKTOptions}
-                defaultValue={formData.kelompokUKT}
-                onChange={(value) => onChange("kelompokUKT", value)}
-                className="flex-4"
-              />
+              <div className="col-span-8 text-sm text-gray-800">
+                {isView ? (
+                  <span className="block py-1">
+                    {viewTextValue(formData.kelompokUKT)}
+                  </span>
+                ) : (
+                  <Dropdown
+                    options={kelompokUKTOptions}
+                    value={formData.kelompokUKT}
+                    onChange={(val) => onChange("kelompokUKT", val)}
+                    error={!!errors.kelompokUKT}
+                    className="w-full"
+                  />
+                )}
+              </div>
             </div>
 
-            <div className="flex items-center ">
-              <label className="flex-1 font-medium text-blue-600 text-sm">Kuota Penerima UKT</label>
-              <div className="flex-4">
-                <TextField
-                  value={formData.kuotaPenerima}
-                  onChange={(value) => onChange("kuotaPenerima", value)}
-                  fullWidth={true}
-                  readOnly={readOnly}
-                />
+            <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+              <label className="col-span-4 text-sm font-medium text-blue-800">
+                Kuota Penerima UKT
+              </label>
+              <div className="col-span-8 text-sm text-gray-800">
+                {isView ? (
+                  <span className="block py-1">{formData.kuotaPenerima}</span>
+                ) : (
+                  <TextField
+                    type="number"
+                    value={formData.kuotaPenerima}
+                    onChange={(val) => onChange("kuotaPenerima", val)}
+                    className="w-full"
+                  />
+                )}
               </div>
             </div>
           </div>
 
-          {/* Right Column */}
-          <div className="space-y-4">
-            <div className="flex items-center">
-              <label className="flex-1 font-medium text-blue-600 text-sm">
-                Nominal Tarif (Rp.)<span className="text-red-500">*</span>
+          {/* Kolom Kanan */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+              <label className="col-span-4 text-sm font-medium text-blue-800">
+                Nominal Tarif (Rp.)
+                <span className="text-red-500 ml-0.5">*</span>
               </label>
-              <div className="flex-4">
-                <TextField
-                  value={formData.nominalTarif}
-                  onChange={(value) => onChange("nominalTarif", value)}
-                  fullWidth={true}
-                  readOnly={readOnly}
-                />
+              <div className="col-span-8 text-sm text-gray-800">
+                {isView ? (
+                  <span className="block py-1">
+                    {formatDisplayCurrency(formData.nominalTarif)}
+                  </span>
+                ) : (
+                  <TextField
+                    type="number"
+                    placeholder="Nominal Tarif (Rp.)"
+                    value={formatEditableCurrency(formData.nominalTarif)}
+                    onChange={(val) => onChange("nominalTarif", val)}
+                    error={errors.nominalTarif ? "true" : undefined}
+                    inputClassName={
+                      errors.nominalTarif
+                        ? "!border-red-500 ring-1 ring-red-500"
+                        : ""
+                    }
+                    className="w-full"
+                  />
+                )}
               </div>
             </div>
 
-            <div className="flex items-center">
-              <label className="flex-1 font-medium text-blue-600 text-sm">
-                Jml. Cicilan<span className="text-red-500">*</span>
+            <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+              <label className="col-span-4 text-sm font-medium text-blue-800">
+                Jml. Cicilan<span className="text-red-500 ml-0.5">*</span>
               </label>
-              <Dropdown
-                options={cicilanOptions}
-                defaultValue={formData.jmlCicilan}
-                onChange={(value) => onChange("jmlCicilan", value)}
-                className="flex-4"
-              />
+              <div className="col-span-8 text-sm text-gray-800">
+                {isView ? (
+                  <span className="block py-1">{formData.jmlCicilan}</span>
+                ) : (
+                  <Dropdown
+                    options={TARIF_JUMLAH_CICILAN_OPTIONS}
+                    value={formData.jmlCicilan}
+                    onChange={handleJmlCicilanChange}
+                    error={!!errors.jmlCicilan}
+                    className="w-full"
+                  />
+                )}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Aturan Denda Section */}
-      <div className="mt-8">
-        <h2 className="text-green-800 font-medium border-b-2 border-green-800 pb-1 mb-4">
-          Aturan Denda Keterlambatan Pembayaran
-        </h2>
+      {/* Section: Skema Cicilan Tagihan UKT */}
+      <div className="space-y-4 pt-2">
+        <h3 className="text-sm font-semibold text-green-800 border-b-2 border-[#0e9f6e] pb-1.5 w-full">
+          Skema Cicilan Tagihan UKT
+        </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-          {/* Left Column */}
-          <div className="space-y-4">
-            <div className="flex items-center">
-              <label className="flex-1 font-medium text-blue-600 text-sm">Frekuensi Denda</label>
-              <Dropdown
-                options={frekuensiDendaOptions}
-                defaultValue={formData.frekuensiDenda}
-                onChange={(value) => onChange("frekuensiDenda", value)}
-                className="flex-4"
-              />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
+          <div className="space-y-3">
+            {leftCicilan.map((item) => (
+              <div
+                key={item.index}
+                className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100"
+              >
+                <label className="col-span-4 text-sm font-medium text-blue-800">
+                  Nominal Cicilan Ke-{item.labelNo}
+                </label>
+                <div className="col-span-8 text-sm text-gray-800">
+                  {isView ? (
+                    <span className="block py-1">
+                      {formatDisplayCurrency(item.value)}
+                    </span>
+                  ) : (
+                    <TextField
+                      type="number"
+                      placeholder={`Nominal Cicilan Ke-${item.labelNo}`}
+                      value={item.value}
+                      onChange={(val) =>
+                        handleCicilanItemChange(item.index, val)
+                      }
+                      className="w-full"
+                    />
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            {rightCicilan.map((item) => (
+              <div
+                key={item.index}
+                className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100"
+              >
+                <label className="col-span-4 text-sm font-medium text-blue-800">
+                  Nominal Cicilan Ke-{item.labelNo}
+                </label>
+                <div className="col-span-8 text-sm text-gray-800">
+                  {isView ? (
+                    <span className="block py-1">
+                      {formatDisplayCurrency(item.value)}
+                    </span>
+                  ) : (
+                    <TextField
+                      type="number"
+                      placeholder={`Nominal Cicilan Ke-${item.labelNo}`}
+                      value={item.value}
+                      onChange={(val) =>
+                        handleCicilanItemChange(item.index, val)
+                      }
+                      className="w-full"
+                    />
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Section: Aturan Denda Keterlambatan Pembayaran */}
+      <div className="space-y-4 pt-2">
+        <h3 className="text-sm font-semibold text-green-800 border-b-2 border-[#0e9f6e] pb-1.5 w-full">
+          Aturan Denda Keterlambatan Pembayaran
+        </h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
+          {/* Kolom Kiri */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+              <label className="col-span-4 text-sm font-medium text-blue-800">
+                Frekuensi Denda
+              </label>
+              <div className="col-span-8 text-sm text-gray-800">
+                {isView ? (
+                  <span className="block py-1">
+                    {viewTextValue(formData.frekuensiDenda)}
+                  </span>
+                ) : (
+                  <Dropdown
+                    options={TARIF_FREKUENSI_DENDA_OPTIONS}
+                    value={formData.frekuensiDenda}
+                    onChange={(val) => onChange("frekuensiDenda", val)}
+                    className="w-full"
+                  />
+                )}
+              </div>
             </div>
 
-            <div className="flex items-center">
-              <label className="flex-1 font-medium text-blue-600 text-sm">
+            <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+              <label className="col-span-4 text-sm font-medium text-blue-800">
                 Nominal Denda (Rp.)
               </label>
-              <div className="flex-4">
-                <TextField
-                  value={formData.nominalDenda}
-                  onChange={(value) => onChange("nominalDenda", value)}
-                  fullWidth={true}
-                  readOnly={readOnly}
-                />
+              <div className="col-span-8 text-sm text-gray-800">
+                {isView ? (
+                  <span className="block py-1">
+                    {formatDisplayCurrency(formData.nominalDenda)}
+                  </span>
+                ) : (
+                  <TextField
+                    type="number"
+                    value={formData.nominalDenda}
+                    onChange={(val) => onChange("nominalDenda", val)}
+                    className="w-full"
+                  />
+                )}
               </div>
             </div>
           </div>
 
-          {/* Right Column */}
-          <div className="space-y-4">
-            <div className="flex items-center">
-              <label className="flex-1 font-medium text-blue-600 text-sm">Max. Denda (Rp.)</label>
-              <div className="flex-4">
-                <TextField
-                  value={formData.maxDenda}
-                  onChange={(value) => onChange("maxDenda", value)}
-                  readOnly={readOnly}
-                />
+          {/* Kolom Kanan */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
+              <label className="col-span-4 text-sm font-medium text-blue-800">
+                Max. Denda (Rp.)
+              </label>
+              <div className="col-span-8 text-sm text-gray-800">
+                {isView ? (
+                  <span className="block py-1">
+                    {formatDisplayCurrency(formData.maxDenda)}
+                  </span>
+                ) : (
+                  <TextField
+                    type="number"
+                    value={formData.maxDenda}
+                    onChange={(val) => onChange("maxDenda", val)}
+                    className="w-full"
+                  />
+                )}
               </div>
             </div>
           </div>

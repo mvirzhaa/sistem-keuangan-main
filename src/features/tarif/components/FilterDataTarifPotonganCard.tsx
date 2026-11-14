@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
 import { IoFilter } from "react-icons/io5";
+import {
+  TARIF_PERIODE_POTONGAN_OPTIONS,
+  TARIF_POTONGAN_TYPE_OPTIONS,
+} from "../constants/tarifReferensi";
 
 export interface FilterValues {
   jenisPotongan: string;
@@ -41,10 +45,7 @@ const FilterDataTarifPotonganCard: React.FC<FilterDataTarifPotonganProps> = ({
 
   const potonganOptions = [
     "-- Semua Potongan --",
-    "Potongan UKT",
-    "Potongan Formulir",
-    "Potongan Wisuda",
-    "Baznas Jawa Barat",
+    ...TARIF_POTONGAN_TYPE_OPTIONS,
   ];
 
   const penerimaOptions = [
@@ -56,12 +57,7 @@ const FilterDataTarifPotonganCard: React.FC<FilterDataTarifPotonganProps> = ({
 
   const periodeMulaiOptions = [
     "-- Semua Periode --",
-    "2024 Genap",
-    "2024 Ganjil",
-    "2023 Genap",
-    "2023 Ganjil",
-    "2022 Genap",
-    "2022 Ganjil",
+    ...TARIF_PERIODE_POTONGAN_OPTIONS,
   ];
 
   // Handle perubahan filter

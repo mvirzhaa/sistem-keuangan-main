@@ -1,105 +1,15 @@
 import { useState, useMemo } from "react";
+import { MOCK_TARIF_MATA_KULIAH } from "../constants/mockTarif";
 import { IoMdSearch, IoMdRefresh } from "react-icons/io";
 import IconButton from "../../../components/button/IconButton";
 import Dropdown from "../../../components/inputs/Dropdown";
 import TextField from "../../../components/inputs/TextField";
 import FilterDataTarifMataKuliahCard, {
   type FilterValues,
-} from "../components/FIlterDataTarifMataKuliahCard";
+} from "../components/FilterDataTarifMataKuliahCard";
 import TarifMataKuliahTable from "../components/TarifMataKuliahTable";
 
-const initialData = [
-  {
-    id: "1",
-    no: 1,
-    kode: "IF101",
-    nama: "Algoritma dan Pemrograman",
-    jenis: "Teori",
-    sks: 3,
-    semester: 1,
-    wajib: true,
-    paket: true,
-    nominalTarif: 450000,
-    periodeMasuk: "2024 Genap",
-    gelombang: "Gelombang 1",
-    jalur: "Mandiri",
-    sistemKuliah: "Reguler",
-    programStudi: "S1 - Teknik Informatika",
-    kurikulum: "Kurikulum 2022",
-  },
-  {
-    id: "2",
-    no: 2,
-    kode: "IF102",
-    nama: "Praktikum Algoritma",
-    jenis: "Praktikum",
-    sks: 1,
-    semester: 1,
-    wajib: true,
-    paket: true,
-    nominalTarif: 200000,
-    periodeMasuk: "2024 Genap",
-    gelombang: "Gelombang 1",
-    jalur: "Mandiri",
-    sistemKuliah: "Reguler",
-    programStudi: "S1 - Teknik Informatika",
-    kurikulum: "Kurikulum 2022",
-  },
-  {
-    id: "3",
-    no: 3,
-    kode: "MN201",
-    nama: "Pengantar Manajemen",
-    jenis: "Teori",
-    sks: 3,
-    semester: 1,
-    wajib: true,
-    paket: false,
-    nominalTarif: 450000,
-    periodeMasuk: "2024 Genap",
-    gelombang: "Gelombang 2",
-    jalur: "SBMPTN",
-    sistemKuliah: "Reguler",
-    programStudi: "S1 - Manajemen",
-    kurikulum: "Kurikulum 2021",
-  },
-  {
-    id: "4",
-    no: 4,
-    kode: "AK301",
-    nama: "Akuntansi Dasar",
-    jenis: "Teori",
-    sks: 3,
-    semester: 2,
-    wajib: true,
-    paket: true,
-    nominalTarif: 450000,
-    periodeMasuk: "2024 Ganjil",
-    gelombang: "Gelombang 1",
-    jalur: "SNMPTN",
-    sistemKuliah: "Reguler",
-    programStudi: "S1 - Akuntansi",
-    kurikulum: "Kurikulum 2020",
-  },
-  {
-    id: "5",
-    no: 5,
-    kode: "HK105",
-    nama: "Pengantar Ilmu Hukum",
-    jenis: "Teori",
-    sks: 2,
-    semester: 1,
-    wajib: false,
-    paket: false,
-    nominalTarif: 300000,
-    periodeMasuk: "2024 Genap",
-    gelombang: "Gelombang 3",
-    jalur: "Mandiri",
-    sistemKuliah: "Kelas Karyawan",
-    programStudi: "S1 - Ilmu Hukum",
-    kurikulum: "Kurikulum 2023",
-  },
-];
+const initialData = MOCK_TARIF_MATA_KULIAH;
 
 const defaultFilters: FilterValues = {
   periodeMasuk: "-- Semua Periode Masuk --",

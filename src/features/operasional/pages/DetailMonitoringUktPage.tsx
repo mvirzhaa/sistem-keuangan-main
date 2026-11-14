@@ -3,6 +3,8 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { IoMdArrowBack, IoMdPrint } from "react-icons/io";
 import IconButton from "../../../components/button/IconButton";
 import InformationCard, { type FieldItem } from "../../../components/card/InformationCard";
+import ListTable, { type Column } from "../../../components/tables/ListTable";
+import { ROUTES } from "../../../common/routes/routes";
 import operasionalApi from "../services/operasional.api";
 
 export interface MahasiswaUktItem {
@@ -70,18 +72,8 @@ export default function DetailMonitoringUktPage() {
     };
   }, [stateItem, stateFilters, paramId]);
 
-  // State data mahasiswa penerima UKT dari JSON backend
-  const cacheKey = "cached_detail_monitoring_ukt_" + detail.kelompokUkt;
-  const [studentList, setStudentList] = useState<MahasiswaUktItem[]>(() => {
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // State data mahasiswa penerima UKT
+  const [studentList, setStudentList] = useState<MahasiswaUktItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
   const fetchStudentList = useCallback(async (retryCount = 0) => {
@@ -98,14 +90,7 @@ export default function DetailMonitoringUktPage() {
         ? (response as any).data.data
         : [];
 
-      if (list.length > 0) {
-        setStudentList(list);
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(list));
-        } catch {}
-      } else {
-        setStudentList(list);
-      }
+      setStudentList(list);
     } catch (err) {
       console.error("Gagal memuat detail monitoring UKT:", err);
       if (retryCount < 2) {
@@ -114,7 +99,7 @@ export default function DetailMonitoringUktPage() {
     } finally {
       setLoading(false);
     }
-  }, [detail.kelompokUkt, cacheKey]);
+  }, [detail.kelompokUkt]);
 
   useEffect(() => {
     fetchStudentList();
@@ -165,8 +150,57 @@ export default function DetailMonitoringUktPage() {
   ];
 
   const handlePrint = () => {
-    window.print();
+    navigate(ROUTES.LAPORAN.UKT_MAHASISWA.LAPORAN_PENERIMA_UKT);
   };
+
+  const columns: Column<MahasiswaUktItem>[] = [
+    {
+      key: "no",
+      header: "No",
+      className: "text-center text-gray-700",
+      width: "48px",
+      render: (_item, index) => index + 1,
+    },
+    {
+      key: "nim",
+      header: "NIM",
+      sortable: true,
+      className: "text-center font-medium text-gray-800",
+      width: "160px",
+    },
+    {
+      key: "nama",
+      header: "Nama Mahasiswa",
+      sortable: true,
+      className: "text-left text-gray-800",
+    },
+    {
+      key: "kelompokUkt",
+      header: "Kelompok UKT",
+      sortable: true,
+      className: "text-center font-medium text-gray-700",
+      width: "144px",
+    },
+    {
+      key: "nominalUkt",
+      header: "Nominal UKT",
+      sortable: true,
+      className: "text-right font-medium text-gray-800",
+      width: "144px",
+    },
+    {
+      key: "status",
+      header: "Status Mahasiswa",
+      sortable: true,
+      className: "text-center",
+      width: "128px",
+      render: (item) => (
+        <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">
+          {item.status}
+        </span>
+      ),
+    },
+  ];
 
   return (
     <div className="w-full">
@@ -209,79 +243,19 @@ export default function DetailMonitoringUktPage() {
         </div>
 
         {/* Tabel Penerima UKT */}
-        <div className="w-full overflow-x-auto border border-gray-200 rounded-sm relative">
-          {loading && (
-            <div className="absolute inset-0 bg-white/60 z-10 flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600"></div>
-            </div>
-          )}
-          <table className="w-full border-collapse text-[13px] text-left">
-            <thead>
-              <tr className="bg-[#004e82] text-white">
-                <th className="py-2.5 px-3 border border-[#14568e] text-center w-12 font-bold">
-                  No
-                </th>
-                <th className="py-2.5 px-4 border border-[#14568e] text-center w-40 font-bold">
-                  NIM
-                </th>
-                <th className="py-2.5 px-4 border border-[#14568e] font-bold">
-                  Nama Mahasiswa
-                </th>
-                <th className="py-2.5 px-3 border border-[#14568e] text-center w-36 font-bold">
-                  Kelompok UKT
-                </th>
-                <th className="py-2.5 px-3 border border-[#14568e] text-right w-36 font-bold">
-                  Nominal UKT
-                </th>
-                <th className="py-2.5 px-3 border border-[#14568e] text-center w-32 font-bold">
-                  Status Mahasiswa
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {studentList.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="py-8 text-center text-gray-500 bg-white"
-                  >
-                    Tidak ada data mahasiswa penerima UKT
-                  </td>
-                </tr>
-              ) : (
-                studentList.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className={`${
-                      index % 2 === 0 ? "bg-white" : "bg-[#f8fafc]"
-                    } hover:bg-sky-50/50 transition-colors border-b border-gray-200`}
-                  >
-                    <td className="py-2.5 px-3 border-r border-gray-200 text-center text-gray-700">
-                      {index + 1}
-                    </td>
-                    <td className="py-2.5 px-4 border-r border-gray-200 text-center font-medium text-gray-800">
-                      {item.nim}
-                    </td>
-                    <td className="py-2.5 px-4 border-r border-gray-200 text-gray-800">
-                      {item.nama}
-                    </td>
-                    <td className="py-2.5 px-3 border-r border-gray-200 text-center font-medium text-gray-700">
-                      {item.kelompokUkt}
-                    </td>
-                    <td className="py-2.5 px-3 border-r border-gray-200 text-right font-medium text-gray-800">
-                      {item.nominalUkt}
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">
-                        {item.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <ListTable
+          data={studentList}
+          columns={columns}
+          rowKey={(item) => item.id}
+          initialSortColumn="nim"
+          pageSize={10}
+          pageSizeOptions={[10, 25, 50, 100]}
+          selectable={false}
+          className="w-full text-xs"
+          headerClassName="text-xs"
+          loading={loading}
+          emptyMessage="Tidak ada data mahasiswa penerima UKT"
+        />
       </div>
     </div>
   );

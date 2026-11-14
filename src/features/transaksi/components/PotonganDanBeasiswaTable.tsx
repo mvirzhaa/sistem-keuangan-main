@@ -9,12 +9,20 @@ export type { PotonganDanBeasiswaData };
 interface PotonganDanBeasiswaTableProps {
   data: PotonganDanBeasiswaData[];
   loading?: boolean;
+  penerima?: string;
   onView?: (item: PotonganDanBeasiswaData) => void;
   onDelete?: (item: PotonganDanBeasiswaData) => void;
   onSelectionChange?: (selectedItems: PotonganDanBeasiswaData[]) => void;
 }
 
-const PotonganDanBeasiswaTable: React.FC<PotonganDanBeasiswaTableProps> = ({ data, loading = false, onView, onDelete, onSelectionChange }) => {
+const PotonganDanBeasiswaTable: React.FC<PotonganDanBeasiswaTableProps> = ({
+  data,
+  loading = false,
+  penerima = "Mahasiswa",
+  onView,
+  onDelete,
+  onSelectionChange,
+}) => {
   const [selectedItems, setSelectedItems] = useState<PotonganDanBeasiswaData[]>([]);
 
   const handleSelectionChange = (items: PotonganDanBeasiswaData[]) => {
@@ -39,7 +47,7 @@ const PotonganDanBeasiswaTable: React.FC<PotonganDanBeasiswaTableProps> = ({ dat
     },
     {
       key: "nim",
-      header: "NIM",
+      header: penerima === "Pendaftar" ? "ID Pendaftar" : "NIM",
       sortable: true,
       width: "140px",
     },

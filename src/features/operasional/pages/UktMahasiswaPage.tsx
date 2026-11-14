@@ -63,6 +63,9 @@ export default function UktMahasiswaPage() {
   // Modal visibility states
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [infoModalMessage, setInfoModalMessage] = useState(
+    "Pilih Periode, Jalur Pendaftaran, Gelombang, Sistem Kuliah, dan Program Studi terlebih dahulu",
+  );
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<UktMahasiswaData | null>(
     null,
@@ -71,16 +74,16 @@ export default function UktMahasiswaPage() {
 
   // Filter data berdasarkan filters atas dan pencarian
   const filteredData = useMemo(() => {
+    const isAllOption = (val?: string) => !val || val.startsWith("-- Semua");
     return mahasiswaList.filter((item) => {
       // Filter Penerima (Mahasiswa / Pendaftar)
-      if (filters.penerima && item.penerima !== filters.penerima) {
+      if (!isAllOption(filters.penerima) && item.penerima !== filters.penerima) {
         return false;
       }
 
       // Filter Periode Masuk
       if (
-        filters.periodeMasuk &&
-        filters.periodeMasuk !== "-- Semua --" &&
+        !isAllOption(filters.periodeMasuk) &&
         item.periode !== filters.periodeMasuk
       ) {
         return false;
@@ -88,8 +91,7 @@ export default function UktMahasiswaPage() {
 
       // Filter Gelombang
       if (
-        filters.gelombang &&
-        filters.gelombang !== "-- Semua --" &&
+        !isAllOption(filters.gelombang) &&
         item.gelombang !== filters.gelombang
       ) {
         return false;
@@ -97,8 +99,7 @@ export default function UktMahasiswaPage() {
 
       // Filter Jalur Pendaftaran
       if (
-        filters.jalurPendaftaran &&
-        filters.jalurPendaftaran !== "-- Semua --" &&
+        !isAllOption(filters.jalurPendaftaran) &&
         item.jalurPendaftaran !== filters.jalurPendaftaran
       ) {
         return false;
@@ -106,8 +107,7 @@ export default function UktMahasiswaPage() {
 
       // Filter Sistem Kuliah
       if (
-        filters.sistemKuliah &&
-        filters.sistemKuliah !== "-- Semua --" &&
+        !isAllOption(filters.sistemKuliah) &&
         item.sistemKuliah !== filters.sistemKuliah
       ) {
         return false;
@@ -115,26 +115,57 @@ export default function UktMahasiswaPage() {
 
       // Filter Program Studi
       if (
-        filters.programStudi &&
-        filters.programStudi !== "-- Semua --" &&
+        !isAllOption(filters.programStudi) &&
+        filters.programStudi !== "Universitas Ibn Khaldun" &&
         item.programStudi !== filters.programStudi
       ) {
         return false;
       }
 
-      // Filter Pencarian (NIM / Nama)
+      // Filter Pencarian Tabel
       if (appliedSearchQuery.trim()) {
         const query = appliedSearchQuery.toLowerCase().trim();
-        if (appliedSearchField === "NIM") {
+        const numericQuery = query.replace(/\D/g, "");
+        const formattedNominal = item.nominalUkt.toLocaleString("id-ID").toLowerCase();
+        const validLabel = item.valid ? "ya valid true" : "tidak belum invalid false";
+
+        if (appliedSearchField === "NIM" || appliedSearchField === "Kode Pendaftar") {
           return item.nim.toLowerCase().includes(query);
         }
-        if (appliedSearchField === "Nama") {
+        if (
+          appliedSearchField === "Nama Mahasiswa" ||
+          appliedSearchField === "Nama Pendaftar" ||
+          appliedSearchField === "Nama"
+        ) {
           return item.nama.toLowerCase().includes(query);
+        }
+        if (
+          appliedSearchField === "Program Studi" ||
+          appliedSearchField === "Program Studi Diterima"
+        ) {
+          return item.programStudi.toLowerCase().includes(query);
+        }
+        if (appliedSearchField === "Kelompok UKT") {
+          return item.kelompokUkt.toLowerCase().includes(query);
+        }
+        if (appliedSearchField === "Nominal UKT") {
+          return (
+            (numericQuery !== "" && String(item.nominalUkt).includes(numericQuery)) ||
+            formattedNominal.includes(query)
+          );
+        }
+        if (appliedSearchField === "Valid?") {
+          return validLabel.includes(query);
         }
         // -- Semua --
         return (
           item.nim.toLowerCase().includes(query) ||
-          item.nama.toLowerCase().includes(query)
+          item.nama.toLowerCase().includes(query) ||
+          item.programStudi.toLowerCase().includes(query) ||
+          item.kelompokUkt.toLowerCase().includes(query) ||
+          formattedNominal.includes(query) ||
+          (numericQuery !== "" && String(item.nominalUkt).includes(numericQuery)) ||
+          validLabel.includes(query)
         );
       }
 
@@ -162,25 +193,50 @@ export default function UktMahasiswaPage() {
     fetchUktMahasiswa();
   };
 
-  // Handle Tombol "Edit Kelompok" di atas tabel (sesuai Gambar 3)
-  const handleEditKelompokClick = () => {
-    const isJalurSelected = filters.jalurPendaftaran !== "-- Semua --";
-    const isGelombangSelected = filters.gelombang !== "-- Semua --";
-    const isSistemSelected = filters.sistemKuliah !== "-- Semua --";
-    const isProdiSelected = filters.programStudi !== "-- Semua --";
+  const isAllFilterOption = (val?: string) => !val || val.startsWith("-- Semua");
 
-    // Jika salah satu dari 4 filter belum dipilih, tampilkan modal Informasi persis Gambar 3
+  // Handle Tombol "Upload Excel": hanya bisa jika Periode Masuk dipilih
+  const handleUploadExcelClick = () => {
+    if (isAllFilterOption(filters.periodeMasuk)) {
+      setInfoModalMessage(
+        "Silakan pilih Periode Masuk terlebih dahulu sebelum upload data UKT.",
+      );
+      setIsInfoModalOpen(true);
+      return;
+    }
+    setIsUploadModalOpen(true);
+  };
+
+  // Handle Tombol "Edit Kelompok" di atas tabel
+  const handleEditKelompokClick = () => {
+    const isPeriodeSelected = !isAllFilterOption(filters.periodeMasuk);
+    const isJalurSelected = !isAllFilterOption(filters.jalurPendaftaran);
+    const isGelombangSelected = !isAllFilterOption(filters.gelombang);
+    const isSistemSelected = !isAllFilterOption(filters.sistemKuliah);
+    const isProdiSelected =
+      !isAllFilterOption(filters.programStudi) &&
+      filters.programStudi !== "Universitas Ibn Khaldun";
+
     if (
+      !isPeriodeSelected ||
       !isJalurSelected ||
       !isGelombangSelected ||
       !isSistemSelected ||
       !isProdiSelected
     ) {
+      setInfoModalMessage(
+        "Pilih Periode, Jalur Pendaftaran, Gelombang, Sistem Kuliah, dan Program Studi terlebih dahulu",
+      );
       setIsInfoModalOpen(true);
       return;
     }
 
-    // Jika semua 4 filter sudah dipilih, buka modal edit kelompok
+    if (selectedItems.length === 0) {
+      setInfoModalMessage("Silakan centang data yang ingin diedit terlebih dahulu");
+      setIsInfoModalOpen(true);
+      return;
+    }
+
     setEditingStudent(null);
     setIsEditModalOpen(true);
   };
@@ -263,7 +319,13 @@ export default function UktMahasiswaPage() {
       <div className="mb-4">
         <CariDataMahasiswaCard
           filters={filters}
-          onFilterChange={(newFilters) => setFilters(newFilters)}
+          onFilterChange={(newFilters) => {
+            if (newFilters.penerima !== filters.penerima) {
+              setSearchField("-- Semua --");
+              setAppliedSearchField("-- Semua --");
+            }
+            setFilters(newFilters);
+          }}
         />
       </div>
 
@@ -274,7 +336,27 @@ export default function UktMahasiswaPage() {
           {/* Sisi Kiri: Filter Dropdown + Input Search + Tombol Cari & Refresh */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-2 sm:space-y-0 sm:space-x-3">
             <Dropdown
-              options={["-- Semua --", "NIM", "Nama"]}
+              options={
+                filters.penerima === "Pendaftar"
+                  ? [
+                      "-- Semua --",
+                      "Kode Pendaftar",
+                      "Nama Pendaftar",
+                      "Program Studi Diterima",
+                      "Kelompok UKT",
+                      "Nominal UKT",
+                      "Valid?",
+                    ]
+                  : [
+                      "-- Semua --",
+                      "NIM",
+                      "Nama Mahasiswa",
+                      "Program Studi",
+                      "Kelompok UKT",
+                      "Nominal UKT",
+                      "Valid?",
+                    ]
+              }
               value={searchField}
               onChange={setSearchField}
               className="w-full sm:w-44 text-xs shrink-0"
@@ -310,7 +392,7 @@ export default function UktMahasiswaPage() {
               text="Upload Excel"
               variant="success"
               className="text-sm font-medium"
-              onClick={() => setIsUploadModalOpen(true)}
+              onClick={handleUploadExcelClick}
             />
             <IconButton
               icon={<MdEdit size={16} />}
@@ -326,6 +408,7 @@ export default function UktMahasiswaPage() {
         {/* Tabel Data Mahasiswa */}
         <UktMahasiswaTable
           data={filteredData}
+          penerima={filters.penerima}
           loading={loading}
           onSaveRow={handleSaveRow}
           onSelectionChange={setSelectedItems}
@@ -343,6 +426,7 @@ export default function UktMahasiswaPage() {
       <InformasiFilterModal
         isOpen={isInfoModalOpen}
         onClose={() => setIsInfoModalOpen(false)}
+        message={infoModalMessage}
       />
 
       {/* Reusable Modal 3: Edit Kelompok UKT Form */}

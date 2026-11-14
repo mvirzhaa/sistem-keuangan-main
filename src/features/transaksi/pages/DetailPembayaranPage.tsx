@@ -15,10 +15,10 @@ import ListTable, { type Column } from "../../../components/tables/ListTable";
 import transaksiApi, {
   type PembayaranDetailData,
   type TagihanDibayarItem,
-  type DepositItem,
+  type VirtualAccountItem,
 } from "../services/transaksi.api";
 
-const penerimaOptions = ["Mahasiswa", "Dosen", "Tenaga Pendidik"];
+const penerimaOptions = ["Mahasiswa", "Pendaftar"];
 
 export default function DetailPembayaranPage() {
   document.title = "Transaksi - Detail Pembayaran";
@@ -55,6 +55,7 @@ export default function DetailPembayaranPage() {
           }
         }
         setPembayaran(selected);
+        setPenerima(selected.penerima === "Pendaftar" ? "Pendaftar" : "Mahasiswa");
         setSearchInput(`${selected.nim} - ${selected.nama}`);
       } else {
         setPembayaran(null);
@@ -164,8 +165,8 @@ export default function DetailPembayaranPage() {
     []
   );
 
-  // Kolom ListTable untuk Deposit
-  const depositColumns: Column<DepositItem>[] = useMemo(
+  // Kolom ListTable untuk Virtual Account
+  const virtualAccountColumns: Column<VirtualAccountItem>[] = useMemo(
     () => [
       {
         key: "no",
@@ -175,36 +176,59 @@ export default function DetailPembayaranPage() {
         render: (item, idx) => item.no ?? idx + 1,
       },
       {
-        key: "kodeDeposit",
-        header: "Kode Deposit",
+        key: "kodeVirtualAccount",
+        header: "Kode Virtual Account",
         className: "text-center font-mono text-sm py-2.5",
       },
       {
-        key: "posisiDeposit",
-        header: "Posisi Deposit",
+        key: "metodePembayaran",
+        header: "Metode Pembayaran",
+        className: "text-center text-sm py-2.5",
+      },
+      {
+        key: "tanggalVA",
+        header: "Tanggal VA",
+        className: "text-center text-sm py-2.5",
+      },
+      {
+        key: "tanggalJatuhTempo",
+        header: "Tanggal Jatuh Tempo",
+        className: "text-center text-sm py-2.5",
+      },
+      {
+        key: "tanggalBayar",
+        header: "Tanggal Bayar",
+        className: "text-center text-sm py-2.5",
+      },
+      {
+        key: "status",
+        header: "Status",
         className: "text-center text-sm py-2.5",
       },
       {
         key: "nominal",
         header: "Nominal",
-        className: "text-right font-medium text-sm py-2.5",
+        className: "text-right text-sm py-2.5",
         render: (item) => formatCurrency(item.nominal),
+      },
+      {
+        key: "nominalBayar",
+        header: "Nominal Bayar",
+        className: "text-right font-medium text-sm py-2.5",
+        render: (item) => formatCurrency(item.nominalBayar),
       },
     ],
     []
   );
-
-
 
   const totalTagihanBayar = (pembayaran?.tagihanList || []).reduce(
     (sum, item) => sum + (item.bayar || 0),
     0
   );
 
-  const totalDeposit = (pembayaran?.depositList || []).reduce(
-    (sum, item) => sum + (item.nominal || 0),
-    0
-  );
+  const isVirtualAccountChannel =
+    Boolean(pembayaran?.channel) &&
+    pembayaran?.channel !== "BPRS Amanah Ummah";
 
   return (
     <>
@@ -315,7 +339,7 @@ export default function DetailPembayaranPage() {
                   </div>
                   <div className="flex items-center">
                     <span className="w-48 font-semibold text-blue-600 shrink-0">
-                      NIM
+                      {pembayaran.penerima === "Pendaftar" ? "ID Pendaftar" : "NIM"}
                     </span>
                     <span className="text-gray-900 font-medium">
                       {pembayaran.nim}
@@ -372,7 +396,7 @@ export default function DetailPembayaranPage() {
                       Biaya Admin
                     </span>
                     <span className="text-gray-900">
-                      {formatCurrencyDecimal(pembayaran.biayaAdmin || 4000)}
+                      {formatCurrencyDecimal(pembayaran.biayaAdmin ?? 0)}
                     </span>
                   </div>
                   <div className="flex items-center">
@@ -417,6 +441,31 @@ export default function DetailPembayaranPage() {
 
 
 
+            {/* Section 2: VIRTUAL ACCOUNT (Hanya untuk channel selain BPRS Amanah Ummah) */}
+            {isVirtualAccountChannel && (
+              <div className="mb-6">
+                <div className="flex items-center space-x-2 text-xs font-bold text-gray-700 uppercase tracking-wide pb-2 border-b border-gray-700 mb-3">
+                  <BsCreditCard2Front className="text-base" />
+                  <span>VIRTUAL ACCOUNT</span>
+                </div>
+
+                <div className="w-full bg-white rounded-md overflow-hidden border border-slate-300">
+                  <ListTable<VirtualAccountItem>
+                    data={pembayaran.virtualAccountList || []}
+                    columns={virtualAccountColumns}
+                    rowKey={(item) =>
+                      item.kodeVirtualAccount || String(item.no || Math.random())
+                    }
+                    selectable={false}
+                    showFooter={false}
+                    className="w-full text-sm"
+                    headerClassName="text-xs font-normal"
+                    emptyMessage="Tidak ada data virtual account"
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Section 3: TAGIHAN YANG DIBAYAR (Menggunakan ListTable) */}
             <div>
               <div className="flex items-center space-x-2 text-xs font-bold text-gray-700 uppercase tracking-wide pb-2 border-b border-gray-700 mb-3">
@@ -434,7 +483,7 @@ export default function DetailPembayaranPage() {
                   selectable={false}
                   showFooter={false}
                   className="w-full text-sm"
-                  headerClassName="text-sm font-semibold"
+                  headerClassName="text-xs font-medium"
                   emptyMessage="Tidak ada data tagihan yang dibayar"
                 />
                 <div className="flex justify-end p-3 font-bold text-gray-900 border-t border-slate-300 bg-white text-sm pr-4">
@@ -442,34 +491,6 @@ export default function DetailPembayaranPage() {
                 </div>
               </div>
             </div>
-
-            {/* Section 4: DEPOSIT */}
-            {pembayaran.depositList && pembayaran.depositList.length > 0 && (
-              <div className="mt-6">
-                <div className="flex items-center space-x-2 text-xs font-bold text-gray-700 uppercase tracking-wide pb-2 border-b border-gray-700 mb-3">
-                  <BsCreditCard2Front className="text-base" />
-                  <span>Deposit</span>
-                </div>
-
-                <div className="w-full bg-white rounded-md overflow-hidden border border-slate-300">
-                  <ListTable<DepositItem>
-                    data={pembayaran.depositList}
-                    columns={depositColumns}
-                    rowKey={(item) =>
-                      item.kodeDeposit || String(item.no || Math.random())
-                    }
-                    selectable={false}
-                    showFooter={false}
-                    className="w-full text-sm"
-                    headerClassName="text-sm font-semibold"
-                    emptyMessage="Tidak ada data deposit"
-                  />
-                  <div className="flex justify-end p-3 font-bold text-gray-900 border-t border-slate-300 bg-white text-sm pr-4">
-                    <span>{formatCurrency(totalDeposit)}</span>
-                  </div>
-                </div>
-              </div>
-            )}
           </>
         )}
       </div>

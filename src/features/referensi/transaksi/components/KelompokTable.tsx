@@ -1,10 +1,12 @@
 import React, { useState } from "react";
-import { IoSave, IoPencil, IoClose } from "react-icons/io5"; // Added IoClose icon
+import { IoPencil, IoTrash } from "react-icons/io5";
+import { IoMdSave, IoMdRefresh, IoMdAdd } from "react-icons/io";
 import Dropdown from "../../../../components/inputs/Dropdown";
 import ListTable, {
   type Column,
 } from "../../../../components/tables/ListTable";
 import TextField from "../../../../components/inputs/TextField";
+import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 
 export interface KelompokItem {
   id: string;
@@ -21,120 +23,222 @@ interface KelompokTableProps {
 const defaultKelompokItems: KelompokItem[] = [
   {
     id: "1",
-    kode: "KP",
-    nama: "Biaya Kuliah Pokok",
-    jenisUser: "Mahasiswa",
+    kode: "01",
+    nama: "Kuliah",
+    jenisUser: "Mahasiswa & Pendaftar",
     jenisTransaksi: "INV - Tagihan",
   },
   {
     id: "2",
-    kode: "KS",
-    nama: "Biaya Kuliah SKS",
+    kode: "02",
+    nama: "Wisuda",
     jenisUser: "Mahasiswa",
     jenisTransaksi: "INV - Tagihan",
   },
   {
     id: "3",
+    kode: "03",
+    nama: "Formulir",
+    jenisUser: "Pendaftar",
+    jenisTransaksi: "PAY - Pembayaran",
+  },
+  {
+    id: "4",
+    kode: "100",
+    nama: "KIP Kuliah",
+    jenisUser: "Mahasiswa",
+    jenisTransaksi: "INV - Tagihan",
+  },
+  {
+    id: "5",
     kode: "DP",
     nama: "Deposit Mahasiswa",
     jenisUser: "Mahasiswa",
     jenisTransaksi: "DEP - Deposit",
   },
   {
-    id: "4",
+    id: "6",
     kode: "VA",
     nama: "Pembayaran Virtual Account",
-    jenisUser: "Mahasiswa",
+    jenisUser: "Mahasiswa & Pendaftar",
     jenisTransaksi: "PAY - Pembayaran",
   },
-  {
-    id: "5",
-    kode: "FR",
-    nama: "Pembelian Formulir Pendaftaran",
-    jenisUser: "Alumni",
-    jenisTransaksi: "PAY - Pembayaran",
-  },
-  {
-    id: "6",
-    kode: "LB",
-    nama: "Praktikum Laboratorium",
-    jenisUser: "Mahasiswa",
-    jenisTransaksi: "INV - Tagihan",
-  },
+];
+
+const jenisUserOptions = [
+  "Mahasiswa",
+  "Pendaftar",
+  "Mahasiswa & Pendaftar",
+  "Dosen",
+  "Karyawan",
+  "Alumni",
 ];
 
 const KelompokTable: React.FC<KelompokTableProps> = ({
   filterJenisTransaksi = "-- Semua Jenis Transaksi --",
 }) => {
   const [items, setItems] = useState<KelompokItem[]>(defaultKelompokItems);
+
+  // Add inline state
   const [isAdding, setIsAdding] = useState(false);
-  const [newItem, setNewItem] = useState<KelompokItem>({
-    id: "",
+  const [newItem, setNewItem] = useState<{
+    kode: string;
+    nama: string;
+    jenisUser: string;
+  }>({
     kode: "",
     nama: "",
     jenisUser: "Mahasiswa",
-    jenisTransaksi: "INV - Tagihan",
   });
+  const [addError, setAddError] = useState(false);
 
-  const jenisUserOptions = ["Mahasiswa", "Dosen", "Karyawan", "Alumni"];
+  // Edit inline state
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editItem, setEditItem] = useState<{
+    kode: string;
+    nama: string;
+    jenisUser: string;
+  }>({
+    kode: "",
+    nama: "",
+    jenisUser: "Mahasiswa",
+  });
+  const [editError, setEditError] = useState(false);
 
-  // Handle adding new item
+  // Delete confirmation modal state
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [itemToDeleteId, setItemToDeleteId] = useState<string | null>(null);
+
   const handleAddClick = () => {
-    setIsAdding(true);
+    setEditingId(null);
+    setEditError(false);
+    setAddError(false);
     setNewItem({
-      id: `temp-${Date.now()}`,
       kode: "",
       nama: "",
       jenisUser: "Mahasiswa",
+    });
+    setIsAdding(true);
+  };
+
+  const handleSaveNew = () => {
+    if (!newItem.kode.trim() || !newItem.nama.trim()) {
+      setAddError(true);
+      return;
+    }
+
+    const created: KelompokItem = {
+      id: `item-${Date.now()}`,
+      kode: newItem.kode.trim(),
+      nama: newItem.nama.trim(),
+      jenisUser: newItem.jenisUser,
       jenisTransaksi:
         filterJenisTransaksi &&
         filterJenisTransaksi !== "-- Semua Jenis Transaksi --"
           ? filterJenisTransaksi
           : "INV - Tagihan",
+    };
+
+    setItems((prev) => [created, ...prev]);
+    setIsAdding(false);
+    setAddError(false);
+  };
+
+  const handleCancelNew = () => {
+    setIsAdding(false);
+    setAddError(false);
+  };
+
+  const handleStartEdit = (item: KelompokItem) => {
+    setIsAdding(false);
+    setAddError(false);
+    setEditError(false);
+    setEditingId(item.id);
+    setEditItem({
+      kode: item.kode,
+      nama: item.nama,
+      jenisUser: item.jenisUser,
     });
   };
 
-  // Handle saving new item
-  const handleSave = () => {
-    // Validate required fields
-    if (!newItem.kode || !newItem.nama) {
-      alert("Kode dan Nama harus diisi");
+  const handleSaveEdit = () => {
+    if (!editingId) return;
+    if (!editItem.kode.trim() || !editItem.nama.trim()) {
+      setEditError(true);
       return;
     }
 
-    // Add the new item to the list
-    setItems([...items, { ...newItem, id: `item-${Date.now()}` }]);
-    setIsAdding(false);
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === editingId
+          ? {
+              ...item,
+              kode: editItem.kode.trim(),
+              nama: editItem.nama.trim(),
+              jenisUser: editItem.jenisUser,
+            }
+          : item,
+      ),
+    );
+    setEditingId(null);
+    setEditError(false);
   };
 
-
-  // Handle canceling new item
-  const handleCancel = () => {
-    setIsAdding(false);
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setEditError(false);
   };
 
-  // Handle field changes for new item
-  const handleChange = (field: keyof KelompokItem, value: string) => {
-    setNewItem({
-      ...newItem,
-      [field]: value,
-    });
+  const handleDeleteClick = (id: string) => {
+    setItemToDeleteId(id);
+    setIsDeleteModalOpen(true);
   };
 
-  // Define columns for the table
+  const handleConfirmDelete = () => {
+    if (itemToDeleteId) {
+      setItems((prev) => prev.filter((item) => item.id !== itemToDeleteId));
+      if (editingId === itemToDeleteId) {
+        setEditingId(null);
+      }
+      setItemToDeleteId(null);
+    }
+    setIsDeleteModalOpen(false);
+  };
+
+  const filteredItems = React.useMemo(() => {
+    if (
+      !filterJenisTransaksi ||
+      filterJenisTransaksi === "-- Semua Jenis Transaksi --" ||
+      filterJenisTransaksi === "-- Semua --"
+    ) {
+      return items;
+    }
+    return items.filter(
+      (item) => item.jenisTransaksi === filterJenisTransaksi,
+    );
+  }, [items, filterJenisTransaksi]);
+
   const columns: Column<KelompokItem>[] = [
     {
       key: "kode",
       header: "Kode",
-      width: "20%",
+      width: "18%",
       render: (item) => {
-        if (isAdding && item.id === newItem.id) {
+        if (editingId === item.id) {
           return (
             <TextField
-              value={newItem.kode}
-              onChange={(value) => handleChange("kode", value)}
+              value={editItem.kode}
+              onChange={(value) => {
+                setEditItem((prev) => ({ ...prev, kode: value }));
+                setEditError(false);
+              }}
               placeholder="Kode"
               className="w-full"
+              inputClassName={
+                editError && !editItem.kode.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -144,15 +248,23 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
     {
       key: "nama",
       header: "Nama",
-      width: "40%",
+      width: "37%",
       render: (item) => {
-        if (isAdding && item.id === newItem.id) {
+        if (editingId === item.id) {
           return (
             <TextField
-              value={newItem.nama}
-              onChange={(value) => handleChange("nama", value)}
+              value={editItem.nama}
+              onChange={(value) => {
+                setEditItem((prev) => ({ ...prev, nama: value }));
+                setEditError(false);
+              }}
               placeholder="Nama"
               className="w-full"
+              inputClassName={
+                editError && !editItem.nama.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -162,14 +274,16 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
     {
       key: "jenisUser",
       header: "Jenis User",
-      width: "25%",
+      width: "30%",
       render: (item) => {
-        if (isAdding && item.id === newItem.id) {
+        if (editingId === item.id) {
           return (
             <Dropdown
               options={jenisUserOptions}
-              defaultValue={newItem.jenisUser}
-              onChange={(value) => handleChange("jenisUser", value)}
+              value={editItem.jenisUser}
+              onChange={(value) =>
+                setEditItem((prev) => ({ ...prev, jenisUser: value }))
+              }
               className="w-full"
             />
           );
@@ -183,22 +297,24 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
       width: "15%",
       className: "text-center",
       render: (item) => {
-        if (isAdding && item.id === newItem.id) {
+        if (editingId === item.id) {
           return (
             <div className="flex justify-center space-x-1">
               <button
-                onClick={handleSave}
-                className="p-1.5 bg-green-500 text-white rounded hover:bg-green-600"
+                type="button"
+                onClick={handleSaveEdit}
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer transition-colors"
                 title="Simpan"
               >
-                <IoSave size={16} />
+                <IoMdSave size={16} />
               </button>
               <button
-                onClick={handleCancel}
-                className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+                type="button"
+                onClick={handleCancelEdit}
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
                 title="Batal"
               >
-                <IoClose size={16} />
+                <IoMdRefresh size={16} />
               </button>
             </div>
           );
@@ -206,10 +322,20 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
         return (
           <div className="flex justify-center space-x-1">
             <button
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+              type="button"
+              onClick={() => handleStartEdit(item)}
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
               title="Edit"
             >
-              <IoPencil size={16} />
+              <IoPencil size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDeleteClick(item.id)}
+              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer transition-colors"
+              title="Hapus"
+            >
+              <IoTrash size={15} />
             </button>
           </div>
         );
@@ -217,37 +343,92 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
     },
   ];
 
-  // Filter items based on filterJenisTransaksi
-  const filteredItems = React.useMemo(() => {
-    if (
-      !filterJenisTransaksi ||
-      filterJenisTransaksi === "-- Semua Jenis Transaksi --" ||
-      filterJenisTransaksi === "-- Semua --"
-    ) {
-      return items;
-    }
-    return items.filter((item) => item.jenisTransaksi === filterJenisTransaksi);
-  }, [items, filterJenisTransaksi]);
-
-  // Combine existing items with new item when adding
-  const displayData = isAdding ? [...filteredItems, newItem] : filteredItems;
+  const topRow = isAdding ? (
+    <tr className="bg-blue-50/40 border-b border-gray-200">
+      <td className="p-2.5">
+        <TextField
+          value={newItem.kode}
+          onChange={(value) => {
+            setNewItem((prev) => ({ ...prev, kode: value }));
+            setAddError(false);
+          }}
+          placeholder="Kode"
+          className="w-full"
+          inputClassName={
+            addError && !newItem.kode.trim()
+              ? "!border-red-500 ring-1 ring-red-500"
+              : ""
+          }
+        />
+      </td>
+      <td className="p-2.5">
+        <TextField
+          value={newItem.nama}
+          onChange={(value) => {
+            setNewItem((prev) => ({ ...prev, nama: value }));
+            setAddError(false);
+          }}
+          placeholder="Nama"
+          className="w-full"
+          inputClassName={
+            addError && !newItem.nama.trim()
+              ? "!border-red-500 ring-1 ring-red-500"
+              : ""
+          }
+        />
+      </td>
+      <td className="p-2.5">
+        <Dropdown
+          options={jenisUserOptions}
+          value={newItem.jenisUser}
+          onChange={(value) =>
+            setNewItem((prev) => ({ ...prev, jenisUser: value }))
+          }
+          className="w-full"
+        />
+      </td>
+      <td className="p-2.5 text-center">
+        <div className="flex justify-center space-x-1">
+          <button
+            type="button"
+            onClick={handleSaveNew}
+            className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer transition-colors"
+            title="Simpan"
+          >
+            <IoMdSave size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={handleCancelNew}
+            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+            title="Batal"
+          >
+            <IoMdRefresh size={16} />
+          </button>
+        </div>
+      </td>
+    </tr>
+  ) : null;
 
   return (
     <div className="shadow-md bg-white rounded-md overflow-hidden border-t-4 border-t-green-600 p-5 text-xs">
       <div className="flex justify-end mb-4">
         <button
+          type="button"
           onClick={handleAddClick}
           disabled={isAdding}
-          className="bg-green-500 text-white px-4 py-2 rounded-md flex items-center hover:bg-green-600 disabled:opacity-50"
+          className="bg-emerald-600 text-white px-4 py-2 rounded-md flex items-center gap-1 hover:bg-emerald-700 disabled:opacity-50 cursor-pointer text-xs font-medium"
         >
-          <span className="mr-1">+</span> Tambah
+          <IoMdAdd size={16} />
+          <span>Tambah</span>
         </button>
       </div>
 
       <ListTable
-        data={displayData}
+        data={filteredItems}
         columns={columns}
         rowKey={(item) => item.id}
+        topRow={topRow}
         emptyMessage="Data kosong"
         className="w-full"
         headerClassName="text-xs text-white"
@@ -255,8 +436,20 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
           index % 2 === 0 ? "bg-gray-50" : "bg-white"
         }
       />
-    </div>
 
+      <KonfirmasiModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          setIsDeleteModalOpen(false);
+          setItemToDeleteId(null);
+        }}
+        onConfirm={handleConfirmDelete}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menghapus data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+      />
+    </div>
   );
 };
 

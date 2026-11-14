@@ -7,6 +7,18 @@ import axios, {
 import { type ApiResponse, type ApiError } from "../types/apiTypes";
 import { ROUTES } from "../routes/routes";
 
+export const USE_MOCK_DATA = import.meta.env?.VITE_USE_MOCK_DATA === "true";
+
+export function mockResponse<T>(
+  data: T,
+  message = "Success",
+): Promise<ApiResponse<T>> {
+  return Promise.resolve({
+    message,
+    data,
+  });
+}
+
 class ApiService {
   private api: AxiosInstance;
   private readonly baseURL: string;
@@ -14,8 +26,8 @@ class ApiService {
 
   constructor() {
     this.baseURL =
-      import.meta.env.VITE_API_BASE_URL || "http://localhost:3001";
-    this.timeout = parseInt(import.meta.env.VITE_API_TIMEOUT) || 10000;
+      import.meta.env?.VITE_API_BASE_URL || "http://localhost:3000";
+    this.timeout = parseInt(import.meta.env?.VITE_API_TIMEOUT) || 10000;
 
     this.api = axios.create({
       baseURL: this.baseURL,

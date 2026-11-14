@@ -1,114 +1,144 @@
-import React from "react";
-import ChartCard from "./ChartCard";
+import { useMemo } from "react";
+import HighchartsReact from "highcharts-react-official";
+import { getHighcharts, HIGHCHARTS_EXPORTING_OPTIONS } from "./highchartsInit";
+
+interface FunnelItem {
+  label: string;
+  value: number;
+  formattedText: string;
+  color: string;
+}
+
+const DEFAULT_FUNNEL_ITEMS: FunnelItem[] = [
+  {
+    label: "Tagihan",
+    value: 29680000000,
+    formattedText: "29.68 M",
+    color: "#63a4e9",
+  },
+  {
+    label: "Jatuh Tempo",
+    value: 190000000,
+    formattedText: "190 Juta",
+    color: "#cbd5e1",
+  },
+  {
+    label: "Lunas",
+    value: 17190000000,
+    formattedText: "17.19 M",
+    color: "#82e175",
+  },
+  {
+    label: "Batal",
+    value: 0,
+    formattedText: "0 Rupiah",
+    color: "#fed7aa",
+  },
+];
 
 export default function ReviewTagihanFunnel() {
+  const H = getHighcharts();
+
+  const options: Highcharts.Options = useMemo(() => {
+    const seriesData = DEFAULT_FUNNEL_ITEMS.map((item) => ({
+      name: item.label,
+      y: item.value,
+      color: item.color,
+      calloutText: `${item.label}: ${item.formattedText}`,
+      metricDisplay: item.formattedText,
+    }));
+
+    return {
+      chart: {
+        type: "funnel",
+        backgroundColor: "#ffffff",
+        style: {
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+        height: 380,
+        marginRight: 165,
+      },
+      title: {
+        text: "Review Tagihan",
+        style: {
+          fontSize: "18px",
+          fontWeight: "600",
+          color: "#27272a",
+        },
+      },
+      credits: {
+        enabled: false,
+      },
+      exporting: HIGHCHARTS_EXPORTING_OPTIONS,
+      tooltip: {
+        useHTML: true,
+        backgroundColor: "#ffffff",
+        borderRadius: 4,
+        borderWidth: 1.5,
+        shadow: {
+          color: "rgba(0,0,0,0.08)",
+          offsetX: 0,
+          offsetY: 2,
+          opacity: 1,
+          width: 6,
+        },
+        padding: 8,
+        formatter: function () {
+          const ctx = this as any;
+          const point = ctx.point || ctx;
+          const pointColor = point.color || "#63a4e9";
+          const name = point.name || "Status";
+          const metricVal = point.metricDisplay || `${point.y}`;
+          return `
+            <div style="font-size: 13px; font-family: Inter, system-ui, sans-serif; line-height: 1.4;">
+              <div style="color: #475569; margin-bottom: 2px;">${name}</div>
+              <div style="color: #1e293b; font-weight: 500;">
+                <span style="color: ${pointColor}; font-size: 14px; margin-right: 4px;">■</span>Tagihan: ${metricVal}
+              </div>
+            </div>
+          `;
+        },
+      },
+      plotOptions: {
+        funnel: {
+          width: "58%",
+          height: "78%",
+          neckWidth: "30%",
+          neckHeight: "34%",
+          center: ["38%", "52%"],
+          borderWidth: 1,
+          borderColor: "#ffffff",
+          dataLabels: {
+            enabled: true,
+            allowOverlap: true,
+            format: "{point.calloutText}",
+            distance: 22,
+            connectorPadding: 4,
+            connectorWidth: 1.5,
+            softConnector: false,
+            style: {
+              fontSize: "12px",
+              fontWeight: "500",
+              color: "#1e293b",
+              textOutline: "none",
+            },
+          },
+          showInLegend: false,
+        } as any,
+      },
+      series: [
+        {
+          type: "funnel",
+          name: "Review Tagihan",
+          data: seriesData,
+        },
+      ],
+    };
+  }, []);
+
   return (
-    <ChartCard title="Review Tagihan">
-      <div className="flex flex-col sm:flex-row items-center justify-center py-6 px-2 min-h-[320px]">
-        {/* SVG Funnel Shape */}
-        <div className="relative w-full max-w-[420px] flex items-center justify-center">
-          <svg
-            viewBox="0 0 400 300"
-            className="w-full h-auto drop-shadow-xs"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Top Funnel Trapezoid (Blue) - Tagihan */}
-            <polygon
-              points="10,20 310,20 230,170 90,170"
-              fill="#63a4e9"
-              className="transition-opacity hover:opacity-90"
-            />
-
-            {/* Bottom Funnel Rectangle (Green) - Lunas */}
-            <polygon
-              points="90,170 230,170 230,260 90,260"
-              fill="#82e175"
-              className="transition-opacity hover:opacity-90"
-            />
-
-            {/* Pointer Line 1: Tagihan */}
-            <line
-              x1="270"
-              y1="95"
-              x2="330"
-              y2="95"
-              stroke="#60a5fa"
-              strokeWidth="1.5"
-            />
-            <text
-              x="335"
-              y="99"
-              fontSize="12"
-              fill="#1e293b"
-              fontWeight="500"
-              fontFamily="sans-serif"
-            >
-              Tagihan: 29.68 M
-            </text>
-
-            {/* Pointer Line 2: Jatuh Tempo */}
-            <line
-              x1="230"
-              y1="170"
-              x2="310"
-              y2="170"
-              stroke="#cbd5e1"
-              strokeWidth="1.5"
-            />
-            <text
-              x="315"
-              y="174"
-              fontSize="12"
-              fill="#1e293b"
-              fontWeight="500"
-              fontFamily="sans-serif"
-            >
-              Jatuh Tempo: 190 Juta
-            </text>
-
-            {/* Pointer Line 3: Lunas */}
-            <line
-              x1="230"
-              y1="215"
-              x2="280"
-              y2="215"
-              stroke="#86efac"
-              strokeWidth="1.5"
-            />
-            <text
-              x="285"
-              y="219"
-              fontSize="12"
-              fill="#1e293b"
-              fontWeight="500"
-              fontFamily="sans-serif"
-            >
-              Lunas: 17.19 M
-            </text>
-
-            {/* Pointer Line 4: Batal */}
-            <line
-              x1="230"
-              y1="260"
-              x2="290"
-              y2="260"
-              stroke="#fed7aa"
-              strokeWidth="1.5"
-            />
-            <text
-              x="295"
-              y="264"
-              fontSize="12"
-              fill="#1e293b"
-              fontWeight="500"
-              fontFamily="sans-serif"
-            >
-              Batal: 0 Rupiah
-            </text>
-          </svg>
-        </div>
-      </div>
-    </ChartCard>
+    <div className="w-full bg-white">
+      <HighchartsReact highcharts={H} options={options} />
+    </div>
   );
 }

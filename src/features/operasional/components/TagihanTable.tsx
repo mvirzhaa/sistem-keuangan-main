@@ -1,21 +1,57 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import ComplexTable, {
   type ColumnDef,
   type FooterConfig,
 } from "../../../components/tables/ComplexTable";
 import { IoCalendarOutline } from "react-icons/io5";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import { ValidationModal } from "../../laporan/tagihan/components/ValidationModal";
+
+export interface BayarTagihanPayload {
+  items: Array<{
+    id: string;
+    kodeTagihan: string;
+    nominalBayar: number;
+  }>;
+  totalBayar: number;
+  periodePembayaran: string;
+  metodePembayaran: string;
+  tanggalBayar: string;
+  channel: string;
+  mataUang: string;
+}
 
 interface TagihanTableProps {
   data?: any[];
   loading?: boolean;
+  submitting?: boolean;
+  onBayarTagihan?: (payload: BayarTagihanPayload) => Promise<void> | void;
 }
+
+const formatCurrency = (amount: number): string => {
+  return new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+};
+
+const parseNumericInput = (raw: string): number => {
+  const digits = raw.replace(/[^\d]/g, "");
+  return digits ? Number(digits) : 0;
+};
+
+const getRowId = (row: any, index: number): string =>
+  String(row?.id ?? row?.kodeTagihan ?? index);
 
 const TagihanTable: React.FC<TagihanTableProps> = ({
   data = [],
   loading = false,
+  submitting = false,
+  onBayarTagihan,
 }) => {
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  const [totalBayar, setTotalBayar] = useState<string>("0,00");
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
+  const [nominalInputs, setNominalInputs] = useState<Record<string, string>>({});
+  const [totalBayarInput, setTotalBayarInput] = useState<string>("0,00");
   const [periodePembayaran, setPeriodePembayaran] =
     useState<string>("2026 Ganjil");
   const [metodePembayaran, setMetodePembayaran] =
@@ -24,18 +60,143 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
   const [channel, setChannel] = useState<string>("Kasir BASK UIKA");
   const [mataUang, setMataUang] = useState<string>("IDR");
 
-  const tableData = Array.isArray(data) ? data : [];
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [validationMessage, setValidationMessage] = useState<string | null>(null);
+
+  const tableData = useMemo(() => (Array.isArray(data) ? data : []), [data]);
   const isEmpty = tableData.length === 0;
 
-  // Format angka sebagai currency Indonesia
-  const formatCurrency = (amount: number): string => {
-    return new Intl.NumberFormat("id-ID", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
+  // Reset pilihan ketika daftar tagihan berubah (inquiry baru / setelah bayar)
+  useEffect(() => {
+    setSelectedRowIds([]);
+    setNominalInputs({});
+    setTotalBayarInput("0,00");
+  }, [tableData]);
+
+  // Hitung daftar item yang dicentang beserta nominal bayar validnya
+  const selectedPaymentItems = useMemo(() => {
+    return tableData
+      .map((row, index) => {
+        const rowId = getRowId(row, index);
+        if (!selectedRowIds.includes(rowId)) return null;
+        const maxBayar = Math.max(0, Number(row.subTotal) || 0);
+        const inputStr = nominalInputs[rowId];
+        const parsed =
+          inputStr !== undefined ? parseNumericInput(inputStr) : maxBayar;
+        const clamped = Math.min(maxBayar, Math.max(0, parsed));
+        if (clamped <= 0) return null;
+        return {
+          id: String(row.id ?? rowId),
+          kodeTagihan: String(row.kodeTagihan || ""),
+          nominalBayar: clamped,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+  }, [tableData, selectedRowIds, nominalInputs]);
+
+  const totalTagihanSelected = useMemo(
+    () => selectedPaymentItems.reduce((sum, item) => sum + item.nominalBayar, 0),
+    [selectedPaymentItems],
+  );
+
+  // Sinkronkan Total Bayar setiap total tagihan terpilih berubah
+  useEffect(() => {
+    setTotalBayarInput(formatCurrency(totalTagihanSelected));
+  }, [totalTagihanSelected]);
+
+  const parsedTotalBayar = useMemo(() => {
+    if (!totalBayarInput.trim()) return 0;
+    const normalized = totalBayarInput.replace(/\./g, "").replace(",", ".");
+    const numeric = Number(normalized);
+    return Number.isFinite(numeric) ? numeric : 0;
+  }, [totalBayarInput]);
+
+  const saldoPembayaran = Math.max(0, parsedTotalBayar - totalTagihanSelected);
+
+  const toggleRow = (row: any, index: number) => {
+    const rowId = getRowId(row, index);
+    const isChecked = selectedRowIds.includes(rowId);
+
+    if (isChecked) {
+      setSelectedRowIds((prev) => prev.filter((id) => id !== rowId));
+      setNominalInputs((prev) => {
+        const next = { ...prev };
+        delete next[rowId];
+        return next;
+      });
+    } else {
+      const defaultVal = String(Math.max(0, Number(row.subTotal) || 0));
+      setSelectedRowIds((prev) => [...prev, rowId]);
+      setNominalInputs((prev) => ({
+        ...prev,
+        [rowId]: prev[rowId] || defaultVal,
+      }));
+    }
   };
 
-  // Kolom tabel
+  const toggleAllRows = () => {
+    if (selectedRowIds.length === tableData.length && tableData.length > 0) {
+      setSelectedRowIds([]);
+      setNominalInputs({});
+      return;
+    }
+
+    const nextIds: string[] = [];
+    const nextInputs: Record<string, string> = {};
+    tableData.forEach((row, index) => {
+      const rowId = getRowId(row, index);
+      nextIds.push(rowId);
+      nextInputs[rowId] = String(Math.max(0, Number(row.subTotal) || 0));
+    });
+    setSelectedRowIds(nextIds);
+    setNominalInputs(nextInputs);
+  };
+
+  const handleNominalInputChange = (row: any, index: number, value: string) => {
+    const rowId = getRowId(row, index);
+    const maxBayar = Math.max(0, Number(row.subTotal) || 0);
+    const rawDigits = value.replace(/[^\d]/g, "");
+    const numericVal = rawDigits ? Math.min(maxBayar, Number(rawDigits)) : 0;
+
+    setNominalInputs((prev) => ({
+      ...prev,
+      [rowId]: rawDigits ? String(numericVal) : "",
+    }));
+
+    if (numericVal > 0 && !selectedRowIds.includes(rowId)) {
+      setSelectedRowIds((prev) => [...prev, rowId]);
+    } else if (numericVal === 0 && selectedRowIds.includes(rowId)) {
+      setSelectedRowIds((prev) => prev.filter((id) => id !== rowId));
+    }
+  };
+
+  const handleClickBayar = () => {
+    if (selectedPaymentItems.length === 0 || totalTagihanSelected <= 0) {
+      setValidationMessage(
+        "Silakan pilih minimal satu tagihan yang akan dibayar.",
+      );
+      return;
+    }
+    setIsConfirmOpen(true);
+  };
+
+  const handleConfirmBayar = async () => {
+    if (!onBayarTagihan) {
+      setIsConfirmOpen(false);
+      return;
+    }
+    await onBayarTagihan({
+      items: selectedPaymentItems,
+      totalBayar: totalTagihanSelected,
+      periodePembayaran,
+      metodePembayaran,
+      tanggalBayar,
+      channel,
+      mataUang,
+    });
+    setIsConfirmOpen(false);
+  };
+
   const columns: ColumnDef[] = [
     {
       id: "no",
@@ -104,13 +265,18 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
     {
       id: "nominalBayar",
       header: "Nominal Bayar",
-      accessor: (_, index) => (
-        <input
-          type="text"
-          className="w-full border border-gray-300 rounded px-2 py-1 text-right text-xs focus:outline-none focus:border-blue-500"
-          placeholder=""
-        />
-      ),
+      accessor: (row, index) => {
+        const rowId = getRowId(row, index);
+        return (
+          <input
+            type="text"
+            value={nominalInputs[rowId] ?? ""}
+            onChange={(e) => handleNominalInputChange(row, index, e.target.value)}
+            className="w-full border border-gray-300 rounded px-2 py-1 text-right text-xs focus:outline-none focus:border-blue-500"
+            placeholder="0"
+          />
+        );
+      },
       className: "w-36",
     },
     {
@@ -118,37 +284,29 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
       header: (
         <input
           type="checkbox"
-          checked={selectedRows.length === tableData.length && tableData.length > 0}
-          onChange={() => {
-            if (selectedRows.length === tableData.length) {
-              setSelectedRows([]);
-            } else {
-              setSelectedRows(tableData.map((_, index) => index));
-            }
-          }}
+          checked={
+            selectedRowIds.length === tableData.length && tableData.length > 0
+          }
+          onChange={toggleAllRows}
           className="form-checkbox h-4 w-4 text-emerald-600 rounded cursor-pointer"
         />
       ),
-      accessor: (_, index) => (
-        <input
-          type="checkbox"
-          checked={selectedRows.includes(index)}
-          onChange={() => {
-            setSelectedRows((prev) =>
-              prev.includes(index)
-                ? prev.filter((i) => i !== index)
-                : [...prev, index]
-            );
-          }}
-          className="form-checkbox h-4 w-4 text-emerald-600 rounded cursor-pointer"
-        />
-      ),
+      accessor: (row, index) => {
+        const rowId = getRowId(row, index);
+        return (
+          <input
+            type="checkbox"
+            checked={selectedRowIds.includes(rowId)}
+            onChange={() => toggleRow(row, index)}
+            className="form-checkbox h-4 w-4 text-emerald-600 rounded cursor-pointer"
+          />
+        );
+      },
       className: "text-center",
       width: "45px",
     },
   ];
 
-  // Footer untuk total tagihan
   const footerConfig: FooterConfig[] = [
     {
       className: "bg-white border-t border-gray-200",
@@ -156,14 +314,15 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         { content: "", colSpan: 8, className: "border-none" },
         {
           content: "Total Tagihan",
-          className: "font-bold text-gray-800 text-right pr-4 border-none text-xs",
+          className:
+            "font-bold text-gray-800 text-right pr-4 border-none text-xs",
         },
         {
           content: (
             <div className="relative">
               <input
                 type="text"
-                value="0"
+                value={formatCurrency(totalTagihanSelected)}
                 className="w-full bg-gray-100 border border-gray-300 rounded px-2 py-1 text-right text-xs font-medium text-gray-700"
                 readOnly
               />
@@ -176,7 +335,6 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
     },
   ];
 
-  // Konten form pembayaran di bawah tabel
   const additionalContent = (
     <div className="mt-4 border-t border-amber-200/80 pt-3">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -207,7 +365,9 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
               className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none focus:border-blue-500"
             >
               <option value="Kasir BASK UIKA">Kasir BASK UIKA</option>
-              <option value="Bank Syariah Indonesia">Bank Syariah Indonesia</option>
+              <option value="Bank Syariah Indonesia">
+                Bank Syariah Indonesia
+              </option>
               <option value="Bank Amanah Ummah">Bank Amanah Ummah</option>
             </select>
           </div>
@@ -240,6 +400,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
               className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none focus:border-blue-500"
             >
               <option value="Kasir BASK UIKA">Kasir BASK UIKA</option>
+              <option value="Virtual Account">Virtual Account</option>
             </select>
           </div>
         </div>
@@ -266,8 +427,8 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
               </label>
               <input
                 type="text"
-                value={totalBayar}
-                onChange={(e) => setTotalBayar(e.target.value)}
+                value={totalBayarInput}
+                onChange={(e) => setTotalBayarInput(e.target.value)}
                 className="w-full border border-gray-300 rounded px-3 py-1.5 text-right text-xs text-gray-700 bg-white focus:outline-none focus:border-blue-500"
               />
             </div>
@@ -280,6 +441,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
             <input
               type="text"
               readOnly
+              value={formatCurrency(saldoPembayaran)}
               className="w-full bg-gray-100 border border-gray-300 rounded px-3 py-1.5 text-right text-xs text-gray-700 font-medium"
             />
           </div>
@@ -290,10 +452,12 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
       <div className="mt-5 flex justify-end">
         <button
           type="button"
-          className="bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-2.5 px-6 rounded shadow-sm flex items-center space-x-1.5 transition-colors cursor-pointer"
+          onClick={handleClickBayar}
+          disabled={submitting}
+          className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-bold text-xs py-2.5 px-6 rounded shadow-sm flex items-center space-x-1.5 transition-colors cursor-pointer"
         >
           <span>✔</span>
-          <span>BAYAR TAGIHAN</span>
+          <span>{submitting ? "MEMPROSES..." : "BAYAR TAGIHAN"}</span>
         </button>
       </div>
     </div>
@@ -307,9 +471,30 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         className="border-collapse"
         headerClassName="text-xs bg-[#004e82] text-white font-semibold py-2.5"
         rowClassName="text-xs"
-        emptyMessage="Tidak ada data tagihan"
+        emptyMessage={
+          loading ? "Memuat data tagihan..." : "Tidak ada data tagihan"
+        }
         footer={!isEmpty ? footerConfig : []}
         additionalContent={!isEmpty ? additionalContent : null}
+      />
+
+      <ValidationModal
+        isOpen={Boolean(validationMessage)}
+        onClose={() => setValidationMessage(null)}
+        title="Informasi"
+        message={validationMessage || ""}
+      />
+
+      <KonfirmasiModal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={handleConfirmBayar}
+        title="Konfirmasi Pembayaran"
+        message={`Apakah Anda yakin ingin memproses pembayaran ${selectedPaymentItems.length} tagihan sebesar Rp ${formatCurrency(totalTagihanSelected)}?`}
+        cancelText="Tidak"
+        confirmText="Ya, Bayar"
+        confirmVariant="primary"
+        loading={submitting}
       />
     </div>
   );

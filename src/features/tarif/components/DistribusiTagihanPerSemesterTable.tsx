@@ -1,114 +1,75 @@
-import { useState } from "react";
-import TextField from "../../../components/inputs/TextField";
+import React, { useState } from "react";
+import ListTable, { type Column } from "../../../components/tables/ListTable";
 
-interface SemesterTarif {
-  semester: number;
-  nominalTarif: string;
-  isActive: boolean;
+export interface DistribusiItem {
+  id: string;
+  no: number;
+  jenisAkun: string;
+  nominal: number;
 }
 
 interface DistribusiTagihanPerSemesterTableProps {
-  onDataChange?: (data: SemesterTarif[]) => void;
+  data?: DistribusiItem[];
+  onDataChange?: (data: DistribusiItem[]) => void;
   className?: string;
 }
 
-export default function DistribusiTagihanPerSemesterTable({
-  onDataChange,
-  className = "",
-}: DistribusiTagihanPerSemesterTableProps) {
-  // Initialize data for 14 semesters
-  const [semesterData, setSemesterData] = useState<SemesterTarif[]>(
-    Array.from({ length: 14 }, (_, i) => ({
-      semester: i + 1,
-      nominalTarif: "",
-      isActive: false,
-    })),
-  );
+const DEFAULT_DISTRIBUSI: DistribusiItem[] = [
+  { id: "dist-1", no: 1, jenisAkun: "SPP Tetap", nominal: 1500000 },
+  { id: "dist-2", no: 2, jenisAkun: "SPP Variabel", nominal: 2000000 },
+  { id: "dist-3", no: 3, jenisAkun: "Biaya Praktikum", nominal: 500000 },
+];
 
-  // Handle checkbox change
-  const handleActiveChange = (semester: number, isChecked: boolean) => {
-    const updatedData = semesterData.map((item) =>
-      item.semester === semester ? { ...item, isActive: isChecked } : item,
-    );
-    setSemesterData(updatedData);
+const formatCurrency = (amount: number) =>
+  `Rp ${amount.toLocaleString("id-ID")}`;
 
-    if (onDataChange) {
-      onDataChange(updatedData);
-    }
-  };
+const DistribusiTagihanPerSemesterTable: React.FC<
+  DistribusiTagihanPerSemesterTableProps
+> = ({ data, onDataChange: _onDataChange, className = "" }) => {
+  const [internalData] = useState<DistribusiItem[]>(DEFAULT_DISTRIBUSI);
+  const tableData = data ?? internalData;
 
-  // Handle nominal tarif change
-  const handleTarifChange = (semester: number, value: string) => {
-    const updatedData = semesterData.map((item) =>
-      item.semester === semester ? { ...item, nominalTarif: value } : item,
-    );
-    setSemesterData(updatedData);
-
-    if (onDataChange) {
-      onDataChange(updatedData);
-    }
-  };
-
-  // Format currency input
-  const formatCurrency = (value: string) => {
-    // Remove non-numeric characters
-    const numericValue = value.replace(/[^\d]/g, "");
-    // Return empty string if no value
-    if (!numericValue) return "";
-    // Format number with thousands separator
-    return new Intl.NumberFormat("id-ID").format(parseInt(numericValue, 10));
-  };
+  const columns: Column<DistribusiItem>[] = [
+    {
+      key: "no",
+      header: "No.",
+      width: "60px",
+      className: "text-center font-medium text-gray-800",
+    },
+    {
+      key: "jenisAkun",
+      header: "Nama Jenis Akun",
+      className: "text-gray-800",
+    },
+    {
+      key: "nominal",
+      header: "Nominal",
+      className: "text-right font-medium text-gray-800 whitespace-nowrap",
+      render: (item) => formatCurrency(item.nominal),
+    },
+  ];
 
   return (
-    <div className={`overflow-x-auto text-xs ${className}`}>
-      <table className="min-w-full border-collapse">
-        <thead>
-          <tr>
-            <th className="p-2 text-center border border-slate-300 bg-blue-900 text-white w-1/3">
-              Semester
-            </th>
-            <th className="p-2 text-center border border-slate-300 bg-blue-900 text-white w-1/2">
-              Nominal Tarif
-            </th>
-            <th className="p-2 text-center border border-slate-300 bg-blue-900 text-white w-1/6">
-              Aktif?
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {semesterData.map((item) => (
-            <tr
-              key={item.semester}
-              className={item.semester % 2 === 0 ? "bg-gray-50" : "bg-white"}
-            >
-              <td className="p-2 border border-slate-300">
-                Semester {item.semester}
-              </td>
-              <td className="p-2 border border-slate-300">
-                <TextField
-                  type="number"
-                  value={item.nominalTarif}
-                  disabled={!item.isActive}
-                  onChange={(e) => handleTarifChange(item.semester, e)}
-                  placeholder={`Nominal Tarif Semester ${item.semester}`}
-                  inputClassName="text-right"
-                  fullWidth
-                />
-              </td>
-              <td className="p-2 border border-slate-300 text-center">
-                <input
-                  type="checkbox"
-                  checked={item.isActive}
-                  onChange={(e) =>
-                    handleActiveChange(item.semester, e.target.checked)
-                  }
-                  className="form-checkbox h-5 w-5"
-                />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className={`mt-6 ${className}`}>
+      <div className="mb-3">
+        <h3 className="text-base font-medium text-[#1b4332]">
+          Distribusi Tagihan Per Semester
+        </h3>
+      </div>
+
+      <ListTable
+        data={tableData}
+        columns={columns}
+        rowKey={(item) => item.id}
+        selectable={false}
+        showFooter={false}
+        pageSize={20}
+        emptyMessage="Tidak ada data distribusi tagihan"
+        className="text-sm"
+        headerClassName="text-xs"
+      />
     </div>
   );
-}
+};
+
+export default DistribusiTagihanPerSemesterTable;

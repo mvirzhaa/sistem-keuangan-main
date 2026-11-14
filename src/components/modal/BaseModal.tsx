@@ -1,6 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoMdClose } from "react-icons/io";
+import {
+  getExitDelayMs,
+  getModalAnimationClasses,
+  prefersReducedMotion,
+} from "./modalTransition";
 
 export interface BaseModalProps {
   isOpen: boolean;
@@ -10,6 +15,7 @@ export interface BaseModalProps {
   maxWidth?: string;
   showCloseButton?: boolean;
   closeOnBackdropClick?: boolean;
+  noPadding?: boolean;
   className?: string;
 }
 
@@ -21,16 +27,57 @@ const BaseModal: React.FC<BaseModalProps> = ({
   maxWidth = "max-w-md",
   showCloseButton = true,
   closeOnBackdropClick = true,
+  noPadding = false,
   className = "",
 }) => {
+  const [isRendered, setIsRendered] = useState(isOpen);
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
+    const clearPendingTimer = () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
       }
     };
 
     if (isOpen) {
+      clearPendingTimer();
+      setIsClosing(false);
+      setIsRendered(true);
+      return clearPendingTimer;
+    }
+
+    if (!isRendered) {
+      return clearPendingTimer;
+    }
+
+    setIsClosing(true);
+    const delay = getExitDelayMs(prefersReducedMotion());
+    if (delay === 0) {
+      setIsRendered(false);
+      setIsClosing(false);
+      return clearPendingTimer;
+    }
+
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setIsRendered(false);
+      setIsClosing(false);
+    }, delay);
+
+    return clearPendingTimer;
+  }, [isOpen, isRendered]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        onClose();
+      }
+    };
+
+    if (isRendered) {
       document.addEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "hidden";
     }
@@ -39,17 +86,19 @@ const BaseModal: React.FC<BaseModalProps> = ({
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "unset";
     };
-  }, [isOpen, onClose]);
+  }, [isRendered, isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isRendered) return null;
+
+  const { backdropClass, panelClass } = getModalAnimationClasses(isClosing);
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity animate-fade-in overflow-y-auto"
-      onClick={closeOnBackdropClick ? onClose : undefined}
+      className={`fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto ${backdropClass}`}
+      onClick={closeOnBackdropClick && !isClosing ? onClose : undefined}
     >
       <div
-        className={`bg-white rounded-xl shadow-2xl w-full p-6 relative transition-all transform scale-100 animate-scale-up my-auto ${maxWidth} ${className}`}
+        className={`bg-white rounded-xl shadow-2xl w-full ${noPadding ? "" : "p-6"} relative my-auto ${maxWidth} ${panelClass} ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header jika title atau showCloseButton aktif */}

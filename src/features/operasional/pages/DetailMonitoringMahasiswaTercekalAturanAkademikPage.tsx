@@ -3,6 +3,8 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { IoMdArrowBack, IoMdPrint } from "react-icons/io";
 import IconButton from "../../../components/button/IconButton";
 import InformationCard, { type FieldItem } from "../../../components/card/InformationCard";
+import ListTable, { type Column } from "../../../components/tables/ListTable";
+import { ROUTES } from "../../../common/routes/routes";
 import operasionalApi from "../services/operasional.api";
 
 export interface MahasiswaTercekalItem {
@@ -67,18 +69,8 @@ export default function DetailMonitoringMahasiswaTercekalAturanAkademikPage() {
     };
   }, [stateItem, stateFilters, paramId]);
 
-  // State data mahasiswa tercekal dari JSON backend
-  const cacheKey = "cached_detail_mahasiswa_tercekal_" + detail.kodeProdi;
-  const [studentList, setStudentList] = useState<MahasiswaTercekalItem[]>(() => {
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // State data mahasiswa tercekal
+  const [studentList, setStudentList] = useState<MahasiswaTercekalItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
   const fetchStudentList = useCallback(async (retryCount = 0) => {
@@ -95,14 +87,7 @@ export default function DetailMonitoringMahasiswaTercekalAturanAkademikPage() {
         ? (response as any).data.data
         : [];
 
-      if (list.length > 0) {
-        setStudentList(list);
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(list));
-        } catch {}
-      } else {
-        setStudentList(list);
-      }
+      setStudentList(list);
     } catch (err) {
       console.error("Gagal memuat mahasiswa tercekal:", err);
       if (retryCount < 2) {
@@ -111,7 +96,7 @@ export default function DetailMonitoringMahasiswaTercekalAturanAkademikPage() {
     } finally {
       setLoading(false);
     }
-  }, [detail.kodeProdi, cacheKey]);
+  }, [detail.kodeProdi]);
 
   useEffect(() => {
     fetchStudentList();
@@ -142,8 +127,56 @@ export default function DetailMonitoringMahasiswaTercekalAturanAkademikPage() {
   ];
 
   const handlePrint = () => {
-    window.print();
+    navigate(ROUTES.LAPORAN.MONITORING_KEUANGAN.LAPORAN_MAHASISWA_TERCEKAL);
   };
+
+  const columns: Column<MahasiswaTercekalItem>[] = [
+    {
+      key: "no",
+      header: "No",
+      className: "text-center text-gray-700",
+      width: "48px",
+      render: (_item, index) => index + 1,
+    },
+    {
+      key: "nim",
+      header: "NIM",
+      sortable: true,
+      className: "text-center font-medium text-gray-800",
+      width: "160px",
+    },
+    {
+      key: "nama",
+      header: "Nama Mahasiswa",
+      sortable: true,
+      className: "text-left text-gray-800",
+    },
+    {
+      key: "status",
+      header: "Status",
+      sortable: true,
+      className: "text-center",
+      width: "128px",
+      render: (item) => (
+        <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">
+          {item.status}
+        </span>
+      ),
+    },
+    {
+      key: "sks",
+      header: "SKS",
+      sortable: true,
+      className: "text-center text-gray-700",
+      width: "96px",
+    },
+    {
+      key: "jenisTagihan",
+      header: "Jenis Tagihan",
+      sortable: true,
+      className: "text-left text-gray-800",
+    },
+  ];
 
   return (
     <div className="w-full">
@@ -186,79 +219,19 @@ export default function DetailMonitoringMahasiswaTercekalAturanAkademikPage() {
         </div>
 
         {/* Tabel Mahasiswa Tercekal */}
-        <div className="w-full overflow-x-auto border border-gray-200 rounded-sm relative">
-          {loading && (
-            <div className="absolute inset-0 bg-white/60 z-10 flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600"></div>
-            </div>
-          )}
-          <table className="w-full border-collapse text-[13px] text-left">
-            <thead>
-              <tr className="bg-[#004e82] text-white">
-                <th className="py-2.5 px-3 border border-[#14568e] text-center w-12 font-bold">
-                  No
-                </th>
-                <th className="py-2.5 px-4 border border-[#14568e] text-center w-40 font-bold">
-                  NIM
-                </th>
-                <th className="py-2.5 px-4 border border-[#14568e] font-bold">
-                  Nama Mahasiswa
-                </th>
-                <th className="py-2.5 px-3 border border-[#14568e] text-center w-32 font-bold">
-                  Status
-                </th>
-                <th className="py-2.5 px-3 border border-[#14568e] text-center w-24 font-bold">
-                  SKS
-                </th>
-                <th className="py-2.5 px-4 border border-[#14568e] text-center font-bold">
-                  Jenis Tagihan
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {studentList.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="py-8 text-center text-gray-500 bg-white"
-                  >
-                    Tidak ada data mahasiswa tercekal
-                  </td>
-                </tr>
-              ) : (
-                studentList.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className={`${
-                      index % 2 === 0 ? "bg-white" : "bg-[#f8fafc]"
-                    } hover:bg-sky-50/50 transition-colors border-b border-gray-200`}
-                  >
-                    <td className="py-2.5 px-3 border-r border-gray-200 text-center text-gray-700">
-                      {index + 1}
-                    </td>
-                    <td className="py-2.5 px-4 border-r border-gray-200 text-center font-medium text-gray-800">
-                      {item.nim}
-                    </td>
-                    <td className="py-2.5 px-4 border-r border-gray-200 text-gray-800">
-                      {item.nama}
-                    </td>
-                    <td className="py-2.5 px-3 border-r border-gray-200 text-center">
-                      <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">
-                        {item.status}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 border-r border-gray-200 text-center text-gray-700">
-                      {item.sks}
-                    </td>
-                    <td className="py-2.5 px-4 text-gray-800">
-                      {item.jenisTagihan}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <ListTable
+          data={studentList}
+          columns={columns}
+          rowKey={(item) => item.id}
+          initialSortColumn="nim"
+          pageSize={10}
+          pageSizeOptions={[10, 25, 50, 100]}
+          selectable={false}
+          className="w-full text-xs"
+          headerClassName="text-xs"
+          loading={loading}
+          emptyMessage="Tidak ada data mahasiswa tercekal"
+        />
       </div>
     </div>
   );

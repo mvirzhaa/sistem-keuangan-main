@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import HighchartsReact from "highcharts-react-official";
-import { getHighcharts } from "./highchartsInit";
+import { getHighcharts, HIGHCHARTS_EXPORTING_OPTIONS } from "./highchartsInit";
 
 export interface PieSliceData {
   label: string;
@@ -84,43 +84,7 @@ export default function PieChartCard({
       credits: {
         enabled: false,
       },
-      exporting: {
-        enabled: true,
-        fallbackToExportServer: false,
-        buttons: {
-          contextButton: {
-            symbol: "menu",
-            symbolStroke: "#4b5563",
-            symbolFill: "#4b5563",
-            symbolSize: 14,
-            symbolX: 14,
-            symbolY: 14,
-            theme: {
-              fill: "transparent",
-              stroke: "none",
-              r: 4,
-              states: {
-                hover: {
-                  fill: "#f3f4f6",
-                  stroke: "none",
-                },
-                select: {
-                  fill: "#e5e7eb",
-                  stroke: "none",
-                },
-              },
-            },
-            menuItems: [
-              "printChart",
-              "separator",
-              "downloadPNG",
-              "downloadJPEG",
-              "downloadPDF",
-              "downloadSVG",
-            ],
-          },
-        },
-      },
+      exporting: HIGHCHARTS_EXPORTING_OPTIONS,
       tooltip: {
         useHTML: true,
         backgroundColor: "#ffffff",

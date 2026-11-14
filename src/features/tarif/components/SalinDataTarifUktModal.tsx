@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
 import { IoClose, IoCopyOutline } from "react-icons/io5";
+import BaseModal from "../../../components/modal/BaseModal";
 import Dropdown from "../../../components/inputs/Dropdown";
 
 export interface SalinDataTarifUktModalProps {
@@ -35,24 +35,6 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
   onSalin,
   loading = false,
 }) => {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen, onClose]);
-
   const periodeOptions = [
     "2027 Genap",
     "2027 Ganjil",
@@ -142,18 +124,16 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
     onClose();
   };
 
-  if (!isOpen) return null;
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity animate-fade-in overflow-y-auto"
-      onClick={onClose}
+  return (
+    <BaseModal
+      isOpen={isOpen}
+      onClose={onClose}
+      showCloseButton={false}
+      noPadding
+      maxWidth="max-w-4xl"
+      className="rounded-2xl p-8"
     >
-      <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl p-8 relative transition-all transform scale-100 animate-scale-up my-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
+      {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-gray-900 tracking-tight">
             Salin Data Tarif UKT
@@ -385,9 +365,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>,
-    document.body,
+    </BaseModal>
   );
 };
 

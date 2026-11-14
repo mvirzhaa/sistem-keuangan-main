@@ -1,5 +1,6 @@
 import React from "react";
 import BaseModal from "../../../components/modal/BaseModal";
+import ListTable, { type Column } from "../../../components/tables/ListTable";
 
 export interface ItemTagihanDetail {
   kodeTagihan: string;
@@ -45,6 +46,64 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
   if (!isOpen || !mahasiswa) return null;
 
   const tagihanList = mahasiswa.tagihanList || [];
+
+  const columns: Column<ItemTagihanDetail>[] = [
+    {
+      key: "kodeTagihan",
+      header: "Kode Tagihan",
+      className: "text-center whitespace-nowrap",
+    },
+    {
+      key: "cicilan",
+      header: "Cicilan",
+      className: "text-center whitespace-nowrap",
+    },
+    {
+      key: "bulan",
+      header: "Bulan",
+      className: "text-center whitespace-nowrap",
+    },
+    {
+      key: "nominal",
+      header: "Nominal",
+      className: "text-right whitespace-nowrap",
+    },
+    {
+      key: "denda",
+      header: "Denda",
+      className: "text-right whitespace-nowrap",
+    },
+    {
+      key: "potongan",
+      header: "Potongan",
+      className: "text-right whitespace-nowrap",
+    },
+    {
+      key: "bayar",
+      header: "Bayar",
+      className: "text-right whitespace-nowrap",
+    },
+    {
+      key: "sisaTagihan",
+      header: "Sisa Tagihan",
+      className: "text-right whitespace-nowrap",
+    },
+    {
+      key: "status",
+      header: "Status",
+      className: "text-center whitespace-nowrap",
+      render: (tagihan) => (
+        <span className="inline-block bg-emerald-600 text-white text-[11px] px-2 py-0.5 rounded font-medium">
+          {tagihan.status}
+        </span>
+      ),
+    },
+    {
+      key: "pembayaran",
+      header: "Pembayaran",
+      className: "text-center whitespace-nowrap",
+    },
+  ];
 
   return (
     <BaseModal
@@ -151,96 +210,17 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
       </div>
 
       {/* Tabel Tagihan */}
-      <div className="w-full overflow-x-auto border-t border-[#004e82]">
-        <table className="w-full border-collapse text-xs text-left">
-          <thead>
-            <tr className="bg-[#004e82] text-white">
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Kode Tagihan
-              </th>
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Cicilan
-              </th>
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Bulan
-              </th>
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Nominal
-              </th>
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Denda
-              </th>
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Potongan
-              </th>
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Bayar
-              </th>
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Sisa Tagihan
-              </th>
-              <th className="py-2 px-3 font-semibold text-center border-r border-[#003c64] whitespace-nowrap">
-                Status
-              </th>
-              <th className="py-2 px-3 font-semibold text-center whitespace-nowrap">
-                Pembayaran
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {tagihanList.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={10}
-                  className="py-3 px-4 text-center text-gray-500 font-normal border-b-2 border-[#004e82] bg-white"
-                >
-                  Tidak ada tagihan
-                </td>
-              </tr>
-            ) : (
-              tagihanList.map((tagihan, idx) => (
-                <tr
-                  key={idx}
-                  className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
-                >
-                  <td className="py-2 px-3 text-center border-r border-gray-100">
-                    {tagihan.kodeTagihan}
-                  </td>
-                  <td className="py-2 px-3 text-center border-r border-gray-100">
-                    {tagihan.cicilan}
-                  </td>
-                  <td className="py-2 px-3 text-center border-r border-gray-100">
-                    {tagihan.bulan}
-                  </td>
-                  <td className="py-2 px-3 text-right border-r border-gray-100">
-                    {tagihan.nominal}
-                  </td>
-                  <td className="py-2 px-3 text-right border-r border-gray-100">
-                    {tagihan.denda}
-                  </td>
-                  <td className="py-2 px-3 text-right border-r border-gray-100">
-                    {tagihan.potongan}
-                  </td>
-                  <td className="py-2 px-3 text-right border-r border-gray-100">
-                    {tagihan.bayar}
-                  </td>
-                  <td className="py-2 px-3 text-right border-r border-gray-100">
-                    {tagihan.sisaTagihan}
-                  </td>
-                  <td className="py-2 px-3 text-center border-r border-gray-100">
-                    <span className="inline-block bg-emerald-600 text-white text-[11px] px-2 py-0.5 rounded font-medium">
-                      {tagihan.status}
-                    </span>
-                  </td>
-                  <td className="py-2 px-3 text-center">
-                    {tagihan.pembayaran}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <ListTable
+        data={tagihanList}
+        columns={columns}
+        rowKey={(item) => item.kodeTagihan}
+        pageSize={100}
+        showFooter={false}
+        selectable={false}
+        className="w-full text-xs"
+        headerClassName="text-xs"
+        emptyMessage="Tidak ada tagihan"
+      />
 
       {/* Tombol Tutup di Pojok Kanan Bawah */}
       <div className="flex justify-end mt-5">

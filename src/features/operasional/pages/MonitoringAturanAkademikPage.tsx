@@ -21,17 +21,8 @@ export default function MonitoringAturanAkademikPage() {
     angkatan: "-- Semua --",
   });
 
-  // State data dari Mock JSON API (dengan cache localStorage)
-  const [rawData, setRawData] = useState<MonitoringAturanAkademikData[]>(() => {
-    try {
-      const cached = localStorage.getItem("cached_monitoring_aturan_akademik");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // State data dari Mock API
+  const [rawData, setRawData] = useState<MonitoringAturanAkademikData[]>([]);
   const [tableData, setTableData] = useState<MonitoringAturanAkademikData[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -191,12 +182,6 @@ export default function MonitoringAturanAkademikPage() {
         if (list.length > 0) {
           setRawData(list);
           setTableData(filterMonitoringData(list, currentFilters));
-          try {
-            localStorage.setItem(
-              "cached_monitoring_aturan_akademik",
-              JSON.stringify(list),
-            );
-          } catch {}
         } else if (retryCount < 2) {
           setTimeout(() => fetchMonitoringData(retryCount + 1), 600);
         }

@@ -1,19 +1,31 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { IoMdSave } from "react-icons/io";
+import IconButton from "../../../components/button/IconButton";
 import FilterDataPengaturanJenisTagihanCard from "../components/FilterDataPengaturanJenisTagihanCard";
-import PengaturanJenisTagihanTable from "../components/PengaturanJenisTagihanTable";
+import PengaturanJenisTagihanTable, {
+  type PengaturanJenisTagihanTableHandle,
+} from "../components/PengaturanJenisTagihanTable";
 
-const STORAGE_KEY = "pengaturan_jenis_tagihan_filter_periode";
+let inMemoryJenisTagihanPeriode = "2024 Genap";
 
 export default function PengaturanJenisTagihanPage() {
   document.title = "Pengaturan - Jenis Tagihan";
 
-  const [periode, setPeriode] = useState<string>(() => {
-    return localStorage.getItem(STORAGE_KEY) || "2024 Genap";
-  });
+  const [periode, setPeriode] = useState<string>(
+    () => inMemoryJenisTagihanPeriode,
+  );
+  const [showSuccessAlert, setShowSuccessAlert] = useState(false);
+  const tableRef = useRef<PengaturanJenisTagihanTableHandle>(null);
 
   const handleSaveFilter = (selectedPeriode: string) => {
     setPeriode(selectedPeriode);
-    localStorage.setItem(STORAGE_KEY, selectedPeriode);
+    inMemoryJenisTagihanPeriode = selectedPeriode;
+    setShowSuccessAlert(false);
+  };
+
+  const handleSaveSettings = () => {
+    tableRef.current?.save();
+    setShowSuccessAlert(true);
   };
 
   return (
@@ -23,6 +35,20 @@ export default function PengaturanJenisTagihanPage() {
         <p className="text-sm text-gray-500 mb-1">Jenis Tagihan</p>
       </div>
 
+      {showSuccessAlert && (
+        <div className="bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-3 rounded mb-4 flex justify-between items-center text-xs sm:text-sm shadow-xs transition-all">
+          <span>Pengaturan jenis tagihan berhasil disimpan</span>
+          <button
+            type="button"
+            onClick={() => setShowSuccessAlert(false)}
+            className="text-[#3c763d] hover:text-green-900 font-bold text-lg leading-none cursor-pointer opacity-70 hover:opacity-100"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+      )}
+
       <div>
         <FilterDataPengaturanJenisTagihanCard
           currentPeriode={periode}
@@ -30,9 +56,16 @@ export default function PengaturanJenisTagihanPage() {
         />
       </div>
       <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 px-4 py-4 mt-4">
-        <PengaturanJenisTagihanTable periode={periode} />
+        <PengaturanJenisTagihanTable ref={tableRef} periode={periode} />
+        <div className="flex justify-center mt-4">
+          <IconButton
+            icon={<IoMdSave />}
+            text="Simpan Pengaturan"
+            variant="success"
+            onClick={handleSaveSettings}
+          />
+        </div>
       </div>
     </>
   );
 }
-

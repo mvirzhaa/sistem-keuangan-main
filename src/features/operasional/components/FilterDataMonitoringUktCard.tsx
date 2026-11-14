@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
 import { IoFilter } from "react-icons/io5";
-import { useReferensiStore } from "../../../common/stores/referensiStore";
+import { OPERASIONAL_REFERENSI as referensi } from "../constants/operasionalReferensi";
 
 interface FilterDataMonitoringUktProps {
   initialFilters?: FilterValues;
@@ -24,11 +24,6 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
   onFilter,
   className = "",
 }) => {
-  const { data: referensi, fetchReferensi } = useReferensiStore();
-
-  useEffect(() => {
-    fetchReferensi();
-  }, [fetchReferensi]);
 
   const [filters, setFilters] = useState<FilterValues>(
     initialFilters || {
@@ -48,7 +43,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
     }
   }, [initialFilters]);
 
-  // Options diambil dari global referensiStore
+  // Options diambil dari constants referensi
   const penerimaOptions = referensi.penerima;
   const periodeMasukOptions = referensi.periode.includes("-- Semua --")
     ? referensi.periode

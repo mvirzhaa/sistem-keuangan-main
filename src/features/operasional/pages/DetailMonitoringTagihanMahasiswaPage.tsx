@@ -5,6 +5,7 @@ import DetailMonitoringTagihanMahasiswaTable, {
   type StudentDetailItem,
 } from "../components/DetailMonitoringTagihanMahasiswaTable";
 import operasionalApi from "../services/operasional.api";
+import { ROUTES } from "../../../common/routes/routes";
 
 export default function DetailMonitoringTagihanMahasiswaPage() {
   document.title = "Detail Monitoring Tagihan Mahasiswa";
@@ -63,18 +64,8 @@ export default function DetailMonitoringTagihanMahasiswaPage() {
     return ["SKS", "1020", "1040", "1050", "1210"];
   }, [detail.unit]);
 
-  // State data detail mahasiswa dari Mock JSON API (dengan cache per unit)
-  const cacheKey = "cached_detail_monitoring_tagihan_mahasiswa_" + detail.unit;
-  const [studentList, setStudentList] = useState<StudentDetailItem[]>(() => {
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // State data detail mahasiswa
+  const [studentList, setStudentList] = useState<StudentDetailItem[]>([]);
   const [loading, setLoading] = useState(false);
 
   const fetchDetailData = useCallback(async (retryCount = 0) => {
@@ -93,9 +84,6 @@ export default function DetailMonitoringTagihanMahasiswaPage() {
 
       if (list.length > 0) {
         setStudentList(list);
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(list));
-        } catch {}
       } else if (retryCount < 2) {
         setTimeout(() => fetchDetailData(retryCount + 1), 600);
       }
@@ -107,7 +95,7 @@ export default function DetailMonitoringTagihanMahasiswaPage() {
     } finally {
       setLoading(false);
     }
-  }, [detail.unit, cacheKey]);
+  }, [detail.unit]);
 
   useEffect(() => {
     fetchDetailData();
@@ -126,7 +114,7 @@ export default function DetailMonitoringTagihanMahasiswaPage() {
         <div className="flex justify-end mb-4">
           <button
             type="button"
-            onClick={() => navigate("/operasional/monitoring_tagihan_mahasiswa")}
+            onClick={() => navigate(ROUTES.OPERASIONAL.MONITORING_TAGIHAN)}
             className="px-3 py-1.5 bg-cyan-500 hover:bg-cyan-600 text-white rounded text-xs font-semibold flex items-center space-x-1 cursor-pointer shadow-xs transition-colors"
           >
             <IoIosArrowBack size={15} />

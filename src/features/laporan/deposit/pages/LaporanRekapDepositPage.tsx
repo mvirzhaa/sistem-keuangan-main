@@ -19,6 +19,7 @@ import {
   exportLaporanRekapDepositToPdf,
   exportLaporanRekapDepositToExcel,
 } from "../utils/exportLaporanDeposit";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanRekapDepositPage() {
   document.title = "Laporan Rekap Deposit - Sistem Informasi Keuangan UIKA";
@@ -37,6 +38,9 @@ export default function LaporanRekapDepositPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<LaporanRekapDepositRowData[]>(
+    [],
+  );
 
   const formatRupiah = (num: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -47,135 +51,23 @@ export default function LaporanRekapDepositPage() {
   };
 
   // Mock data for Laporan Rekap Deposit
-  const getMockData = (): LaporanRekapDepositRowData[] => {
-    const rawData: LaporanRekapDepositRowData[] = [
-      {
-        no: 1,
-        prodi: "S1 - Teknik Informatika",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank BSI",
-        jumlahTransaksi: 45,
-        masuk: 95000000,
-        keluar: 72000000,
-        totalDepositMasuk: 95000000,
-        totalTerpakai: 72000000,
-        sisaSaldo: 23000000,
-      },
-      {
-        no: 2,
-        prodi: "S1 - Manajemen",
-        metodePembayaran: "SevimaPay",
-        channel: "Bank Mandiri",
-        jumlahTransaksi: 62,
-        masuk: 124000000,
-        keluar: 88500000,
-        totalDepositMasuk: 124000000,
-        totalTerpakai: 88500000,
-        sisaSaldo: 35500000,
-      },
-      {
-        no: 3,
-        prodi: "S1 - Ilmu Hukum",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank Muamalat",
-        jumlahTransaksi: 38,
-        masuk: 82500000,
-        keluar: 61000000,
-        totalDepositMasuk: 82500000,
-        totalTerpakai: 61000000,
-        sisaSaldo: 21500000,
-      },
-      {
-        no: 4,
-        prodi: "S1 - Pendidikan Agama Islam",
-        metodePembayaran: "Transfer Bank",
-        channel: "Bank BNI",
-        jumlahTransaksi: 50,
-        masuk: 75000000,
-        keluar: 56000000,
-        totalDepositMasuk: 75000000,
-        totalTerpakai: 56000000,
-        sisaSaldo: 19000000,
-      },
-      {
-        no: 5,
-        prodi: "S1 - Sistem Informasi",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank Mandiri",
-        jumlahTransaksi: 28,
-        masuk: 62000000,
-        keluar: 44500000,
-        totalDepositMasuk: 62000000,
-        totalTerpakai: 44500000,
-        sisaSaldo: 17500000,
-      },
-      {
-        no: 6,
-        prodi: "S1 - Akuntansi",
-        metodePembayaran: "Cash / Teller",
-        channel: "Teller Kampus",
-        jumlahTransaksi: 22,
-        masuk: 48000000,
-        keluar: 39000000,
-        totalDepositMasuk: 48000000,
-        totalTerpakai: 39000000,
-        sisaSaldo: 9000000,
-      },
-      {
-        no: 7,
-        prodi: "S1 - Kesehatan Masyarakat",
-        metodePembayaran: "QRIS",
-        channel: "Bank BSI",
-        jumlahTransaksi: 19,
-        masuk: 41500000,
-        keluar: 29500000,
-        totalDepositMasuk: 41500000,
-        totalTerpakai: 29500000,
-        sisaSaldo: 12000000,
-      },
-      {
-        no: 8,
-        prodi: "S1 - Bisnis Digital",
-        metodePembayaran: "SevimaPay",
-        channel: "Bank BNI",
-        jumlahTransaksi: 26,
-        masuk: 57000000,
-        keluar: 42000000,
-        totalDepositMasuk: 57000000,
-        totalTerpakai: 42000000,
-        sisaSaldo: 15000000,
-      },
-    ];
-
-    return rawData
-      .filter((item) => {
-        if (
-          programStudi &&
-          programStudi !== "Universitas Ibn Khaldun" &&
-          !item.prodi.includes(programStudi)
-        ) {
-          return false;
-        }
-        if (
-          metodePembayaran &&
-          metodePembayaran !== "-- Pilih Metode Pembayaran --" &&
-          item.metodePembayaran !== metodePembayaran
-        ) {
-          return false;
-        }
-        if (
-          channel &&
-          channel !== "-- Pilih Channel --" &&
-          item.channel !== channel
-        ) {
-          return false;
-        }
-        return true;
-      })
-      .map((item, idx) => ({ ...item, no: idx + 1 }));
+  // Ambil data rekap deposit terfilter dari service layer
+  const fetchReportData = async (): Promise<LaporanRekapDepositRowData[]> => {
+    const res = await laporanApi.getLaporanRekapDeposit({
+      tahunAkademik,
+      programStudi,
+      metodePembayaran,
+      channel,
+      tglAwal,
+      tglAkhir,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -185,7 +77,7 @@ export default function LaporanRekapDepositPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportLaporanRekapDepositToPdf({
@@ -401,7 +293,7 @@ export default function LaporanRekapDepositPage() {
           tglAwal={tglAwal}
           tglAkhir={tglAkhir}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

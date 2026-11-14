@@ -19,7 +19,7 @@ interface PengaturanPeriodePembayaranTableProps {
   searchQuery?: string;
 }
 
-const STORAGE_KEY = "pengaturan_periode_pembayaran_data";
+let inMemoryPeriodePembayaran: PeriodePembayaranRow[] | null = null;
 
 const initialData: PeriodePembayaranRow[] = [
   {
@@ -162,23 +162,9 @@ const DateInputCell: React.FC<DateInputCellProps> = ({ value, onChange }) => {
 const PengaturanPeriodePembayaranTable: React.FC<
   PengaturanPeriodePembayaranTableProps
 > = ({ filterField = "-- Semua --", searchQuery = "" }) => {
-  const [data, setData] = useState<PeriodePembayaranRow[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          if (!parsed.some((p: PeriodePembayaranRow) => p.kode === "20272")) {
-            return initialData;
-          }
-          return parsed;
-        }
-      } catch {
-        // fallback
-      }
-    }
-    return initialData;
-  });
+  const [data, setData] = useState<PeriodePembayaranRow[]>(() =>
+    inMemoryPeriodePembayaran ? [...inMemoryPeriodePembayaran] : initialData
+  );
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<{
@@ -199,7 +185,7 @@ const PengaturanPeriodePembayaranTable: React.FC<
       const next = prev.map((item) =>
         item.id === id ? { ...item, ...editValues } : item,
       );
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      inMemoryPeriodePembayaran = next;
       return next;
     });
     setEditingId(null);

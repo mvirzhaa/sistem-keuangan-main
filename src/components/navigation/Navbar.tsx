@@ -35,7 +35,7 @@ function Navbar() {
               className="h-14 w-14 inline-block mr-2"
             />
             <div className="hidden sm:block">
-              <p className="text-white text-xs font-light">SIM Keuangan</p>
+              <p className="text-white text-xs font-light">SIM Keuangan Mahasiswa</p>
               <p className="text-white text-sm font-semibold">
                 Universitas Ibn Khaldun
               </p>

@@ -23,56 +23,90 @@ interface DetailTarifTagihanFormProps {
   className?: string;
 }
 
+const withCurrentOption = (options: string[], currentValue?: string): string[] => {
+  if (!currentValue || options.includes(currentValue)) return options;
+  return [currentValue, ...options];
+};
+
 const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
   formData,
   onChange,
   className = "",
 }) => {
-  const periodeMasukOptions = [
-    "2025 Genap",
-    "2025 Ganjil",
-    "2024 Genap",
-    "2024 Ganjil",
-    "2023 Genap",
-    "2023 Ganjil",
-    "2020 Ganjil",
-  ];
+  const periodeMasukOptions = withCurrentOption(
+    [
+      "2026 Ganjil",
+      "2026 Genap",
+      "2025 Genap",
+      "2025 Ganjil",
+      "2024 Genap",
+      "2024 Ganjil",
+      "2023 Genap",
+      "2023 Ganjil",
+      "2020 Ganjil",
+    ],
+    formData.periodeMasuk,
+  );
 
-  const gelombangOptions = [
-    "Gelombang 1",
-    "Gelombang 2",
-    "Gelombang 3",
-    "Gelombang 4",
-  ];
+  const gelombangOptions = withCurrentOption(
+    ["Gelombang 1", "Gelombang 2", "Gelombang 3", "Gelombang 4"],
+    formData.gelombang,
+  );
 
-  const sistemKuliahOptions = ["Reguler", "Kelas Karyawan", "Online"];
+  const sistemKuliahOptions = withCurrentOption(
+    ["Reguler", "Reguler Sore", "Non Reguler", "Kelas Karyawan", "Karyawan", "Online"],
+    formData.sistemKuliah,
+  );
 
-  const jalurPendaftaranOptions = [
-    "SBMPTN",
-    "SNMPTN",
-    "Seleksi Mandiri PTS",
-    "Mandiri",
-    "Beasiswa",
-  ];
+  const jalurPendaftaranOptions = withCurrentOption(
+    [
+      "SELEKSI MANDIRI",
+      "BEASISWA KIP",
+      "BEASISWA PRESTASI",
+      "SBMPTN",
+      "SNMPTN",
+      "PMDK",
+      "Seleksi Mandiri PTS",
+      "Mandiri",
+      "Beasiswa",
+    ],
+    formData.jalurPendaftaran,
+  );
 
-  const programStudiOptions = [
-    "Universitas Ibn Khaldun",
-    "S1 - Pendidikan Masyarakat",
-    "S1 - Kesehatan Masyarakat",
-    "S1 - Teknik Informatika",
-    "S1 - Manajemen",
-    "S1 - Akuntansi",
-    "S1 - Ilmu Hukum",
-  ];
+  const programStudiOptions = withCurrentOption(
+    [
+      "Universitas Ibn Khaldun",
+      "S1 - Pendidikan Masyarakat",
+      "S1 - Kesehatan Masyarakat",
+      "S1 - Teknik Informatika",
+      "S1 - Sistem Informasi",
+      "S1 - Teknik Sipil",
+      "S1 - Manajemen",
+      "S1 - Akuntansi",
+      "S1 - Ilmu Hukum",
+      "S2 - Pendidikan Agama Islam (S2)",
+    ],
+    formData.programStudi,
+  );
 
-  const jenisAkunOptions = [
-    "PRAKTIKUM PVDF",
-    "SPP",
-    "Biaya Pendaftaran",
-    "Biaya Kuliah",
-    "Biaya Ujian",
-    "Biaya Wisuda",
-  ];
+  const jenisAkunOptions = withCurrentOption(
+    [
+      "PRAKTIKUM PVDF",
+      "SPP",
+      "Biaya Pendaftaran",
+      "Biaya Kuliah",
+      "Biaya Ujian",
+      "Biaya Wisuda",
+      "UKT KIP Kuliah (A)",
+      "UKT KIP Kuliah (B)",
+      "UKT KIP Kuliah (C)",
+      "Uang Gedung Tahap 1",
+      "Uang Gedung Tahap 2",
+      "Wakaf Uang Tunai",
+      "TOEFL (Unit Pengembangan Bahasa)",
+    ],
+    formData.jenisAkun,
+  );
 
   const cicilanOptions = [
     "Sekali Bayar",

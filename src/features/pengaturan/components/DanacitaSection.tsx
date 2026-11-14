@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { IoInformationCircleOutline } from "react-icons/io5";
 import Toggle from "../../../components/inputs/Toggle";
 
-const DANACITA_STORAGE_KEY = "pengaturan_danacita_settings";
-
 interface DanacitaSettings {
   active: boolean;
   lokasi: string;
@@ -22,31 +20,25 @@ const defaultDanacita: DanacitaSettings = {
   pathBannerPembayaran: "-",
 };
 
+let inMemoryDanacitaSettings: DanacitaSettings = { ...defaultDanacita };
+
 export default function DanacitaSection() {
-  const [settings, setSettings] = useState<DanacitaSettings>(() => {
-    const saved = localStorage.getItem(DANACITA_STORAGE_KEY);
-    if (saved) {
-      try {
-        return { ...defaultDanacita, ...JSON.parse(saved) };
-      } catch {
-        // fallback
-      }
-    }
-    return defaultDanacita;
-  });
+  const [settings, setSettings] = useState<DanacitaSettings>(() => ({
+    ...inMemoryDanacitaSettings,
+  }));
 
   const [savedAlert, setSavedAlert] = useState(false);
 
   const handleToggleActive = () => {
     setSettings((prev) => {
       const updated = { ...prev, active: !prev.active };
-      localStorage.setItem(DANACITA_STORAGE_KEY, JSON.stringify(updated));
+      inMemoryDanacitaSettings = updated;
       return updated;
     });
   };
 
   const handleSave = () => {
-    localStorage.setItem(DANACITA_STORAGE_KEY, JSON.stringify(settings));
+    inMemoryDanacitaSettings = { ...settings };
     setSavedAlert(true);
     setTimeout(() => setSavedAlert(false), 3000);
   };

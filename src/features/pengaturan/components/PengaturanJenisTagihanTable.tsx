@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
 import Dropdown from "../../../components/inputs/Dropdown";
 import DatePicker from "../../../components/inputs/DatePicker";
@@ -11,6 +11,10 @@ export interface JenisTagihanRow {
   bulanAkhir?: string;
   tanggalJatuhTempo?: string;
   tanggalTerbitTagihan?: string;
+}
+
+export interface PengaturanJenisTagihanTableHandle {
+  save: () => void;
 }
 
 interface PengaturanJenisTagihanTableProps {
@@ -59,21 +63,17 @@ const initialData: JenisTagihanRow[] = [
   { id: "7", kode: "1119", jenisTagihan: "Biaya Pendaftaran Rusunawa" },
 ];
 
+const inMemoryJenisTagihanByPeriode = new Map<string, JenisTagihanRow[]>();
+
 const getStoredDataForPeriode = (periodeKey: string): JenisTagihanRow[] => {
-  const stored = localStorage.getItem(`jenis_tagihan_data_${periodeKey}`);
-  if (stored) {
-    try {
-      return JSON.parse(stored);
-    } catch {
-      // fallback
-    }
-  }
-  return initialData;
+  const cached = inMemoryJenisTagihanByPeriode.get(periodeKey);
+  return cached ? cached.map((r) => ({ ...r })) : initialData;
 };
 
-const PengaturanJenisTagihanTable: React.FC<
+const PengaturanJenisTagihanTable = forwardRef<
+  PengaturanJenisTagihanTableHandle,
   PengaturanJenisTagihanTableProps
-> = ({ periode = "2024 Genap" }) => {
+>(({ periode = "2024 Genap" }, ref) => {
   const [data, setData] = useState<JenisTagihanRow[]>(() =>
     getStoredDataForPeriode(periode),
   );
@@ -82,9 +82,22 @@ const PengaturanJenisTagihanTable: React.FC<
     setData(getStoredDataForPeriode(periode));
   }, [periode]);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      save: () => {
+        inMemoryJenisTagihanByPeriode.set(
+          periode,
+          data.map((r) => ({ ...r })),
+        );
+      },
+    }),
+    [periode, data],
+  );
+
   const handleChange = (id: string, field: string, value: string) => {
-    setData((prev) => {
-      const next = prev.map((row) =>
+    setData((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
               ...row,
@@ -95,13 +108,8 @@ const PengaturanJenisTagihanTable: React.FC<
                   : value,
             }
           : row,
-      );
-      localStorage.setItem(
-        `jenis_tagihan_data_${periode}`,
-        JSON.stringify(next),
-      );
-      return next;
-    });
+      ),
+    );
   };
 
   const columns: Column<JenisTagihanRow>[] = [
@@ -189,6 +197,8 @@ const PengaturanJenisTagihanTable: React.FC<
       />
     </div>
   );
-};
+});
+
+PengaturanJenisTagihanTable.displayName = "PengaturanJenisTagihanTable";
 
 export default PengaturanJenisTagihanTable;

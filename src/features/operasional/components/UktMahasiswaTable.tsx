@@ -20,6 +20,7 @@ export interface UktMahasiswaData {
 
 interface UktMahasiswaTableProps {
   data: UktMahasiswaData[];
+  penerima?: string;
   loading?: boolean;
   onEdit?: (mahasiswa: UktMahasiswaData) => void;
   onSaveRow?: (mahasiswa: UktMahasiswaData) => void;
@@ -28,10 +29,12 @@ interface UktMahasiswaTableProps {
 
 const UktMahasiswaTable: React.FC<UktMahasiswaTableProps> = ({
   data,
+  penerima = "Mahasiswa",
   loading = false,
   onSaveRow,
   onSelectionChange,
 }) => {
+  const isPendaftar = penerima === "Pendaftar";
   const [selectedItems, setSelectedItems] = useState<UktMahasiswaData[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editFormData, setEditFormData] = useState<{
@@ -91,20 +94,20 @@ const UktMahasiswaTable: React.FC<UktMahasiswaTableProps> = ({
   const columns: Column<UktMahasiswaData>[] = [
     {
       key: "nim",
-      header: "NIM",
+      header: isPendaftar ? "Kode Pendaftar" : "NIM",
       className: "text-left pl-3",
       headerClassName: "text-center",
       width: "130px",
     },
     {
       key: "nama",
-      header: "Nama Mahasiswa",
+      header: isPendaftar ? "Nama Pendaftar" : "Nama Mahasiswa",
       sortable: true,
       className: "text-left pl-3",
     },
     {
       key: "programStudi",
-      header: "Program Studi",
+      header: isPendaftar ? "Program Studi Diterima" : "Program Studi",
       className: "text-left pl-3",
     },
     {
@@ -244,7 +247,7 @@ const UktMahasiswaTable: React.FC<UktMahasiswaTableProps> = ({
                 handleStartEdit(item);
               }}
               className="p-1.5 bg-[#E08E0B] text-white rounded hover:bg-[#c97f09] transition-colors cursor-pointer shadow-xs"
-              title="Edit Kelompok Mahasiswa"
+              title={isPendaftar ? "Edit Kelompok Pendaftar" : "Edit Kelompok Mahasiswa"}
             >
               <MdEdit size={16} />
             </button>
@@ -267,7 +270,7 @@ const UktMahasiswaTable: React.FC<UktMahasiswaTableProps> = ({
       selectable={true}
       onSelectionChange={handleSelectionChange}
       className="w-full text-xs"
-      headerClassName="text-sm font-medium"
+      headerClassName="text-xs font-medium"
       loading={loading}
       emptyMessage="Data kosong"
     />

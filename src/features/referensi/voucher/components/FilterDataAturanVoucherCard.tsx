@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import SearchableDropdown from "../../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 
 interface FilterDataAturanVoucherCardProps {
   onFilter?: (selectedVoucher: string) => void;
@@ -29,11 +28,8 @@ const FilterDataAturanVoucherCard: React.FC<
 
   const handleVoucherChange = (value: string) => {
     setSelectedVoucher(value);
-  };
-
-  const handleSubmit = () => {
     if (onFilter) {
-      onFilter(selectedVoucher);
+      onFilter(value);
     }
   };
 
@@ -41,8 +37,8 @@ const FilterDataAturanVoucherCard: React.FC<
     <div
       className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 text-xs ${className}`}
     >
-      <div className="flex flex-col md:flex-row md:items-center">
-        <label className="text-amber-600 text-sm font-medium mb-2 md:mb-0 md:w-32">
+      <div className="flex flex-col md:flex-row md:items-center max-w-2xl">
+        <label className="text-amber-600 text-sm font-medium mb-2 md:mb-0 md:w-32 shrink-0">
           Voucher
         </label>
         <div className="flex-1">
@@ -57,21 +53,8 @@ const FilterDataAturanVoucherCard: React.FC<
           />
         </div>
       </div>
-
-      {/* Tombol Simpan Filter */}
-      <div className="flex justify-end mt-4">
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md flex items-center text-xs font-medium cursor-pointer shadow-xs transition-colors"
-        >
-          <IoFilter className="mr-2 text-sm" />
-          Simpan Filter
-        </button>
-      </div>
     </div>
   );
 };
 
 export default FilterDataAturanVoucherCard;
-

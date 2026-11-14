@@ -9,6 +9,7 @@ export interface MonitoringTarifData {
   jalurPendaftaran: string;
   sistemKuliah: string;
   gelombang: string;
+  jenisPilihan?: string;
   totalAkun: number;
   sudahDiatur: number;
   belumDiatur: number;
@@ -61,6 +62,12 @@ const MonitoringTarifTable: React.FC<MonitoringTarifTableProps> = ({ data, loadi
       key: "gelombang",
       header: "Gelombang",
       sortable: true,
+    },
+    {
+      key: "jenisPilihan",
+      header: "Jenis Pilihan",
+      sortable: true,
+      render: (item) => item.jenisPilihan || "Sarjana",
     },
     {
       key: "totalAkun",

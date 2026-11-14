@@ -1,9 +1,7 @@
 import {
-  IoCardOutline,
+  IoAlertCircleOutline,
   IoCheckmarkCircleOutline,
-  IoSaveOutline,
   IoWalletOutline,
-  IoBarChartOutline,
 } from "react-icons/io5";
 import Dropdown from "../../../components/inputs/Dropdown";
 import DashboardInformationCard from "../components/DashboardInformationCard";
@@ -13,7 +11,6 @@ import DashboardTabs, {
 import StatistikPembayaranChart from "../components/StatistikPembayaranChart";
 import ReviewTagihanFunnel from "../components/ReviewTagihanFunnel";
 import PieChartCard from "../components/PieChartCard";
-import ChartCard from "../components/ChartCard";
 import AngkatanMahasiswaChart from "../components/AngkatanMahasiswaChart";
 import TransaksiTiapBulanChart from "../components/TransaksiTiapBulanChart";
 import PerbandinganTransaksiBulanLaluChart from "../components/PerbandinganTransaksiBulanLaluChart";
@@ -69,7 +66,7 @@ export default function DashboardPage() {
       <div className="flex items-baseline space-x-3 mb-4">
         <h1 className="text-2xl font-medium">Dashboard</h1>
         <p className="text-sm text-gray-500 mb-1">
-          Selamat Datang di Sistem Informasi Keuangan
+          Selamat Datang di Sistem Informasi Keuangan Mahasiswa
         </p>
       </div>
 
@@ -88,41 +85,32 @@ export default function DashboardPage() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 relative z-10 mb-6">
         {/* Total Tagihan Card */}
         <DashboardInformationCard
           title="Total Tagihan"
-          value={formattedStats?.totalTagihan || "23.3 M"}
+          value={formattedStats?.totalTagihan || "54.4 M"}
           icon={<IoWalletOutline size={56} />}
-          tooltipContent="Total seluruh tagihan mahasiswa yang belum lunas untuk periode berjalan."
+          tooltipContent="Total seluruh tagihan mahasiswa untuk periode berjalan."
           gradient={{ from: "#4299E1", to: "#2B6CB0" }}
         />
 
         {/* Total Tagihan Lunas Card */}
         <DashboardInformationCard
           title="Total Tagihan Lunas"
-          value={formattedStats?.totalTagihanLunas || "31.05 M"}
+          value={formattedStats?.totalTagihanLunas || "31.1 M"}
           icon={<IoCheckmarkCircleOutline size={56} />}
           tooltipContent="Total seluruh tagihan mahasiswa yang sudah dilunasi untuk periode berjalan."
           gradient={{ from: "#38B2AC", to: "#2C7A7B" }}
         />
 
-        {/* Total Pembayaran Card */}
+        {/* Total Sisa Tagihan Card */}
         <DashboardInformationCard
-          title="Total Pembayaran"
-          value={formattedStats?.totalPembayaran || "30.4 M"}
-          icon={<IoCardOutline size={56} />}
-          tooltipContent="Total pembayaran yang diterima untuk periode berjalan."
+          title="Total Sisa Tagihan"
+          value={formattedStats?.totalSisaTagihan || "23.3 M"}
+          icon={<IoAlertCircleOutline size={56} />}
+          tooltipContent="Total sisa tagihan mahasiswa yang belum dilunasi untuk periode berjalan."
           gradient={{ from: "#ED8936", to: "#C05621" }}
-        />
-
-        {/* Saldo Deposit Card */}
-        <DashboardInformationCard
-          title="Saldo Deposit"
-          value={formattedStats?.saldoDeposit || "15.64 Juta"}
-          icon={<IoSaveOutline size={56} />}
-          tooltipContent="Total saldo deposit yang tersedia dari semua mahasiswa."
-          gradient={{ from: "#D53F8C", to: "#B83280" }}
         />
       </div>
 

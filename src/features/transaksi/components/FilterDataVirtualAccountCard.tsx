@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
 import { IoFilter } from "react-icons/io5";
-import { useReferensiStore } from "../../../common/stores/referensiStore";
+import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 export interface FilterValues {
   penerimaTagihan: string;
@@ -38,11 +38,6 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
   className = "",
   initialFilters,
 }) => {
-  const { data: referensi, fetchReferensi } = useReferensiStore();
-
-  useEffect(() => {
-    fetchReferensi();
-  }, [fetchReferensi]);
 
   const [filters, setFilters] = useState<FilterValues>(
     initialFilters || defaultFilterVAValues
@@ -54,7 +49,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
     }
   }, [initialFilters]);
 
-  // Options langsung dari referensi store
+  // Options diambil dari constants referensi
   const penerimaTagihanOptions = referensi.penerima || ["Mahasiswa", "Pendaftar"];
 
   const statusVAOptions =

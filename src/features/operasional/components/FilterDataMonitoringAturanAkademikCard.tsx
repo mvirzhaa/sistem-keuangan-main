@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
 import { IoFilter } from "react-icons/io5";
-import { useReferensiStore } from "../../../common/stores/referensiStore";
+import { OPERASIONAL_REFERENSI as referensi } from "../constants/operasionalReferensi";
 
 export interface FilterValues {
   unitKerja: string;
@@ -20,11 +20,6 @@ interface FilterDataMonitoringAturanAkademikProps {
 const FilterDataMonitoringAturanAkademikCard: React.FC<
   FilterDataMonitoringAturanAkademikProps
 > = ({ initialFilters, onFilter, className = "" }) => {
-  const { data: referensi, fetchReferensi } = useReferensiStore();
-
-  useEffect(() => {
-    fetchReferensi();
-  }, [fetchReferensi]);
 
   const [filters, setFilters] = useState<FilterValues>({
     unitKerja: initialFilters?.unitKerja || "Universitas Ibn Khaldun",
@@ -34,7 +29,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
     angkatan: initialFilters?.angkatan || "-- Semua --",
   });
 
-  // Options diambil dari global referensiStore dengan fallback aman
+  // Options diambil dari constants referensi dengan fallback aman
   const unitKerjaOptions =
     referensi.unitKerja && referensi.unitKerja.length > 0
       ? referensi.unitKerja

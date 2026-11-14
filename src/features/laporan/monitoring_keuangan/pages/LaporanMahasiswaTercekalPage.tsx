@@ -19,6 +19,7 @@ import {
   exportLaporanMahasiswaTercekalToPdf,
   exportLaporanMahasiswaTercekalToExcel,
 } from "../utils/exportLaporanMahasiswaTercekal";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanMahasiswaTercekalPage() {
   document.title =
@@ -35,6 +36,9 @@ export default function LaporanMahasiswaTercekalPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<
+    LaporanMahasiswaTercekalRowData[]
+  >([]);
 
   const formatRupiah = (num: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -44,99 +48,24 @@ export default function LaporanMahasiswaTercekalPage() {
     }).format(num);
   };
 
-  // Mock data for Laporan Mahasiswa Tercekal
-  const getMockData = (): LaporanMahasiswaTercekalRowData[] => {
-    const rawData: LaporanMahasiswaTercekalRowData[] = [
-      {
-        no: 1,
-        nim: "2211010045",
-        nama: "Budi Santoso",
-        prodi: "S1 - Teknik Informatika",
-        aturanAkademik: "KHS - Melihat KHS",
-        alasanTercekal: "Belum lunas tagihan BPP Semester Ganjil",
-        tunggakan: 3200000,
-        status: "Tercekal",
-      },
-      {
-        no: 2,
-        nim: "2211010088",
-        nama: "Dian Wahyuni",
-        prodi: "S1 - Teknik Informatika",
-        aturanAkademik: "KHS - Melihat KHS",
-        alasanTercekal: "Tunggakan biaya praktikum laboratorium",
-        tunggakan: 750000,
-        status: "Tercekal",
-      },
-      {
-        no: 3,
-        nim: "2112020019",
-        nama: "Rizki Maulana",
-        prodi: "S1 - Manajemen",
-        aturanAkademik: "KRS - Pengisian KRS",
-        alasanTercekal: "Tunggakan cicilan DPP / Uang Gedung tahap 2",
-        tunggakan: 2500000,
-        status: "Tercekal",
-      },
-      {
-        no: 4,
-        nim: "2112020054",
-        nama: "Fitri Handayani",
-        prodi: "S1 - Manajemen",
-        aturanAkademik: "KHS - Melihat KHS",
-        alasanTercekal: "Belum lunas SPP Semester Ganjil",
-        tunggakan: 2800000,
-        status: "Tercekal",
-      },
-      {
-        no: 5,
-        nim: "2013030021",
-        nama: "Bayu Segara",
-        prodi: "S1 - Ilmu Hukum",
-        aturanAkademik: "UAS - Mengikuti Ujian Akhir Semester",
-        alasanTercekal: "Belum menyelesaikan tagihan SKS berjalan",
-        tunggakan: 1500000,
-        status: "Tercekal",
-      },
-      {
-        no: 6,
-        nim: "2014040032",
-        nama: "Hasan Basri",
-        prodi: "S1 - Pendidikan Agama Islam",
-        aturanAkademik: "KHS - Melihat KHS",
-        alasanTercekal: "Belum lunas BPP Pokok",
-        tunggakan: 2100000,
-        status: "Tercekal",
-      },
-      {
-        no: 7,
-        nim: "1911050014",
-        nama: "Rio Saputra",
-        prodi: "S1 - Sistem Informasi",
-        aturanAkademik: "Wisuda - Pendaftaran Wisuda",
-        alasanTercekal: "Tunggakan administrasi dan biaya ujian skripsi",
-        tunggakan: 1850000,
-        status: "Tercekal",
-      },
-    ];
-
-    return rawData
-      .filter((item) => {
-        if (
-          unitKerja &&
-          unitKerja !== "Universitas Ibn Khaldun" &&
-          !item.prodi.includes(unitKerja)
-        ) {
-          return false;
-        }
-        if (aturanAkademik && item.aturanAkademik !== aturanAkademik) {
-          return false;
-        }
-        return true;
-      })
-      .map((item, idx) => ({ ...item, no: idx + 1 }));
+  // Ambil data mahasiswa tercekal terfilter dari service layer
+  const fetchReportData = async (): Promise<
+    LaporanMahasiswaTercekalRowData[]
+  > => {
+    const res = await laporanApi.getLaporanMahasiswaTercekal({
+      unitKerja,
+      periodeAkademik,
+      aturanAkademik,
+      periodeMasuk,
+      statusSemester,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -146,7 +75,7 @@ export default function LaporanMahasiswaTercekalPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportLaporanMahasiswaTercekalToPdf({
@@ -340,7 +269,7 @@ export default function LaporanMahasiswaTercekalPage() {
           periodeMasuk={periodeMasuk}
           statusSemester={statusSemester}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

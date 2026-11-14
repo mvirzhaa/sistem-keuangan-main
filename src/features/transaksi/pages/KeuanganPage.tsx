@@ -8,12 +8,15 @@ import KeuanganTable from "../components/KeuanganTable";
 import transaksiApi, {
   type TransaksiKeuanganData,
 } from "../services/transaksi.api";
-import { useReferensiStore } from "../../../common/stores/referensiStore";
+import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 const searchCategories = [
   "-- Semua --",
   "Kode Transaksi",
-  "ID / NIM",
+  "JenisTransaksi",
+  "Periode",
+  "Tanggal",
+  "ID",
   "Nama",
   "Uraian",
 ];
@@ -28,20 +31,13 @@ const jenisTransaksiOptions = [
 export default function KeuanganPage() {
   document.title = "Transaksi - Keuangan";
 
-  const { data: referensi, fetchReferensi } = useReferensiStore();
-
-  // Load master referensi
-  useEffect(() => {
-    fetchReferensi();
-  }, [fetchReferensi]);
-
   // Options Periode dengan default "-- Semua Periode --"
   const periodeOptions = useMemo(() => {
     const list = referensi.periode.filter(
       (p) => p !== "-- Semua --" && p !== "-- Semua Periode --",
     );
     return ["-- Semua Periode --", ...list];
-  }, [referensi.periode]);
+  }, []);
 
   // State Filter Card Atas (Input vs Applied saat klik "Simpan Filter")
   const [selectedPeriode, setSelectedPeriode] =
@@ -59,17 +55,8 @@ export default function KeuanganPage() {
   const [searchInput, setSearchInput] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  // Data state dari Mock JSON API (dengan cache localStorage)
-  const [dataList, setDataList] = useState<TransaksiKeuanganData[]>(() => {
-    try {
-      const cached = localStorage.getItem("cached_transaksi_keuangan");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return [];
-  });
+  // Data state dari Mock API
+  const [dataList, setDataList] = useState<TransaksiKeuanganData[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Fetch data dari mock API
@@ -87,9 +74,6 @@ export default function KeuanganPage() {
 
       if (list.length > 0) {
         setDataList(list);
-        try {
-          localStorage.setItem("cached_transaksi_keuangan", JSON.stringify(list));
-        } catch {}
       } else if (retryCount < 2) {
         setTimeout(() => fetchTransaksi(retryCount + 1), 600);
       }
@@ -126,10 +110,7 @@ export default function KeuanganPage() {
     setSearchInput("");
     setSearchQuery("");
 
-    // 3. Hapus cache dan fetch data baru
-    try {
-      localStorage.removeItem("cached_transaksi_keuangan");
-    } catch {}
+    // 3. Fetch data baru
     await fetchTransaksi(0);
   };
 

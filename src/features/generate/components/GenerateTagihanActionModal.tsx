@@ -26,7 +26,7 @@ export const DEFAULT_TAGIHAN_ITEMS = [
   "PRAKTEK E-LEARNING (FKIP)",
   "Buku Panduan Penulisan Skripsi (FH)",
   "Seminar Pra Skripsi (FH)",
-  "SK Bimbingan Skripsi )FH)",
+  "SK Bimbingan Skripsi (FH)",
   "Program Kuliah Pare (B.Inggris)",
   "Praktikum Menggambar Rekayasa",
   "Praktikum Gizi",
@@ -95,7 +95,8 @@ const GenerateTagihanActionModal: React.FC<GenerateTagihanActionModalProps> = ({
 
   const modalTitle = (
     <h2 className="text-base sm:text-lg font-medium text-gray-800">
-      Generate Tagihan Mahasiswa Frekuensi {frekuensi}
+      {mode === "cancel" ? "Batalkan" : "Generate"} Tagihan Mahasiswa Frekuensi {frekuensi}
+      {unitName ? ` - ${unitName}` : ""}
     </h2>
   );
 

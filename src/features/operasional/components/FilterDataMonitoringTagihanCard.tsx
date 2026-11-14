@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
 import { IoFilter } from "react-icons/io5";
-import { useReferensiStore } from "../../../common/stores/referensiStore";
+import { OPERASIONAL_REFERENSI as referensi } from "../constants/operasionalReferensi";
 
 export interface FilterDataMonitoringTagihanProps {
   onFilter?: (filters: FilterValues) => void;
@@ -26,11 +26,6 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
   className = "",
   initialFilters,
 }) => {
-  const { data: referensi, fetchReferensi } = useReferensiStore();
-
-  useEffect(() => {
-    fetchReferensi();
-  }, [fetchReferensi]);
 
   const [filters, setFilters] = useState<FilterValues>(
     initialFilters || {
@@ -46,7 +41,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
     },
   );
 
-  // Options diambil dari global referensiStore
+  // Options diambil dari constants referensi
   const periodeTagihanOptions = [
     "-- Semua --",
     ...referensi.periode.filter((p) => p !== "-- Semua --"),

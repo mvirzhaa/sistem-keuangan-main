@@ -1,5 +1,11 @@
-import { apiService } from "../../../common/services/apiService";
+import { apiService, mockResponse, USE_MOCK_DATA } from "../../../common/services/apiService";
 import type { ApiResponse } from "../../../common/types/apiTypes";
+import {
+  batalkanMockTagihanMahasiswa,
+  generateMockTagihanMahasiswa,
+  getMockDetailMonitoringGenerateTagihanMahasiswa,
+  getMockDetailMonitoringGenerateTagihanPendaftar,
+} from "../constants/mockGenerate";
 
 export interface DetailMonitoringGenerateTagihanItem {
   id: string;
@@ -7,7 +13,8 @@ export interface DetailMonitoringGenerateTagihanItem {
   nama: string;
   periodeMasuk: string;
   unit: string;
-  status: "Lunas" | "Belum Lunas" | string;
+  fakultas?: string;
+  status: "A" | string;
   sks: number;
   jenisAkun: string;
   nominalTarif: number;
@@ -49,6 +56,9 @@ export const generateApi = {
   getDetailMonitoringGenerateTagihanMahasiswa: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<DetailMonitoringGenerateTagihanItem[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockDetailMonitoringGenerateTagihanMahasiswa(params));
+    }
     return apiService.get<DetailMonitoringGenerateTagihanItem[]>(
       "/detail-monitoring-generate-tagihan-mahasiswa",
       params,
@@ -61,6 +71,9 @@ export const generateApi = {
   getDetailMonitoringGenerateTagihanPendaftar: (
     params?: Record<string, any>,
   ): Promise<ApiResponse<DetailMonitoringGenerateTagihanPendaftarItem[]>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(getMockDetailMonitoringGenerateTagihanPendaftar(params));
+    }
     return apiService.get<DetailMonitoringGenerateTagihanPendaftarItem[]>(
       "/detail-monitoring-generate-tagihan-pendaftar",
       params,
@@ -75,6 +88,9 @@ export const generateApi = {
     frekuensi?: string;
     items: string[];
   }): Promise<ApiResponse<{ success: boolean; message: string }>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(generateMockTagihanMahasiswa(payload));
+    }
     return apiService.post("/tagihan/generate", payload);
   },
 
@@ -86,6 +102,9 @@ export const generateApi = {
     frekuensi?: string;
     items: string[];
   }): Promise<ApiResponse<{ success: boolean; message: string }>> => {
+    if (USE_MOCK_DATA) {
+      return mockResponse(batalkanMockTagihanMahasiswa(payload));
+    }
     return apiService.post("/tagihan/cancel", payload);
   },
 };

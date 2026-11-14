@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
 import { IoFilter } from "react-icons/io5";
+import {
+  TARIF_GELOMBANG_OPTIONS,
+  TARIF_JALUR_PENDAFTARAN_OPTIONS,
+  TARIF_KURIKULUM_OPTIONS,
+  TARIF_PERIODE_OPTIONS,
+  TARIF_PROGRAM_STUDI_OPTIONS,
+  TARIF_SISTEM_KULIAH_OPTIONS,
+} from "../constants/tarifReferensi";
 
 export interface FilterValues {
   periodeMasuk: string;
@@ -35,52 +43,29 @@ const FilterDataTarifMataKuliahCard: React.FC<
   // Options untuk dropdown
   const periodeMasukOptions = [
     "-- Semua Periode Masuk --",
-    "2024 Genap",
-    "2024 Ganjil",
-    "2023 Genap",
-    "2023 Ganjil",
-    "2022 Genap",
-    "2022 Ganjil",
+    ...TARIF_PERIODE_OPTIONS,
   ];
 
   const jalurOptions = [
     "-- Semua Jalur --",
-    "SNMPTN",
-    "SBMPTN",
-    "Mandiri",
-    "Beasiswa",
+    ...TARIF_JALUR_PENDAFTARAN_OPTIONS,
   ];
 
-  const programStudiOptions = [
-    "Universitas Ibn Khaldun",
-    "S1 - Teknik Informatika",
-    "S1 - Manajemen",
-    "S1 - Akuntansi",
-    "S1 - Pendidikan Agama Islam",
-    "S1 - Ilmu Hukum",
-  ];
+  const programStudiOptions = TARIF_PROGRAM_STUDI_OPTIONS;
 
   const gelombangOptions = [
     "-- Semua Gelombang --",
-    "Gelombang 1",
-    "Gelombang 2",
-    "Gelombang 3",
-    "Gelombang 4",
+    ...TARIF_GELOMBANG_OPTIONS,
   ];
 
   const sistemKuliahOptions = [
     "-- Semua Sistem Kuliah --",
-    "Reguler",
-    "Kelas Karyawan",
-    "Online",
+    ...TARIF_SISTEM_KULIAH_OPTIONS,
   ];
 
   const kurikulumOptions = [
     "-- Semua Kurikulum --",
-    "Kurikulum 2020",
-    "Kurikulum 2021",
-    "Kurikulum 2022",
-    "Kurikulum 2023",
+    ...TARIF_KURIKULUM_OPTIONS,
   ];
 
   // Handle perubahan filter

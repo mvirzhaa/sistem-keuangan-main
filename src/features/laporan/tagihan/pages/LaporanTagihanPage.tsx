@@ -38,6 +38,7 @@ import {
   exportLaporanToPdf,
   exportLaporanToExcel,
 } from "../utils/exportLaporan";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanTagihanPage() {
   document.title = "Laporan Tagihan - Sistem Informasi Keuangan UIKA";
@@ -80,6 +81,7 @@ export default function LaporanTagihanPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<ReportRowData[]>([]);
 
   // Refs untuk accessibility klik label
   const periodeSelectRef = useRef<PeriodeAkademikSelectRef>(null);
@@ -124,85 +126,38 @@ export default function LaporanTagihanPage() {
     }).format(num);
   };
 
-  // Mock data tagihan untuk preview laporan
-  const mockReportData: ReportRowData[] = [
-    {
-      no: 1,
-      kodeTagihan: "INV/20262/0000001",
-      nim: "231106051399",
-      nama: "ZIYAD RAIS",
-      prodi: selectedProdi || "S1 - Teknik Informatika",
-      periode: selectedPeriods[0] || "2026 Genap",
-      jenisTagihan: selectedJenisTagihan || "UKT",
-      cicilan: "-",
-      bulan: "-",
-      nominal: 4500000,
-      denda: 0,
-      potongan: 0,
-      bayar: 4500000,
-      status: "Lunas",
-      sisa: 0,
-      suspend: "Tidak",
-    },
-    {
-      no: 2,
-      kodeTagihan: "INV/20262/0000002",
-      nim: "231105060041",
-      nama: "ANNISA AGUSTIN",
-      prodi: selectedProdi || "S1 - Sistem Informasi",
-      periode: selectedPeriods[0] || "2026 Genap",
-      jenisTagihan: selectedJenisTagihan || "SKS",
-      cicilan: "-",
-      bulan: "-",
-      nominal: 3200000,
-      denda: 0,
-      potongan: 500000,
-      bayar: 2700000,
-      status: "Lunas",
-      sisa: 0,
-      suspend: "Tidak",
-    },
-    {
-      no: 3,
-      kodeTagihan: "INV/20262/0000003",
-      nim: "221105031312",
-      nama: "MUHAMMAD JABAR",
-      prodi: selectedProdi || "S1 - Manajemen",
-      periode: selectedPeriods[0] || "2026 Genap",
-      jenisTagihan: selectedJenisTagihan || "Cicilan Ke-1",
-      cicilan: "1",
-      bulan: "-",
-      nominal: 2500000,
-      denda: 0,
-      potongan: 0,
-      bayar: 1000000,
-      status: "Belum",
-      sisa: 1500000,
-      suspend: "Tidak",
-    },
-    {
-      no: 4,
-      kodeTagihan: "INV/20262/0000004",
-      nim: "241020510521",
-      nama: "AHID MUHAMMAD RIDWAN",
-      prodi: selectedProdi || "S1 - Ilmu Hukum",
-      periode: selectedPeriods[0] || "2026 Genap",
-      jenisTagihan: selectedJenisTagihan || "Biaya Awal Masuk",
-      cicilan: "-",
-      bulan: "-",
-      nominal: 5000000,
-      denda: 0,
-      potongan: 0,
-      bayar: 0,
-      status: "Belum",
-      sisa: 5000000,
-      suspend: "Tidak",
-    },
-  ];
+  // Ambil data tagihan terfilter dari service layer
+  const fetchReportData = async (): Promise<ReportRowData[]> => {
+    const res = await laporanApi.getLaporanTagihan({
+      selectedPeriods,
+      selectedProdi,
+      selectedJenisTagihan,
+      selectedStatus,
+      tglCutOff,
+      tglTagihanAwal,
+      tglTagihanAkhir,
+      selectedPenerima,
+      selectedBulanAwal,
+      selectedBulanAkhir,
+      selectedTahunAwal,
+      selectedTahunAkhir,
+      selectedCicilan,
+      searchMahasiswa,
+      selectedKelasKuliah,
+      selectedPeriodeMasuk,
+      selectedJalurPendaftaran,
+      selectedGelombang,
+      selectedSistemKuliah,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
+  };
 
   // Handler Tampilkan Laporan
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
     if (!validateForm()) return;
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document.getElementById("report-preview-section")?.scrollIntoView({
@@ -214,6 +169,7 @@ export default function LaporanTagihanPage() {
   // Handler Lihat di Tab Baru & Auto Download sesuai format
   const handleLihatTabBaru = async () => {
     if (!validateForm()) return;
+    const rows = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportLaporanToPdf({
@@ -223,7 +179,7 @@ export default function LaporanTagihanPage() {
         selectedStatus,
         selectedProdi,
         selectedJenisTagihan,
-        reportData: mockReportData,
+        reportData: rows,
         formatRupiah: formatRupiahDisplay,
       });
       return;
@@ -237,7 +193,7 @@ export default function LaporanTagihanPage() {
         selectedStatus,
         selectedProdi,
         selectedJenisTagihan,
-        reportData: mockReportData,
+        reportData: rows,
       });
       return;
     }
@@ -250,7 +206,7 @@ export default function LaporanTagihanPage() {
       selectedStatus,
       selectedProdi,
       selectedJenisTagihan,
-      reportData: mockReportData,
+      reportData: rows,
       formatRupiah: formatRupiahDisplay,
     });
 
@@ -566,7 +522,7 @@ export default function LaporanTagihanPage() {
           selectedPenerima={selectedPenerima}
           selectedPeriods={selectedPeriods}
           selectedFormat={selectedFormat}
-          reportData={mockReportData}
+          reportData={reportData}
           formatRupiah={formatRupiahDisplay}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

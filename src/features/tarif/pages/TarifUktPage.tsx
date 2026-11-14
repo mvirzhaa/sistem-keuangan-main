@@ -12,73 +12,15 @@ import TarifUktTable from "../components/TarifUktTable";
 import { useNavigate } from "react-router-dom";
 import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import {
+  deleteMockTarifUkt,
+  getMockTarifUkt,
+  type TarifUktItem,
+} from "../constants/mockTarif";
 import SalinDataTarifUktModal, {
   type SalinDataTarifUktPayload,
 } from "../components/SalinDataTarifUktModal";
 import ImportTarifModal from "../components/ImportTarifModal";
-
-const initialData = [
-  {
-    id: "1",
-    periodeMasuk: "2024 Genap",
-    gelombang: "Gelombang 1",
-    jalurPendaftaran: "SNMPTN",
-    sistemKuliah: "Reguler",
-    programStudi: "Teknik Informatika",
-    kelompokUKT: "UKT 1",
-    nominalTarif: 500000,
-    cicilan: 1,
-    kuota: 30,
-  },
-  {
-    id: "2",
-    periodeMasuk: "2024 Genap",
-    gelombang: "Gelombang 1",
-    jalurPendaftaran: "SBMPTN",
-    sistemKuliah: "Reguler",
-    programStudi: "Teknik Informatika",
-    kelompokUKT: "UKT 2",
-    nominalTarif: 1500000,
-    cicilan: 2,
-    kuota: 45,
-  },
-  {
-    id: "3",
-    periodeMasuk: "2024 Genap",
-    gelombang: "Gelombang 2",
-    jalurPendaftaran: "Mandiri",
-    sistemKuliah: "Reguler",
-    programStudi: "Manajemen",
-    kelompokUKT: "UKT 3",
-    nominalTarif: 3000000,
-    cicilan: 3,
-    kuota: 50,
-  },
-  {
-    id: "4",
-    periodeMasuk: "2024 Ganjil",
-    gelombang: "Gelombang 1",
-    jalurPendaftaran: "SNMPTN",
-    sistemKuliah: "Reguler",
-    programStudi: "Akuntansi",
-    kelompokUKT: "UKT 4",
-    nominalTarif: 4500000,
-    cicilan: 3,
-    kuota: 25,
-  },
-  {
-    id: "5",
-    periodeMasuk: "2024 Genap",
-    gelombang: "Gelombang 3",
-    jalurPendaftaran: "Beasiswa",
-    sistemKuliah: "Kelas Karyawan",
-    programStudi: "Pendidikan Agama Islam",
-    kelompokUKT: "UKT 1",
-    nominalTarif: 500000,
-    cicilan: 1,
-    kuota: 20,
-  },
-];
 
 const defaultFilters: FilterValues = {
   periodeMasuk: "-- Semua Periode Masuk --",
@@ -94,7 +36,8 @@ export default function TarifUktPage() {
 
   const navigate = useNavigate();
 
-  const [dataList, setDataList] = useState(initialData);
+  const [dataList, setDataList] = useState<TarifUktItem[]>(() => getMockTarifUkt());
+  const [itemToDelete, setItemToDelete] = useState<TarifUktItem | null>(null);
   const [selectedItems, setSelectedItems] = useState<any[]>([]);
 
   // Modals state
@@ -137,13 +80,23 @@ export default function TarifUktPage() {
     if (selectedItems.length === 0) {
       setIsInfoModalOpen(true);
     } else {
+      setItemToDelete(null);
       setIsConfirmDeleteOpen(true);
     }
   };
 
   const handleConfirmDelete = () => {
-    const idsToDelete = new Set(selectedItems.map((item) => item.id));
-    setDataList((prev) => prev.filter((item) => !idsToDelete.has(item.id)));
+    if (itemToDelete) {
+      const updated = deleteMockTarifUkt(itemToDelete.id);
+      setDataList(updated);
+      setSelectedItems((prev) => prev.filter((item) => item.id !== itemToDelete.id));
+      setItemToDelete(null);
+      setIsConfirmDeleteOpen(false);
+      return;
+    }
+    const idsToDelete = selectedItems.map((item) => item.id);
+    const updated = deleteMockTarifUkt(idsToDelete);
+    setDataList(updated);
     setSelectedItems([]);
     setIsConfirmDeleteOpen(false);
   };
@@ -219,7 +172,7 @@ export default function TarifUktPage() {
 
       return true;
     });
-  }, [appliedFilters, appliedKeyword, searchCategory]);
+  }, [appliedFilters, appliedKeyword, searchCategory, dataList]);
 
   return (
     <>
@@ -317,6 +270,13 @@ export default function TarifUktPage() {
           <TarifUktTable
             data={filteredData}
             onSelectionChange={setSelectedItems}
+            onDetail={(item) =>
+              navigate(ROUTES.TARIF.DETAIL_UKT, { state: { item } })
+            }
+            onDelete={(item) => {
+              setItemToDelete(item as TarifUktItem);
+              setIsConfirmDeleteOpen(true);
+            }}
           />
         </div>
       </div>
@@ -333,10 +293,17 @@ export default function TarifUktPage() {
       {/* Modal Konfirmasi Hapus jika sudah ada data yang dicentang */}
       <KonfirmasiModal
         isOpen={isConfirmDeleteOpen}
-        onClose={() => setIsConfirmDeleteOpen(false)}
+        onClose={() => {
+          setIsConfirmDeleteOpen(false);
+          setItemToDelete(null);
+        }}
         onConfirm={handleConfirmDelete}
         title="Konfirmasi"
-        message="Apakah anda yakin akan menghapus data tarif UKT yang dipilih?"
+        message={
+          itemToDelete
+            ? "Apakah anda yakin akan menghapus data ini?"
+            : "Apakah anda yakin akan menghapus data tarif UKT yang dipilih?"
+        }
         confirmText="Ya, Yakin"
         cancelText="Batalkan"
       />

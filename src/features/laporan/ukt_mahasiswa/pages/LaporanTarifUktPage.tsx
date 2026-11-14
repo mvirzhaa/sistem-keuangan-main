@@ -20,6 +20,7 @@ import {
   exportLaporanTarifUktToPdf,
   exportLaporanTarifUktToExcel,
 } from "../utils/exportLaporanUkt";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanTarifUktPage() {
   document.title = "Laporan Tarif UKT - Sistem Informasi Keuangan UIKA";
@@ -38,6 +39,7 @@ export default function LaporanTarifUktPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<LaporanTarifUktRowData[]>([]);
 
   const formatRupiah = (num: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -47,186 +49,23 @@ export default function LaporanTarifUktPage() {
     }).format(num);
   };
 
-  // Mock data for Laporan Tarif UKT
-  const getMockData = (): LaporanTarifUktRowData[] => {
-    const rawData: LaporanTarifUktRowData[] = [
-      {
-        no: 1,
-        prodi: "S1 - Teknik Informatika",
-        jalurPendaftaran: "SNMPTN / SNBP",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        kelompokUkt: "Kelompok 1",
-        nominalTarif: 500000,
-        besaranTarif: 500000,
-        kuota: 30,
-      },
-      {
-        no: 2,
-        prodi: "S1 - Teknik Informatika",
-        jalurPendaftaran: "SNMPTN / SNBP",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        kelompokUkt: "Kelompok 2",
-        nominalTarif: 1000000,
-        besaranTarif: 1000000,
-        kuota: 45,
-      },
-      {
-        no: 3,
-        prodi: "S1 - Teknik Informatika",
-        jalurPendaftaran: "SBMPTN / SNBT",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        kelompokUkt: "Kelompok 3",
-        nominalTarif: 2500000,
-        besaranTarif: 2500000,
-        kuota: 50,
-      },
-      {
-        no: 4,
-        prodi: "S1 - Teknik Informatika",
-        jalurPendaftaran: "Mandiri Reguler",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 2",
-        kelompokUkt: "Kelompok 4",
-        nominalTarif: 3800000,
-        besaranTarif: 3800000,
-        kuota: 40,
-      },
-      {
-        no: 5,
-        prodi: "S1 - Teknik Informatika",
-        jalurPendaftaran: "Mandiri Reguler",
-        sistemKuliah: "Kelas Karyawan",
-        gelombang: "Gelombang 2",
-        kelompokUkt: "Kelompok 5",
-        nominalTarif: 4500000,
-        besaranTarif: 4500000,
-        kuota: 25,
-      },
-      {
-        no: 6,
-        prodi: "S1 - Manajemen",
-        jalurPendaftaran: "SNMPTN / SNBP",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        kelompokUkt: "Kelompok 1",
-        nominalTarif: 500000,
-        besaranTarif: 500000,
-        kuota: 35,
-      },
-      {
-        no: 7,
-        prodi: "S1 - Manajemen",
-        jalurPendaftaran: "SBMPTN / SNBT",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        kelompokUkt: "Kelompok 2",
-        nominalTarif: 1000000,
-        besaranTarif: 1000000,
-        kuota: 40,
-      },
-      {
-        no: 8,
-        prodi: "S1 - Manajemen",
-        jalurPendaftaran: "Mandiri Reguler",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 2",
-        kelompokUkt: "Kelompok 3",
-        nominalTarif: 2200000,
-        besaranTarif: 2200000,
-        kuota: 30,
-      },
-      {
-        no: 9,
-        prodi: "S1 - Ilmu Hukum",
-        jalurPendaftaran: "SNMPTN / SNBP",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        kelompokUkt: "Kelompok 1",
-        nominalTarif: 500000,
-        besaranTarif: 500000,
-        kuota: 20,
-      },
-      {
-        no: 10,
-        prodi: "S1 - Ilmu Hukum",
-        jalurPendaftaran: "Mandiri Reguler",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 2",
-        kelompokUkt: "Kelompok 4",
-        nominalTarif: 3500000,
-        besaranTarif: 3500000,
-        kuota: 25,
-      },
-      {
-        no: 11,
-        prodi: "S1 - Pendidikan Agama Islam",
-        jalurPendaftaran: "Prestasi Tahfidz & Keagamaan",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 1",
-        kelompokUkt: "KIP Kuliah",
-        nominalTarif: 0,
-        besaranTarif: 0,
-        kuota: 15,
-      },
-      {
-        no: 12,
-        prodi: "S1 - Kesehatan Masyarakat",
-        jalurPendaftaran: "Mandiri Reguler",
-        sistemKuliah: "Reguler",
-        gelombang: "Gelombang 2",
-        kelompokUkt: "Kelompok 6",
-        nominalTarif: 5200000,
-        besaranTarif: 5200000,
-        kuota: 20,
-      },
-    ];
-
-    return rawData
-      .filter((item) => {
-        if (
-          programStudi &&
-          programStudi !== "Universitas Ibn Khaldun" &&
-          !item.prodi.includes(programStudi)
-        ) {
-          return false;
-        }
-        if (
-          kelompokUkt &&
-          kelompokUkt !== "-- Pilih Kelompok UKT --" &&
-          item.kelompokUkt !== kelompokUkt
-        ) {
-          return false;
-        }
-        if (
-          sistemKuliah &&
-          sistemKuliah !== "-- Pilih Sistem Kuliah --" &&
-          item.sistemKuliah !== sistemKuliah
-        ) {
-          return false;
-        }
-        if (
-          jalurPendaftaran &&
-          jalurPendaftaran !== "-- Pilih Jalur Pendaftaran --" &&
-          item.jalurPendaftaran !== jalurPendaftaran
-        ) {
-          return false;
-        }
-        if (
-          gelombang &&
-          gelombang !== "-- Pilih Gelombang --" &&
-          item.gelombang !== gelombang
-        ) {
-          return false;
-        }
-        return true;
-      })
-      .map((item, idx) => ({ ...item, no: idx + 1 }));
+  // Ambil data tarif UKT terfilter dari service layer
+  const fetchReportData = async (): Promise<LaporanTarifUktRowData[]> => {
+    const res = await laporanApi.getLaporanTarifUkt({
+      tahunAkademik,
+      programStudi,
+      kelompokUkt,
+      sistemKuliah,
+      jalurPendaftaran,
+      gelombang,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -236,7 +75,7 @@ export default function LaporanTarifUktPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
 
     if (selectedFormat === "PDF") {
       await exportLaporanTarifUktToPdf({
@@ -454,7 +293,7 @@ export default function LaporanTarifUktPage() {
           jalurPendaftaran={jalurPendaftaran}
           gelombang={gelombang}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

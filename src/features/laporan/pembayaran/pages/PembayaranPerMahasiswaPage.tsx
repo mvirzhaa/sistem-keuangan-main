@@ -21,6 +21,7 @@ import {
   exportPembayaranPerMahasiswaToPdf,
   exportPembayaranPerMahasiswaToExcel,
 } from "../utils/exportPembayaranLanjutan";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function PembayaranPerMahasiswaPage() {
   document.title = "Laporan Pembayaran Per Mahasiswa - Sistem Informasi Keuangan UIKA";
@@ -41,6 +42,9 @@ export default function PembayaranPerMahasiswaPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [reportData, setReportData] = useState<PembayaranPerMahasiswaRowData[]>(
+    [],
+  );
 
   // Helper currency
   const formatRupiah = (num: number) => {
@@ -51,237 +55,26 @@ export default function PembayaranPerMahasiswaPage() {
     }).format(num);
   };
 
-  // Mock data pembayaran per mahasiswa
-  const getMockData = (): PembayaranPerMahasiswaRowData[] => {
-    const rawData: PembayaranPerMahasiswaRowData[] = [
-      {
-        no: 1,
-        nim: "231106040901",
-        idPendaftar: "REG-2023-0192",
-        nama: "Ahmad Fauzi",
-        semesterAktif: "Semester 5",
-        prodi: "S1 - Teknik Informatika",
-        pembayaran: "Bank Syariah Indonesia",
-        tanggal: "12-10-2026",
-        nominalTransaksi: 4750000,
-        kodeTagihan: "TAG-2026-001",
-        jenisTagihan: "Biaya Kuliah (SPP Tetap)",
-        cicilanKe: "1",
-        bulan: "Oktober",
-        nominalDetail: 4750000,
-        batal: "Tidak",
-        semesterTa: "2026/2027 Ganjil",
-        totalTagihan: 4750000,
-        totalPembayaran: 4750000,
-        periode: periodePembayaran || "2026 Ganjil",
-        kodePembayaran: "PAY-20261-00821",
-        tanggalBayar: "12-10-2026",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank BSI",
-        nominal: 4750000,
-        status: "Sukses",
-      },
-      {
-        no: 2,
-        nim: "231106040902",
-        idPendaftar: "REG-2023-0245",
-        nama: "Siti Rahmawati",
-        semesterAktif: "Semester 3",
-        prodi: "S1 - Manajemen",
-        pembayaran: "Kasir BASK UIKA",
-        tanggal: "12-10-2026",
-        nominalTransaksi: 3500000,
-        kodeTagihan: "TAG-2026-002",
-        jenisTagihan: "SPP Variabel",
-        cicilanKe: "1",
-        bulan: "Oktober",
-        nominalDetail: 3500000,
-        batal: "Tidak",
-        semesterTa: "2026/2027 Ganjil",
-        totalTagihan: 3500000,
-        totalPembayaran: 3500000,
-        periode: periodePembayaran || "2026 Ganjil",
-        kodePembayaran: "PAY-20261-00822",
-        tanggalBayar: "12-10-2026",
-        metodePembayaran: "SevimaPay",
-        channel: "Bank BNI",
-        nominal: 3500000,
-        status: "Sukses",
-      },
-      {
-        no: 3,
-        nim: "231106040903",
-        idPendaftar: "REG-2023-0312",
-        nama: "Budi Santoso",
-        semesterAktif: "Semester 7",
-        prodi: "S1 - Ilmu Hukum",
-        pembayaran: "Bank Amanah Ummah",
-        tanggal: "13-10-2026",
-        nominalTransaksi: 5200000,
-        kodeTagihan: "TAG-2026-003",
-        jenisTagihan: "Biaya Kuliah Mandiri",
-        cicilanKe: "2",
-        bulan: "November",
-        nominalDetail: 5200000,
-        batal: "Tidak",
-        semesterTa: "2026/2027 Ganjil",
-        totalTagihan: 5200000,
-        totalPembayaran: 5200000,
-        periode: periodePembayaran || "2026 Ganjil",
-        kodePembayaran: "PAY-20261-00823",
-        tanggalBayar: "13-10-2026",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank Mandiri",
-        nominal: 5200000,
-        status: "Sukses",
-      },
-      {
-        no: 4,
-        nim: "231106040904",
-        idPendaftar: "-",
-        nama: "Dewi Lestari",
-        semesterAktif: "Semester 1",
-        prodi: "S1 - Akuntansi",
-        pembayaran: "Host to Host",
-        tanggal: "13-10-2026",
-        nominalTransaksi: 3500000,
-        kodeTagihan: "TAG-2026-004",
-        jenisTagihan: "Uang Gedung Tahap 1",
-        cicilanKe: "1",
-        bulan: "September",
-        nominalDetail: 3500000,
-        batal: "Tidak",
-        semesterTa: "2026/2027 Ganjil",
-        totalTagihan: 7000000,
-        totalPembayaran: 3500000,
-        periode: periodePembayaran || "2026 Ganjil",
-        kodePembayaran: "PAY-20261-00824",
-        tanggalBayar: "13-10-2026",
-        metodePembayaran: "Transfer Bank",
-        channel: "Bank Muamalat",
-        nominal: 3500000,
-        status: "Sukses",
-      },
-      {
-        no: 5,
-        nim: "231106040905",
-        idPendaftar: "REG-2023-0582",
-        nama: "Eko Prasetyo",
-        semesterAktif: "Semester 5",
-        prodi: "S1 - Teknik Elektro",
-        pembayaran: "EduFin",
-        tanggal: "14-10-2026",
-        nominalTransaksi: 1250000,
-        kodeTagihan: "TAG-2026-005",
-        jenisTagihan: "Praktikum Rekayasa Perangkat Lunak",
-        cicilanKe: "1",
-        bulan: "Oktober",
-        nominalDetail: 1250000,
-        batal: "Tidak",
-        semesterTa: "2026/2027 Ganjil",
-        totalTagihan: 1250000,
-        totalPembayaran: 1250000,
-        periode: periodePembayaran || "2026 Ganjil",
-        kodePembayaran: "PAY-20261-00825",
-        tanggalBayar: "14-10-2026",
-        metodePembayaran: "QRIS",
-        channel: "Shopee",
-        nominal: 1250000,
-        status: "Sukses",
-      },
-      {
-        no: 6,
-        nim: "231106040906",
-        idPendaftar: "-",
-        nama: "Fitri Handayani",
-        semesterAktif: "Semester 8",
-        prodi: "S1 - Pendidikan Agama Islam",
-        pembayaran: "Kasir BASK UIKA",
-        tanggal: "14-10-2026",
-        nominalTransaksi: 2800000,
-        kodeTagihan: "TAG-2026-006",
-        jenisTagihan: "Ujian Akhir Semester",
-        cicilanKe: "1",
-        bulan: "Januari",
-        nominalDetail: 2800000,
-        batal: "Ya",
-        semesterTa: "2026/2027 Ganjil",
-        totalTagihan: 2800000,
-        totalPembayaran: 0,
-        periode: periodePembayaran || "2026 Ganjil",
-        kodePembayaran: "PAY-20261-00826",
-        tanggalBayar: "14-10-2026",
-        metodePembayaran: "Cash / Teller",
-        channel: "Teller Kampus",
-        nominal: 2800000,
-        status: "Batal",
-      },
-      {
-        no: 7,
-        nim: "231106040907",
-        idPendaftar: "REG-2023-0789",
-        nama: "Gilang Ramadhan",
-        semesterAktif: "Semester 3",
-        prodi: "S1 - Sistem Informasi",
-        pembayaran: "SIMPONI",
-        tanggal: "15-10-2026",
-        nominalTransaksi: 4750000,
-        kodeTagihan: "TAG-2026-007",
-        jenisTagihan: "Heregistrasi",
-        cicilanKe: "1",
-        bulan: "September",
-        nominalDetail: 4750000,
-        batal: "Tidak",
-        semesterTa: "2026/2027 Ganjil",
-        totalTagihan: 4750000,
-        totalPembayaran: 4750000,
-        periode: periodePembayaran || "2026 Ganjil",
-        kodePembayaran: "PAY-20261-00827",
-        tanggalBayar: "15-10-2026",
-        metodePembayaran: "Virtual Account",
-        channel: "Bank BRI",
-        nominal: 4750000,
-        status: "Sukses",
-      },
-      {
-        no: 8,
-        nim: "231106040908",
-        idPendaftar: "REG-2023-0891",
-        nama: "Haniifah Nurul",
-        semesterAktif: "Semester 1",
-        prodi: "S1 - Pendidikan Bahasa Inggris",
-        pembayaran: "Deposit",
-        tanggal: "15-10-2026",
-        nominalTransaksi: 3100000,
-        kodeTagihan: "TAG-2026-008",
-        jenisTagihan: "SPP",
-        cicilanKe: "1",
-        bulan: "Oktober",
-        nominalDetail: 3100000,
-        batal: "Tidak",
-        semesterTa: "2026/2027 Ganjil",
-        totalTagihan: 3100000,
-        totalPembayaran: 3100000,
-        periode: periodePembayaran || "2026 Ganjil",
-        kodePembayaran: "PAY-20261-00828",
-        tanggalBayar: "15-10-2026",
-        metodePembayaran: "SevimaPay",
-        channel: "Tokopedia",
-        nominal: 3100000,
-        status: "Sukses",
-      },
-    ];
-
-    if (statusPembatalan === "YA") {
-      return rawData.filter((i) => i.status === "Batal");
-    }
-    if (statusPembatalan === "TIDAK") {
-      return rawData.filter((i) => i.status !== "Batal");
-    }
-    return rawData;
+  // Ambil data pembayaran per mahasiswa terfilter dari service layer
+  const fetchReportData = async (): Promise<PembayaranPerMahasiswaRowData[]> => {
+    const res = await laporanApi.getPembayaranPerMahasiswa({
+      periodePembayaran,
+      metodePembayaran,
+      channel,
+      tglAwal,
+      tglAkhir,
+      jenisTagihan,
+      penerima,
+      searchPegawai,
+      statusPembatalan,
+    });
+    const rows = res.data ?? [];
+    setReportData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchReportData();
     setShowPreview(true);
     setTimeout(() => {
       document.getElementById("per-mhs-preview-section")?.scrollIntoView({
@@ -291,7 +84,7 @@ export default function PembayaranPerMahasiswaPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchReportData();
     const formattedPeriode =
       periodePembayaran === "-- Pilih Periode Pembayaran --"
         ? ""
@@ -531,7 +324,7 @@ export default function PembayaranPerMahasiswaPage() {
           penerima={penerima}
           tampilkanKelompokUkt={tampilkanKelompokUkt}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={reportData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

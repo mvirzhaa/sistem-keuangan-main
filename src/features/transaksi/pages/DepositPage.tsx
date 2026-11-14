@@ -87,7 +87,22 @@ export default function DepositPage() {
   // Handle Filter dari FilterDataDepositCard
   const handleFilter = (newFilters: FilterDepositValues) => {
     setFilters(newFilters);
+    if (newFilters.penerima === "Pendaftar" && searchCategory === "NIM") {
+      setSearchCategory("Kode Pendaftar");
+    } else if (newFilters.penerima !== "Pendaftar" && searchCategory === "Kode Pendaftar") {
+      setSearchCategory("NIM");
+    }
   };
+
+  const searchCategoryOptions = useMemo(
+    () => [
+      "-- Semua --",
+      filters.penerima === "Pendaftar" ? "Kode Pendaftar" : "NIM",
+      "Nama",
+      "Kode Deposit",
+    ],
+    [filters.penerima]
+  );
 
   // Handle Delete Confirmation
   const handleDeleteClick = (item: DepositData) => {
@@ -117,7 +132,7 @@ export default function DepositPage() {
       // 1. Filter Search Keyword & Category
       if (activeSearch) {
         const query = activeSearch.toLowerCase();
-        if (searchCategory === "NIM") {
+        if (searchCategory === "NIM" || searchCategory === "Kode Pendaftar") {
           if (!item.nim?.toLowerCase().includes(query)) return false;
         } else if (searchCategory === "Nama") {
           if (!item.nama?.toLowerCase().includes(query)) return false;
@@ -292,7 +307,7 @@ export default function DepositPage() {
           {/* Sisi Kiri: Dropdown Kategori & Search Field & Reset */}
           <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 items-stretch sm:items-center">
             <Dropdown
-              options={["-- Semua --", "NIM", "Nama", "Kode Deposit"]}
+              options={searchCategoryOptions}
               value={searchCategory}
               defaultValue="-- Semua --"
               onChange={(val) => setSearchCategory(val)}
@@ -332,7 +347,9 @@ export default function DepositPage() {
               variant="success"
               className="text-xs sm:text-sm cursor-pointer"
               onClick={() => {
-                navigate(ROUTES.TRANSAKSI.DETAIL_DEPOSIT);
+                navigate(ROUTES.TRANSAKSI.DETAIL_DEPOSIT, {
+                  state: { penerima: filters.penerima },
+                });
               }}
             />
             <IconButton
@@ -362,6 +379,7 @@ export default function DepositPage() {
         <DepositTable
           data={filteredData}
           loading={loading}
+          penerima={filters.penerima}
           onView={(item) => {
             navigate(`${ROUTES.TRANSAKSI.DETAIL_DEPOSIT}?id=${item.id}`);
           }}

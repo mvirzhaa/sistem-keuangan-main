@@ -23,6 +23,7 @@ import {
   exportPivotPembayaranToPdf,
   exportPivotPembayaranToExcel,
 } from "../utils/exportPembayaranAkhir";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function PivotPembayaranPage() {
   document.title =
@@ -47,6 +48,7 @@ export default function PivotPembayaranPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [pivotData, setPivotData] = useState<PivotPembayaranRowData[]>([]);
 
   // Helper currency
   const formatRupiah = (num: number) => {
@@ -69,54 +71,27 @@ export default function PivotPembayaranPage() {
     return true;
   };
 
-  // Mock data pivot pembayaran (3 kolom sesuai Gambar 4)
-  const getMockData = (): PivotPembayaranRowData[] => {
-    return [
-      {
-        no: 1,
-        namaMahasiswa: "Ahmad Dahlan",
-        totalNominal: 8500000,
-      },
-      {
-        no: 2,
-        namaMahasiswa: "Siti Nurhaliza",
-        totalNominal: 6250000,
-      },
-      {
-        no: 3,
-        namaMahasiswa: "Muhammad Rizky Pratama",
-        totalNominal: 7800000,
-      },
-      {
-        no: 4,
-        namaMahasiswa: "Dewi Lestari",
-        totalNominal: 5400000,
-      },
-      {
-        no: 5,
-        namaMahasiswa: "Budi Santoso",
-        totalNominal: 9100000,
-      },
-      {
-        no: 6,
-        namaMahasiswa: "Nurul Hidayah",
-        totalNominal: 6750000,
-      },
-      {
-        no: 7,
-        namaMahasiswa: "Fajar Maulana",
-        totalNominal: 8200000,
-      },
-      {
-        no: 8,
-        namaMahasiswa: "Anisa Rahmawati",
-        totalNominal: 5900000,
-      },
-    ];
+  // Ambil data pivot pembayaran terfilter dari service layer
+  const fetchPivotData = async (): Promise<PivotPembayaranRowData[]> => {
+    const res = await laporanApi.getPivotPembayaran({
+      unitKerja,
+      metodePembayaran,
+      tglAwal,
+      tglAkhir,
+      kolomPivot,
+      angkatan,
+      jalurPendaftaran,
+      gelombang,
+      sistemKuliah,
+    });
+    const rows = res.data ?? [];
+    setPivotData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
     if (!validateForm()) return;
+    await fetchPivotData();
     setShowPreview(true);
     setTimeout(() => {
       document
@@ -129,7 +104,7 @@ export default function PivotPembayaranPage() {
 
   const handleLihatTabBaru = async () => {
     if (!validateForm()) return;
-    const data = getMockData();
+    const data = await fetchPivotData();
 
     if (selectedFormat === "PDF") {
       await exportPivotPembayaranToPdf({
@@ -352,7 +327,7 @@ export default function PivotPembayaranPage() {
           tglAwal={tglAwal}
           tglAkhir={tglAkhir}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={pivotData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

@@ -22,6 +22,7 @@ import {
   exportDistribusiPembayaranToPdf,
   exportDistribusiPembayaranToExcel,
 } from "../utils/exportPembayaranLanjutan";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function DistribusiPembayaranPage() {
   document.title = "Laporan Distribusi Pembayaran - Sistem Informasi Keuangan UIKA";
@@ -41,6 +42,9 @@ export default function DistribusiPembayaranPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [distribusiData, setDistribusiData] = useState<
+    DistribusiPembayaranRowData[]
+  >([]);
 
   // Helper currency
   const formatRupiah = (num: number) => {
@@ -51,162 +55,28 @@ export default function DistribusiPembayaranPage() {
     }).format(num);
   };
 
-  // Mock data distribusi pembayaran (18 kolom sesuai Gambar 4)
-  const getMockData = (): DistribusiPembayaranRowData[] => {
-    const rawData: DistribusiPembayaranRowData[] = [
-      {
-        no: 1,
-        kodeFakultas: "FTS",
-        namaFakultas: "Fakultas Teknik dan Sains",
-        sumberData: "SIMKEU",
-        uangGedungTahap1: 450000000,
-        spp: 850000000,
-        heregistrasi: 120000000,
-        upm: 95000000,
-        ujianAkhirSemester: 85000000,
-        uktAfirmasiUika: 110000000,
-        praktikumRpl: 45000000,
-        praktikumJarkom: 42000000,
-        praktikumEmbedded: 38000000,
-        praktikumMetodeNumerik: 35000000,
-        praktikumAr: 40000000,
-        praktikumKnowledgeGraph: 36000000,
-        praktikumPengenalanPola: 34000000,
-        praktikumStrukturData: 48000000,
-        sks: 220000000,
-      },
-      {
-        no: 2,
-        kodeFakultas: "FEB",
-        namaFakultas: "Fakultas Ekonomi dan Bisnis",
-        sumberData: "SIMKEU",
-        uangGedungTahap1: 520000000,
-        spp: 980000000,
-        heregistrasi: 140000000,
-        upm: 110000000,
-        ujianAkhirSemester: 95000000,
-        uktAfirmasiUika: 85000000,
-        praktikumRpl: 0,
-        praktikumJarkom: 0,
-        praktikumEmbedded: 0,
-        praktikumMetodeNumerik: 25000000,
-        praktikumAr: 0,
-        praktikumKnowledgeGraph: 0,
-        praktikumPengenalanPola: 0,
-        praktikumStrukturData: 0,
-        sks: 280000000,
-      },
-      {
-        no: 3,
-        kodeFakultas: "FAI",
-        namaFakultas: "Fakultas Agama Islam",
-        sumberData: "SIMKEU",
-        uangGedungTahap1: 380000000,
-        spp: 720000000,
-        heregistrasi: 95000000,
-        upm: 80000000,
-        ujianAkhirSemester: 70000000,
-        uktAfirmasiUika: 90000000,
-        praktikumRpl: 0,
-        praktikumJarkom: 0,
-        praktikumEmbedded: 0,
-        praktikumMetodeNumerik: 0,
-        praktikumAr: 0,
-        praktikumKnowledgeGraph: 0,
-        praktikumPengenalanPola: 0,
-        praktikumStrukturData: 0,
-        sks: 190000000,
-      },
-      {
-        no: 4,
-        kodeFakultas: "FH",
-        namaFakultas: "Fakultas Hukum",
-        sumberData: "Host to Host",
-        uangGedungTahap1: 410000000,
-        spp: 760000000,
-        heregistrasi: 105000000,
-        upm: 85000000,
-        ujianAkhirSemester: 75000000,
-        uktAfirmasiUika: 60000000,
-        praktikumRpl: 0,
-        praktikumJarkom: 0,
-        praktikumEmbedded: 0,
-        praktikumMetodeNumerik: 0,
-        praktikumAr: 0,
-        praktikumKnowledgeGraph: 0,
-        praktikumPengenalanPola: 0,
-        praktikumStrukturData: 0,
-        sks: 210000000,
-      },
-      {
-        no: 5,
-        kodeFakultas: "FIKES",
-        namaFakultas: "Fakultas Ilmu Kesehatan",
-        sumberData: "SIMKEU",
-        uangGedungTahap1: 290000000,
-        spp: 540000000,
-        heregistrasi: 75000000,
-        upm: 65000000,
-        ujianAkhirSemester: 55000000,
-        uktAfirmasiUika: 45000000,
-        praktikumRpl: 0,
-        praktikumJarkom: 0,
-        praktikumEmbedded: 0,
-        praktikumMetodeNumerik: 15000000,
-        praktikumAr: 0,
-        praktikumKnowledgeGraph: 0,
-        praktikumPengenalanPola: 0,
-        praktikumStrukturData: 0,
-        sks: 140000000,
-      },
-      {
-        no: 6,
-        kodeFakultas: "FKIP",
-        namaFakultas: "Fakultas Keguruan dan Ilmu Pendidikan",
-        sumberData: "SIMKEU",
-        uangGedungTahap1: 260000000,
-        spp: 480000000,
-        heregistrasi: 65000000,
-        upm: 55000000,
-        ujianAkhirSemester: 45000000,
-        uktAfirmasiUika: 50000000,
-        praktikumRpl: 0,
-        praktikumJarkom: 0,
-        praktikumEmbedded: 0,
-        praktikumMetodeNumerik: 18000000,
-        praktikumAr: 0,
-        praktikumKnowledgeGraph: 0,
-        praktikumPengenalanPola: 0,
-        praktikumStrukturData: 0,
-        sks: 120000000,
-      },
-      {
-        no: 7,
-        kodeFakultas: "SPs",
-        namaFakultas: "Sekolah Pascasarjana",
-        sumberData: "Bank",
-        uangGedungTahap1: 310000000,
-        spp: 620000000,
-        heregistrasi: 80000000,
-        upm: 70000000,
-        ujianAkhirSemester: 60000000,
-        uktAfirmasiUika: 0,
-        praktikumRpl: 0,
-        praktikumJarkom: 0,
-        praktikumEmbedded: 0,
-        praktikumMetodeNumerik: 20000000,
-        praktikumAr: 15000000,
-        praktikumKnowledgeGraph: 25000000,
-        praktikumPengenalanPola: 20000000,
-        praktikumStrukturData: 0,
-        sks: 180000000,
-      },
-    ];
-
-    return rawData;
+  // Ambil data distribusi pembayaran terfilter dari service layer
+  const fetchDistribusiData = async (): Promise<
+    DistribusiPembayaranRowData[]
+  > => {
+    const res = await laporanApi.getDistribusiPembayaran({
+      unitKerja,
+      metodePembayaran,
+      tglAwal,
+      tglAkhir,
+      angkatan,
+      jalurPendaftaran,
+      gelombang,
+      sistemKuliah,
+      tingkatDistribusi,
+    });
+    const rows = res.data ?? [];
+    setDistribusiData(rows);
+    return rows;
   };
 
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchDistribusiData();
     setShowPreview(true);
     setTimeout(() => {
       document.getElementById("distribusi-preview-section")?.scrollIntoView({
@@ -216,7 +86,7 @@ export default function DistribusiPembayaranPage() {
   };
 
   const handleLihatTabBaru = async () => {
-    const data = getMockData();
+    const data = await fetchDistribusiData();
 
     if (selectedFormat === "PDF") {
       await exportDistribusiPembayaranToPdf({
@@ -427,7 +297,7 @@ export default function DistribusiPembayaranPage() {
           tglAwal={tglAwal}
           tglAkhir={tglAkhir}
           selectedFormat={selectedFormat}
-          data={getMockData()}
+          data={distribusiData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

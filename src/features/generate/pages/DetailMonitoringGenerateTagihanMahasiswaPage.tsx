@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { IoFilter, IoCheckmarkCircle } from "react-icons/io5";
+import { IoFilter } from "react-icons/io5";
 import { IoMdSearch, IoMdRefresh } from "react-icons/io";
 import Dropdown from "../../../components/inputs/Dropdown";
 import TextField from "../../../components/inputs/TextField";
@@ -9,8 +9,10 @@ import ListTable, { type Column } from "../../../components/tables/ListTable";
 import generateApi, {
   type DetailMonitoringGenerateTagihanItem,
 } from "../services/generate.api";
-
-const STORAGE_KEY_DETAIL = "saved_filter_detail_monitoring_generate_tagihan";
+import {
+  GENERATE_REFERENSI,
+  resolveGenerateUnitOption,
+} from "../constants/generateReferensi";
 
 export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
   document.title = "Detail Monitoring Generate Tagihan Mahasiswa";
@@ -31,7 +33,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
       gelombang: "-- Semua Gelombang --",
       jalur: "-- Semua Jalur Pendaftaran --",
       sistemKuliah: "-- Semua Sistem Kuliah --",
-      unit: stateItem?.name || "Universitas Ibn Khaldun",
+      unit: resolveGenerateUnitOption(stateItem?.name),
       frekuensi: initialFrekuensi,
       status: "-- Semua --",
     }),
@@ -39,23 +41,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
   );
 
   // Filter input form state (tidak langsung memicu fetch sebelum tombol Simpan Filter diklik)
-  const [filterForm, setFilterForm] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_DETAIL);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          ...defaultFilters,
-          ...parsed,
-          periodeTagihan:
-            !parsed.periodeTagihan || parsed.periodeTagihan === "2025 Genap"
-              ? "-- Semua --"
-              : parsed.periodeTagihan,
-        };
-      }
-    } catch {}
-    return defaultFilters;
-  });
+  const [filterForm, setFilterForm] = useState(defaultFilters);
 
   // State filter yang aktif diterapkan untuk query/fetch data
   const [appliedFilters, setAppliedFilters] = useState(filterForm);
@@ -69,61 +55,15 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
   const [dataList, setDataList] = useState<DetailMonitoringGenerateTagihanItem[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Options dropdown filter
-  const periodeTagihanOptions = [
-    "-- Semua --",
-    "2027 Genap",
-    "2026 Genap",
-    "2026 Ganjil",
-    "2025 Genap",
-    "2025 Ganjil",
-  ];
-  const periodeMasukOptions = [
-    "-- Semua Periode Masuk --",
-    "2024 Ganjil",
-    "2023 Ganjil",
-    "2022 Ganjil",
-    "2021 Ganjil",
-  ];
-  const gelombangOptions = [
-    "-- Semua Gelombang --",
-    "Gelombang 1",
-    "Gelombang 2",
-    "Gelombang 3",
-  ];
-  const jalurOptions = [
-    "-- Semua Jalur Pendaftaran --",
-    "Mandiri",
-    "SNMPTN",
-    "SBMPTN",
-    "Prestasi",
-  ];
-  const sistemKuliahOptions = [
-    "-- Semua Sistem Kuliah --",
-    "Reguler",
-    "Kelas Karyawan",
-    "Online",
-  ];
-  const unitOptions = [
-    "Universitas Ibn Khaldun",
-    "S1 - Teknik Informatika",
-    "S1 - Akuntansi",
-    "S1 - Ilmu Hukum",
-    "S1 - Pendidikan Agama Islam",
-    "S1 - Manajemen",
-    "S1 - Kesehatan Masyarakat",
-    "S1 - Teknik Elektro",
-    "S1 - Pendidikan Guru Sekolah Dasar",
-    "S1 - Bisnis Digital",
-    "S1 - Teknik Sipil",
-  ];
-  const frekuensiOptions = [
-    "Tiap Transaksi",
-    "Bulanan",
-    "Semesteran",
-    "Tahunan",
-  ];
-  const statusOptions = ["-- Semua --", "Lunas", "Belum Lunas"];
+  // Options dropdown filter dari generateReferensi
+  const periodeTagihanOptions = ["-- Semua --", ...GENERATE_REFERENSI.periodeTagihan];
+  const periodeMasukOptions = GENERATE_REFERENSI.periodeMasukMahasiswa;
+  const gelombangOptions = GENERATE_REFERENSI.gelombang;
+  const jalurOptions = GENERATE_REFERENSI.jalurPendaftaran;
+  const sistemKuliahOptions = GENERATE_REFERENSI.sistemKuliah;
+  const unitOptions = GENERATE_REFERENSI.unitDetailOptions;
+  const frekuensiOptions = GENERATE_REFERENSI.frekuensi;
+  const statusOptions = GENERATE_REFERENSI.statusMahasiswa;
   const searchCategoryOptions = [
     "-- Semua --",
     "NIM",
@@ -140,9 +80,6 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
   };
 
   const handleSaveFilter = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY_DETAIL, JSON.stringify(filterForm));
-    } catch {}
     setAppliedFilters(filterForm);
   };
 
@@ -154,6 +91,10 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
         status: appliedFilters.status,
         frekuensi: appliedFilters.frekuensi,
         periodeTagihan: appliedFilters.periodeTagihan,
+        periodeMasuk: appliedFilters.periodeMasuk,
+        gelombang: appliedFilters.gelombang,
+        jalur: appliedFilters.jalur,
+        sistemKuliah: appliedFilters.sistemKuliah,
         q: appliedKeyword,
       });
 
@@ -187,9 +128,6 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
     setSearchCategory("-- Semua --");
     setFilterForm(defaultFilters);
     setAppliedFilters(defaultFilters);
-    try {
-      localStorage.removeItem(STORAGE_KEY_DETAIL);
-    } catch {}
   };
 
   // Format currency IDR
@@ -264,7 +202,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
         render: (item) => (
           <span
             className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium ${
-              item.status === "Lunas"
+              item.status === "A"
                 ? "bg-emerald-100 text-emerald-800"
                 : "bg-rose-100 text-rose-800"
             }`}

@@ -4,7 +4,7 @@ import FilterDataAturanPotonganCard from "../components/FilterDataAturanPotongan
 import { useState } from "react";
 import AturanPotonganTable from "../components/AturanPotonganTable";
 
-export default function AturanPotongaPage() {
+export default function AturanPotonganPage() {
   document.title = "Aturan Potongan";
 
   const [showAddForm, setShowAddForm] = useState(false);

@@ -19,6 +19,7 @@ interface AturanVoucher {
 interface AturanVoucherTableProps {
   showAddForm?: boolean;
   onAddClose?: () => void;
+  selectedVoucher?: string;
 }
 
 const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({

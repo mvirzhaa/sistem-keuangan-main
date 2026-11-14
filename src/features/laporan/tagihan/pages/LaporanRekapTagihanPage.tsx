@@ -23,6 +23,7 @@ import {
   exportRekapToPdf,
   exportRekapToExcel,
 } from "../utils/exportLaporan";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanRekapTagihanPage() {
   document.title = "Laporan Rekap Tagihan - Sistem Informasi Keuangan UIKA";
@@ -48,6 +49,7 @@ export default function LaporanRekapTagihanPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [rekapData, setRekapData] = useState<RekapRowData[]>([]);
 
   // Format currency helper
   const formatRupiah = (num: number) => {
@@ -58,114 +60,27 @@ export default function LaporanRekapTagihanPage() {
     }).format(num);
   };
 
-  // Mock data rekapitulasi tagihan per program studi (12 kolom sesuai Gambar 1)
-  const mockRekapData: RekapRowData[] = [
-    {
-      no: 1,
-      kodeProdi: "55201",
-      prodi: "S1 - Teknik Informatika",
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "UKT"
-          : selectedJenisTagihan,
-      nominal: 2025000000,
-      potongan: 125000000,
-      denda: 0,
-      totalTagihan: 1900000000,
-      bayar: 1650000000,
-      sisa: 250000000,
-      jumlahTagihan: 450,
-      jumlahLunas: 380,
-    },
-    {
-      no: 2,
-      kodeProdi: "57201",
-      prodi: "S1 - Sistem Informasi",
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "UKT"
-          : selectedJenisTagihan,
-      nominal: 1440000000,
-      potongan: 90000000,
-      denda: 0,
-      totalTagihan: 1350000000,
-      bayar: 1150000000,
-      sisa: 200000000,
-      jumlahTagihan: 320,
-      jumlahLunas: 260,
-    },
-    {
-      no: 3,
-      kodeProdi: "61201",
-      prodi: "S1 - Manajemen",
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "UKT"
-          : selectedJenisTagihan,
-      nominal: 2700000000,
-      potongan: 180000000,
-      denda: 0,
-      totalTagihan: 2520000000,
-      bayar: 2200000000,
-      sisa: 320000000,
-      jumlahTagihan: 600,
-      jumlahLunas: 510,
-    },
-    {
-      no: 4,
-      kodeProdi: "62201",
-      prodi: "S1 - Akuntansi",
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "UKT"
-          : selectedJenisTagihan,
-      nominal: 1260000000,
-      potongan: 60000000,
-      denda: 0,
-      totalTagihan: 1200000000,
-      bayar: 980000000,
-      sisa: 220000000,
-      jumlahTagihan: 280,
-      jumlahLunas: 220,
-    },
-    {
-      no: 5,
-      kodeProdi: "74201",
-      prodi: "S1 - Ilmu Hukum",
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "UKT"
-          : selectedJenisTagihan,
-      nominal: 1575000000,
-      potongan: 75000000,
-      denda: 0,
-      totalTagihan: 1500000000,
-      bayar: 1200000000,
-      sisa: 300000000,
-      jumlahTagihan: 350,
-      jumlahLunas: 280,
-    },
-    {
-      no: 6,
-      kodeProdi: "86201",
-      prodi: "S1 - Pendidikan Agama Islam",
-      jenisTagihan:
-        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
-          ? "UKT"
-          : selectedJenisTagihan,
-      nominal: 1680000000,
-      potongan: 140000000,
-      denda: 0,
-      totalTagihan: 1540000000,
-      bayar: 1350000000,
-      sisa: 190000000,
-      jumlahTagihan: 420,
-      jumlahLunas: 350,
-    },
-  ];
+  // Ambil data rekap tagihan terfilter dari service layer
+  const fetchRekapData = async (): Promise<RekapRowData[]> => {
+    const res = await laporanApi.getLaporanRekapTagihan({
+      tahunAkademik,
+      selectedProdi,
+      selectedJenisTagihan,
+      tglCutOff,
+      periodeMasuk,
+      jalurPendaftaran,
+      gelombang,
+      sistemKuliah,
+      selectedPenerima,
+    });
+    const rows = res.data ?? [];
+    setRekapData(rows);
+    return rows;
+  };
 
   // Handler Tampilkan Preview
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
+    await fetchRekapData();
     setShowPreview(true);
     setTimeout(() => {
       document.getElementById("rekap-preview-section")?.scrollIntoView({
@@ -176,6 +91,7 @@ export default function LaporanRekapTagihanPage() {
 
   // Handler Lihat di Tab Baru & Auto Download sesuai format
   const handleLihatTabBaru = async () => {
+    const rows = await fetchRekapData();
     const formattedTahun = tahunAkademik === "-- Semua --" ? "" : tahunAkademik;
     const formattedJenis =
       selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
@@ -191,7 +107,7 @@ export default function LaporanRekapTagihanPage() {
         selectedProdi,
         selectedJenisTagihan: formattedJenis,
         selectedPenerima: formattedPenerima,
-        rekapData: mockRekapData,
+        rekapData: rows,
         formatRupiah,
       });
       return;
@@ -204,7 +120,7 @@ export default function LaporanRekapTagihanPage() {
         selectedProdi,
         selectedJenisTagihan: formattedJenis,
         selectedPenerima: formattedPenerima,
-        rekapData: mockRekapData,
+        rekapData: rows,
       });
       return;
     }
@@ -226,7 +142,7 @@ export default function LaporanRekapTagihanPage() {
       sistemKuliah:
         sistemKuliah === "-- Pilih Sistem Kuliah --" ? "" : sistemKuliah,
       selectedPenerima: formattedPenerima,
-      rekapData: mockRekapData,
+      rekapData: rows,
       formatRupiah,
     });
 
@@ -398,7 +314,7 @@ export default function LaporanRekapTagihanPage() {
           tahunAkademik={tahunAkademik === "-- Semua --" ? "" : tahunAkademik}
           selectedProdi={selectedProdi}
           selectedFormat={selectedFormat}
-          rekapData={mockRekapData}
+          rekapData={rekapData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}

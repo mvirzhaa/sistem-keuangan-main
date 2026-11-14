@@ -29,6 +29,7 @@ import {
   exportPivotToPdf,
   exportPivotToExcel,
 } from "../utils/exportLaporan";
+import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanPivotTagihanPage() {
   document.title = "Laporan Pivot Tagihan - Sistem Informasi Keuangan UIKA";
@@ -53,6 +54,7 @@ export default function LaporanPivotTagihanPage() {
 
   // Preview State
   const [showPreview, setShowPreview] = useState(false);
+  const [pivotData, setPivotData] = useState<PivotRowData[]>([]);
 
   // Ref untuk accessibility fokus label Periode Tagihan
   const periodeSelectRef = useRef<PeriodeAkademikSelectRef>(null);
@@ -99,70 +101,24 @@ export default function LaporanPivotTagihanPage() {
     }).format(num);
   };
 
-  // Mock data pivot tagihan (9 kolom sesuai Gambar 3)
-  const getMockPivotData = (): PivotRowData[] => {
-    return [
-      {
-        no: 1,
-        namaMahasiswa: "ZIYAD RAIS",
-        jumlahTagihan: 2,
-        nominalTagihan: 4500000,
-        denda: 0,
-        potongan: 0,
-        totalTagihan: 4500000,
-        nominalBayar: 4500000,
-        sisaTagihan: 0,
-      },
-      {
-        no: 2,
-        namaMahasiswa: "ANNISA AGUSTIN",
-        jumlahTagihan: 1,
-        nominalTagihan: 3200000,
-        denda: 25000,
-        potongan: 500000,
-        totalTagihan: 2725000,
-        nominalBayar: 2225000,
-        sisaTagihan: 500000,
-      },
-      {
-        no: 3,
-        namaMahasiswa: "MUHAMMAD JABAR",
-        jumlahTagihan: 3,
-        nominalTagihan: 2500000,
-        denda: 50000,
-        potongan: 0,
-        totalTagihan: 2550000,
-        nominalBayar: 1050000,
-        sisaTagihan: 1500000,
-      },
-      {
-        no: 4,
-        namaMahasiswa: "AHID MUHAMMAD RIDWAN",
-        jumlahTagihan: 1,
-        nominalTagihan: 5000000,
-        denda: 100000,
-        potongan: 0,
-        totalTagihan: 5100000,
-        nominalBayar: 100000,
-        sisaTagihan: 5000000,
-      },
-      {
-        no: 5,
-        namaMahasiswa: "FATHUR RAHMAN",
-        jumlahTagihan: 1,
-        nominalTagihan: 750000,
-        denda: 0,
-        potongan: 0,
-        totalTagihan: 750000,
-        nominalBayar: 0,
-        sisaTagihan: 750000,
-      },
-    ];
+  // Ambil data pivot tagihan terfilter dari service layer
+  const fetchPivotData = async (): Promise<PivotRowData[]> => {
+    const res = await laporanApi.getLaporanPivotTagihan({
+      selectedPeriods,
+      unitKerja,
+      selectedJenisTagihan,
+      tglCutOff,
+      selectedPenerima,
+    });
+    const rows = res.data ?? [];
+    setPivotData(rows);
+    return rows;
   };
 
   // Handler Tampilkan Preview
-  const handleTampilkan = () => {
+  const handleTampilkan = async () => {
     if (!validateForm()) return;
+    await fetchPivotData();
     setShowPreview(true);
     setTimeout(() => {
       document.getElementById("pivot-preview-section")?.scrollIntoView({
@@ -174,6 +130,7 @@ export default function LaporanPivotTagihanPage() {
   // Handler Lihat di Tab Baru & Auto Download sesuai format
   const handleLihatTabBaru = async () => {
     if (!validateForm()) return;
+    const rows = await fetchPivotData();
 
     const formattedJenis =
       selectedJenisTagihan === "-- Pilih Jenis tagihan --"
@@ -191,7 +148,7 @@ export default function LaporanPivotTagihanPage() {
         tglCutOff,
         penerima: formattedPenerima,
         kolomPivot: kolomPivot || "Program Studi",
-        pivotData: getMockPivotData(),
+        pivotData: rows,
         formatRupiah,
       });
       return;
@@ -206,7 +163,7 @@ export default function LaporanPivotTagihanPage() {
         tglCutOff,
         penerima: formattedPenerima,
         kolomPivot: kolomPivot || "Program Studi",
-        pivotData: getMockPivotData(),
+        pivotData: rows,
       });
       return;
     }
@@ -220,7 +177,7 @@ export default function LaporanPivotTagihanPage() {
       tglCutOff,
       penerima: formattedPenerima,
       kolomPivot,
-      pivotData: getMockPivotData(),
+      pivotData: rows,
       formatRupiah,
     });
 
@@ -395,7 +352,7 @@ export default function LaporanPivotTagihanPage() {
           unitKerja={unitKerja}
           selectedFormat={selectedFormat}
           kolomPivot={kolomPivot || "Program Studi"}
-          pivotData={getMockPivotData()}
+          pivotData={pivotData}
           formatRupiah={formatRupiah}
           onLihatTabBaru={handleLihatTabBaru}
           onCetakFormat={handleLihatTabBaru}
