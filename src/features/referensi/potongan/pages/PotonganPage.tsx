@@ -94,7 +94,11 @@ export default function PotonganPage() {
 
     const query = appliedSearchQuery.trim().toLowerCase();
     if (query) {
-      if (searchCategory === "Nama Beasiswa" || searchCategory === "Nama") {
+      if (
+        searchCategory === "Nama Beasiswa" ||
+        searchCategory === "Nama Potongan" ||
+        searchCategory === "Nama"
+      ) {
         result = result.filter((item) =>
           item.namaBeasiswa.toLowerCase().includes(query),
         );
@@ -189,17 +193,23 @@ export default function PotonganPage() {
         />
       </div>
 
-      <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 p-4 mt-4">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 p-4 mt-4">
         <div className="flex flex-col sm:flex-row space-y-2 justify-between items-stretch sm:items-center">
           {/* Search toolbar */}
           <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 mb-4 sm:mb-0 items-stretch sm:items-center">
             <Dropdown
-              options={["-- Semua --", "Nama Beasiswa", "Tipe Potongan"]}
+              options={[
+                "-- Semua --",
+                appliedFilter.jenisPotongan === "Beasiswa"
+                  ? "Nama Beasiswa"
+                  : "Nama Potongan",
+                "Tipe Potongan",
+              ]}
               value={searchCategory}
               onChange={(value) => setSearchCategory(value)}
               className="mr-2 text-xs min-w-[130px]"
             />
-            <div className="flex space-x-1 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Potongan"
                 value={searchQuery}
@@ -210,19 +220,20 @@ export default function PotonganPage() {
                   }
                 }}
                 className="w-full sm:w-80"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
                 icon={<IoMdSearch size={18} />}
                 variant="success"
                 onClick={handleSearch}
-                className="cursor-pointer"
+                className="rounded-none"
                 title="Cari"
               />
               <IconButton
                 icon={<IoMdRefresh size={18} />}
-                variant="info"
+                variant="primary"
                 onClick={handleReset}
-                className="cursor-pointer"
+                className="rounded-l-none rounded-r"
                 title="Reset / Refresh"
               />
             </div>
@@ -265,6 +276,7 @@ export default function PotonganPage() {
         <div className="mt-4">
           <PotonganTable
             data={filteredData}
+            jenisPotongan={appliedFilter.jenisPotongan}
             selectable={true}
             onSelectionChange={(items) => setSelectedItems(items)}
             onViewDetail={handleViewDetail}

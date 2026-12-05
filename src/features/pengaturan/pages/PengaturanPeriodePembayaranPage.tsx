@@ -42,7 +42,7 @@ export default function PengaturanPeriodePembayaranPage() {
       <div>
         <InformationCard />
       </div>
-      <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 px-4 py-4 mt-4">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 px-4 py-4 mt-4">
         <div className="flex flex-col sm:flex-row space-x-8 mb-4">
           <Dropdown
             options={["-- Semua --", "Kode", "Nama Periode"]}
@@ -51,23 +51,26 @@ export default function PengaturanPeriodePembayaranPage() {
             onChange={(val) => setFilterField(val)}
             className="mr-4 mb-2 sm:mb-0 w-40 text-xs"
           />
-          <div className="flex space-x-0.5 items-center">
+          <div className="flex items-center">
             <TextField
               placeholder="Cari Pengaturan Periode"
               className="w-full sm:w-80"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               value={searchQuery}
               onChange={(val) => setSearchQuery(val)}
               onEnter={handleSearch}
             />
             <IconButton
-              icon={<IoMdSearch />}
+              icon={<IoMdSearch size={18} />}
               variant="success"
+              className="rounded-none"
               onClick={handleSearch}
               title="Cari"
             />
             <IconButton
-              icon={<IoMdRefresh />}
-              variant="info"
+              icon={<IoMdRefresh size={18} />}
+              variant="primary"
+              className="rounded-l-none rounded-r"
               onClick={handleReset}
               title="Reset"
             />

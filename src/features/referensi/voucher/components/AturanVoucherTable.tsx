@@ -1,12 +1,17 @@
 import React, { useState } from "react";
 import { IoPencil, IoTrash } from "react-icons/io5";
-import { IoMdSave, IoMdClose } from "react-icons/io";
+import { IoMdSave, IoMdRefresh } from "react-icons/io";
 import ListTable, {
   type Column,
 } from "../../../../components/tables/ListTable";
 import TextField from "../../../../components/inputs/TextField";
 import Dropdown from "../../../../components/inputs/Dropdown";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../../components/modal/InformasiModal";
+import {
+  formatIntegerID,
+  parseIntegerInput,
+} from "../../../../common/helpers/currencyInput";
 
 interface AturanVoucher {
   id: string;
@@ -31,8 +36,11 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
     { id: "1", jenisAkun: "Formulir", maksimalNominal: 300000.0 },
   ]);
 
-  // Modal confirmation state
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  // Info & confirmation modal state
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    "add" | "edit" | "delete" | null
+  >(null);
   const [itemToDeleteId, setItemToDeleteId] = useState<string | null>(null);
 
   // Form data for adding new aturan voucher
@@ -42,13 +50,16 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
     jenisAkun: "",
     maksimalNominal: 0,
   });
+  const [addError, setAddError] = useState(false);
 
   // For editing existing rows
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [editFormData, setEditFormData] = useState<Partial<AturanVoucher>>({});
+  const [editError, setEditError] = useState(false);
 
   // Sample options for jenis akun dropdown
   const jenisAkunOptions = [
+    "-- Pilih Jenis Akun --",
     "Formulir",
     "SPP",
     "SKS",
@@ -62,16 +73,24 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
   const handleNewInputChange = (field: keyof AturanVoucher, value: any) => {
     setNewAturanVoucher((prev) => ({
       ...prev,
-      [field]: field === "maksimalNominal" ? parseFloat(value) : value,
+      [field]:
+        field === "maksimalNominal"
+          ? parseIntegerInput(String(value))
+          : value,
     }));
+    if (addError) setAddError(false);
   };
 
   // Handle input changes for editing aturan voucher
   const handleEditInputChange = (field: keyof AturanVoucher, value: any) => {
     setEditFormData((prev) => ({
       ...prev,
-      [field]: field === "maksimalNominal" ? parseFloat(value) : value,
+      [field]:
+        field === "maksimalNominal"
+          ? parseIntegerInput(String(value))
+          : value,
     }));
+    if (editError) setEditError(false);
   };
 
   // Format currency
@@ -84,26 +103,19 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
 
   // Handle save for new aturan voucher
   const handleSaveNew = () => {
-    if (newAturanVoucher.jenisAkun) {
-      // Add new aturan voucher
-      setAturanVoucherData((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}`,
-          jenisAkun: newAturanVoucher.jenisAkun || "",
-          maksimalNominal: newAturanVoucher.maksimalNominal || 0,
-        },
-      ]);
+    const jenisValid =
+      Boolean(newAturanVoucher.jenisAkun?.trim()) &&
+      !newAturanVoucher.jenisAkun?.startsWith("-- Pilih");
+    const nominalValid = (newAturanVoucher.maksimalNominal ?? 0) > 0;
 
-      // Reset form
-      setNewAturanVoucher({
-        jenisAkun: "",
-        maksimalNominal: 0,
-      });
-
-      // Close form
-      if (onAddClose) onAddClose();
+    if (!jenisValid || !nominalValid) {
+      setAddError(true);
+      setIsInfoModalOpen(true);
+      return;
     }
+
+    setAddError(false);
+    setConfirmAction("add");
   };
 
   // Handle cancel for new aturan voucher
@@ -112,6 +124,7 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
       jenisAkun: "",
       maksimalNominal: 0,
     });
+    setAddError(false);
 
     if (onAddClose) onAddClose();
   };
@@ -119,6 +132,7 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
   // Start editing a row
   const handleStartEdit = (item: AturanVoucher) => {
     setEditingRowId(item.id);
+    setEditError(false);
     setEditFormData({
       jenisAkun: item.jenisAkun,
       maksimalNominal: item.maksimalNominal,
@@ -127,7 +141,53 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
 
   // Save edited data
   const handleSaveEdit = () => {
-    if (editingRowId) {
+    if (!editingRowId) return;
+    const jenisValid =
+      Boolean(editFormData.jenisAkun?.trim()) &&
+      !editFormData.jenisAkun?.startsWith("-- Pilih");
+    const nominalValid = (editFormData.maksimalNominal ?? 0) > 0;
+
+    if (!jenisValid || !nominalValid) {
+      setEditError(true);
+      setIsInfoModalOpen(true);
+      return;
+    }
+
+    setEditError(false);
+    setConfirmAction("edit");
+  };
+
+  // Cancel editing
+  const handleCancelEdit = () => {
+    setEditingRowId(null);
+    setEditFormData({});
+    setEditError(false);
+  };
+
+  // Handle delete trigger
+  const handleDelete = (id: string) => {
+    setItemToDeleteId(id);
+    setConfirmAction("delete");
+  };
+
+  // Confirm add / edit / delete
+  const handleConfirmModal = () => {
+    if (confirmAction === "add") {
+      setAturanVoucherData((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}`,
+          jenisAkun: newAturanVoucher.jenisAkun || "",
+          maksimalNominal: newAturanVoucher.maksimalNominal || 0,
+        },
+      ]);
+      setNewAturanVoucher({
+        jenisAkun: "",
+        maksimalNominal: 0,
+      });
+      setAddError(false);
+      if (onAddClose) onAddClose();
+    } else if (confirmAction === "edit" && editingRowId) {
       setAturanVoucherData((prev) =>
         prev.map((item) =>
           item.id === editingRowId
@@ -144,28 +204,14 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
       );
       setEditingRowId(null);
       setEditFormData({});
+      setEditError(false);
+    } else if (confirmAction === "delete" && itemToDeleteId) {
+      setAturanVoucherData((prev) =>
+        prev.filter((item) => item.id !== itemToDeleteId),
+      );
+      setItemToDeleteId(null);
     }
-  };
-
-  // Cancel editing
-  const handleCancelEdit = () => {
-    setEditingRowId(null);
-    setEditFormData({});
-  };
-
-  // Handle delete trigger
-  const handleDelete = (id: string) => {
-    setItemToDeleteId(id);
-    setIsDeleteModalOpen(true);
-  };
-
-  // Confirm delete
-  const handleConfirmDelete = () => {
-    if (itemToDeleteId) {
-      setAturanVoucherData((prev) => prev.filter((item) => item.id !== itemToDeleteId));
-    }
-    setIsDeleteModalOpen(false);
-    setItemToDeleteId(null);
+    setConfirmAction(null);
   };
 
   // Prepare data for ListTable
@@ -192,23 +238,36 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
       width: "40%",
       render: (item) => {
         if (item.isAddForm) {
+          const jenisInvalid =
+            addError &&
+            (!newAturanVoucher.jenisAkun?.trim() ||
+              newAturanVoucher.jenisAkun.startsWith("-- Pilih"));
           return (
             <Dropdown
               options={jenisAkunOptions}
-              defaultValue={newAturanVoucher.jenisAkun || ""}
+              value={newAturanVoucher.jenisAkun || "-- Pilih Jenis Akun --"}
+              defaultValue={
+                newAturanVoucher.jenisAkun || "-- Pilih Jenis Akun --"
+              }
               onChange={(value) => handleNewInputChange("jenisAkun", value)}
-              placeholder="Pilih jenis akun"
+              error={jenisInvalid}
               className="w-full text-xs"
             />
           );
         }
 
         if (item.id === editingRowId) {
+          const jenisInvalid =
+            editError &&
+            (!editFormData.jenisAkun?.trim() ||
+              editFormData.jenisAkun.startsWith("-- Pilih"));
           return (
             <Dropdown
               options={jenisAkunOptions}
-              defaultValue={editFormData.jenisAkun || ""}
+              value={editFormData.jenisAkun || "-- Pilih Jenis Akun --"}
+              defaultValue={editFormData.jenisAkun || "-- Pilih Jenis Akun --"}
               onChange={(value) => handleEditInputChange("jenisAkun", value)}
+              error={jenisInvalid}
               className="w-full text-xs"
             />
           );
@@ -226,10 +285,19 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
         if (item.isAddForm) {
           return (
             <TextField
-              value={newAturanVoucher.maksimalNominal?.toString() || "0"}
+              value={
+                (newAturanVoucher.maksimalNominal ?? 0) > 0
+                  ? formatIntegerID(newAturanVoucher.maksimalNominal ?? 0)
+                  : ""
+              }
               onChange={(e) => handleNewInputChange("maksimalNominal", e)}
               placeholder="0"
-              className="w-full text-xs text-right"
+              className="w-full text-xs"
+              inputClassName={`text-right ${
+                addError && (newAturanVoucher.maksimalNominal ?? 0) <= 0
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }`}
             />
           );
         }
@@ -237,9 +305,19 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
         if (item.id === editingRowId) {
           return (
             <TextField
-              value={editFormData.maksimalNominal?.toString() || "0"}
+              value={
+                (editFormData.maksimalNominal ?? 0) > 0
+                  ? formatIntegerID(editFormData.maksimalNominal ?? 0)
+                  : ""
+              }
               onChange={(e) => handleEditInputChange("maksimalNominal", e)}
-              className="w-full text-xs text-right"
+              placeholder="0"
+              className="w-full text-xs"
+              inputClassName={`text-right ${
+                editError && (editFormData.maksimalNominal ?? 0) <= 0
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }`}
             />
           );
         }
@@ -257,18 +335,20 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
           return (
             <div className="flex justify-center space-x-1">
               <button
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+                type="button"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer transition-colors"
                 title="Simpan"
                 onClick={handleSaveNew}
               >
                 <IoMdSave size={16} />
               </button>
               <button
-                className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+                type="button"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelNew}
               >
-                <IoMdClose size={16} />
+                <IoMdRefresh size={16} />
               </button>
             </div>
           );
@@ -278,18 +358,20 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
           return (
             <div className="flex justify-center space-x-1">
               <button
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+                type="button"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer transition-colors"
                 title="Simpan"
                 onClick={handleSaveEdit}
               >
                 <IoMdSave size={16} />
               </button>
               <button
-                className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+                type="button"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelEdit}
               >
-                <IoMdClose size={16} />
+                <IoMdRefresh size={16} />
               </button>
             </div>
           );
@@ -298,14 +380,16 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
         return (
           <div className="flex justify-center space-x-1">
             <button
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+              type="button"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
               title="Edit"
               onClick={() => handleStartEdit(item)}
             >
               <IoPencil size={16} />
             </button>
             <button
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+              type="button"
+              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
               title="Hapus"
               onClick={() => handleDelete(item.id)}
             >
@@ -335,15 +419,27 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
         />
       </div>
 
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
       <KonfirmasiModal
-        isOpen={isDeleteModalOpen}
+        isOpen={confirmAction !== null}
         onClose={() => {
-          setIsDeleteModalOpen(false);
+          setConfirmAction(null);
           setItemToDeleteId(null);
         }}
-        onConfirm={handleConfirmDelete}
+        onConfirm={handleConfirmModal}
         title="Konfirmasi"
-        message="Apakah anda yakin akan menghapus data ini?"
+        message={
+          confirmAction === "delete"
+            ? "Apakah anda yakin akan menghapus data ini?"
+            : "Apakah anda yakin akan menyimpan data ini?"
+        }
         cancelText="Batalkan"
         confirmText="Ya, Yakin"
       />

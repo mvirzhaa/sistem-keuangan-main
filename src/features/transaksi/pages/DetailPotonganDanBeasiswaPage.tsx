@@ -18,6 +18,11 @@ import transaksiApi, {
 } from "../services/transaksi.api";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import InformasiModal from "../../../components/modal/InformasiModal";
+import {
+  formatIntegerID,
+  formatLiveIntegerInput,
+  parseIntegerInput,
+} from "../../../common/helpers/currencyInput";
 
 type MonitoringTableRow =
   | {
@@ -81,7 +86,7 @@ export default function DetailPotonganDanBeasiswaPage() {
       const res = await transaksiApi.getPotonganDanBeasiswaById(paramId);
       if (res && res.data) {
         setDetail(res.data);
-        setNominalInput(String(res.data.nominal ?? 0));
+        setNominalInput(formatIntegerID(res.data.nominal ?? 0));
       } else {
         setDetail(null);
       }
@@ -300,21 +305,21 @@ export default function DetailPotonganDanBeasiswaPage() {
 
   const handleOpenEdit = () => {
     if (!detail) return;
-    setNominalInput(String(detail.nominal ?? 0));
+    setNominalInput(formatIntegerID(detail.nominal ?? 0));
     setNominalError(false);
     setIsEditMode(true);
   };
 
   const handleCancelEdit = () => {
     if (detail) {
-      setNominalInput(String(detail.nominal ?? 0));
+      setNominalInput(formatIntegerID(detail.nominal ?? 0));
     }
     setNominalError(false);
     setIsEditMode(false);
   };
 
   const handleRequestSave = () => {
-    const parsed = Number(nominalInput);
+    const parsed = parseIntegerInput(nominalInput);
     if (nominalInput.trim() === "" || isNaN(parsed) || parsed <= 0) {
       setNominalError(true);
       setIsInfoModalOpen(true);
@@ -326,7 +331,7 @@ export default function DetailPotonganDanBeasiswaPage() {
 
   const handleConfirmSave = async () => {
     if (!detail) return;
-    const newNominal = Number(nominalInput) || 0;
+    const newNominal = parseIntegerInput(nominalInput);
     setActionLoading(true);
     try {
       await transaksiApi.updatePotonganDanBeasiswa(detail.id, {
@@ -378,7 +383,7 @@ export default function DetailPotonganDanBeasiswaPage() {
       </div>
 
       {/* Main Container */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-4 border-t-[#10ac84] p-5 sm:p-6">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-5 sm:p-6">
         {/* Top Action Bar */}
         <div className="flex flex-wrap justify-end gap-2 pb-4 mb-5 border-b border-gray-100">
           <button
@@ -516,12 +521,18 @@ export default function DetailPotonganDanBeasiswaPage() {
                     value={
                       isEditMode ? (
                         <input
-                          type="number"
+                          type="text"
+                          inputMode="numeric"
                           value={nominalInput}
                           onChange={(e) => {
-                            setNominalInput(e.target.value);
-                            if (Number(e.target.value) > 0) setNominalError(false);
+                            const { formatted, numeric } = formatLiveIntegerInput(
+                              e.target.value,
+                              { allowEmpty: true },
+                            );
+                            setNominalInput(formatted);
+                            if (numeric > 0) setNominalError(false);
                           }}
+                          placeholder="0"
                           className={`w-full border ${
                             nominalError
                               ? "border-red-500 ring-1 ring-red-500"
@@ -542,8 +553,9 @@ export default function DetailPotonganDanBeasiswaPage() {
                     value={formatCurrency(
                       Math.max(
                         0,
-                        (isEditMode ? Number(nominalInput) || 0 : detail.nominal || 0) -
-                          (detail.digunakan || 0)
+                        (isEditMode
+                          ? parseIntegerInput(nominalInput)
+                          : detail.nominal || 0) - (detail.digunakan || 0)
                       )
                     )}
                   />

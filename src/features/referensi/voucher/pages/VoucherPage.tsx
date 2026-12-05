@@ -108,7 +108,7 @@ export default function VoucherPage() {
         <h1 className="text-2xl font-medium">Voucher</h1>
         <p className="text-sm text-gray-500 mb-1">Daftar Voucher</p>
       </div>
-      <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 p-4 mt-4">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 p-4 mt-4">
         <div className="flex flex-col sm:flex-row space-y-2 justify-between mb-4">
           <div className="flex flex-col sm:flex-row space-x-8">
             <Dropdown
@@ -117,23 +117,28 @@ export default function VoucherPage() {
               onChange={(value) => setSearchCategory(value)}
               className="mr-4 mb-2 sm:mb-0 w-40 sm:w-full text-xs"
             />
-            <div className="flex space-x-0.5 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Voucher"
                 value={searchTerm}
                 onChange={(value) => setSearchTerm(value)}
                 onEnter={handleSearch}
                 className="w-full sm:w-80"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
-                icon={<IoMdSearch />}
+                icon={<IoMdSearch size={18} />}
                 variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
+                title="Cari"
               />
               <IconButton
-                icon={<IoMdRefresh />}
-                variant="info"
+                icon={<IoMdRefresh size={18} />}
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleReset}
+                title="Reset"
               />
             </div>
           </div>

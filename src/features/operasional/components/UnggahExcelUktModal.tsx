@@ -95,7 +95,7 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
 
         {/* Form Input File */}
         <div className="flex flex-col sm:flex-row sm:items-center mb-6">
-          <label className="w-28 text-sm font-bold text-[#6284be] mb-1 sm:mb-0 shrink-0">
+          <label className="w-28 text-sm font-bold text-label mb-1 sm:mb-0 shrink-0">
             File Excel
           </label>
           <div className="flex-1">

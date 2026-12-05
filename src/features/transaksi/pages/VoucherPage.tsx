@@ -6,6 +6,7 @@ import FilterDataVoucherCard, {
 } from "../components/FilterDataVoucherCard";
 import TextField from "../../../components/inputs/TextField";
 import Dropdown from "../../../components/inputs/Dropdown";
+import IconButton from "../../../components/button/IconButton";
 import VoucherTable, { type VoucherData } from "../components/VoucherTable";
 import transaksiApi from "../services/transaksi.api";
 
@@ -187,7 +188,7 @@ export default function VoucherPage() {
       </div>
 
       {/* Main Container Card dengan background putih (Bottom) */}
-      <div className="w-full bg-white shadow-lg rounded-md border-t-green-800 border-t-4 p-5 mt-4">
+      <div className="w-full bg-white shadow-lg rounded-md border-t-2 border-t-green-800 p-5 mt-4">
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 items-stretch sm:items-center justify-between mb-4">
           <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 items-stretch sm:items-center">
@@ -201,30 +202,29 @@ export default function VoucherPage() {
             />
 
             {/* Search Input & Action Buttons */}
-            <div className="flex space-x-1 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Penerima Voucher"
                 value={searchInput}
                 onChange={(val) => setSearchInput(val)}
                 onEnter={handleSearch}
                 className="w-full sm:w-80 text-xs"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
-              <button
-                type="button"
+              <IconButton
+                icon={<IoMdSearch size={18} />}
+                variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
-                className="p-2 bg-[#00a65a] hover:bg-[#008d4c] text-white rounded cursor-pointer transition-colors shrink-0"
                 title="Cari"
-              >
-                <IoMdSearch className="text-base" />
-              </button>
-              <button
-                type="button"
+              />
+              <IconButton
+                icon={<IoMdRefresh size={18} />}
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleReset}
-                className="p-2 bg-[#00c0ef] hover:bg-[#00acd6] text-white rounded cursor-pointer transition-colors shrink-0"
                 title="Reset pencarian"
-              >
-                <IoMdRefresh className="text-base" />
-              </button>
+              />
             </div>
           </div>
         </div>

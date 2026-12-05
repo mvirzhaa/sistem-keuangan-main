@@ -14,8 +14,17 @@ import DetailTarifTagihanForm, {
   type DetailTarifTagihanFormData,
 } from "../components/DetailTarifTagihanForm";
 import TabNavigation from "../../../components/navigation/TabNavigation";
-import DistribusiTagihanPerSemesterTable from "../components/DistribusiTagihanPerSemesterTable";
+import DistribusiTagihanPerSemesterTable, {
+  createDefaultDistribusi,
+  type DistribusiSemesterItem,
+} from "../components/DistribusiTagihanPerSemesterTable";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../components/modal/InformasiModal";
+import {
+  formatCurrencyID,
+  parseCurrencyInput,
+  parseIntegerInput,
+} from "../../../common/helpers/currencyInput";
 import {
   tarifTagihanService,
   type TarifTagihanItem,
@@ -85,12 +94,22 @@ export default function DetailTarifTagihanPage() {
 
   // Form input state
   const [formData, setFormData] = useState<DetailTarifTagihanFormData>(initialFormData);
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof DetailTarifTagihanFormData, boolean>>
+  >({});
+
+  // Distribusi tagihan per semester state
+  const [distribusiData, setDistribusiData] = useState<DistribusiSemesterItem[]>(
+    () => createDefaultDistribusi(),
+  );
 
   // Search keyword inside detail page
   const [searchKeyword, setSearchKeyword] = useState("");
 
-  // Delete modal state
+  // Modal states
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [isSaveConfirmOpen, setIsSaveConfirmOpen] = useState(false);
 
   // Tab navigation
   const [activeTab, setActiveTab] = useState("aturan-cicilan");
@@ -102,8 +121,13 @@ export default function DetailTarifTagihanPage() {
 
   // Initialize from location state
   useEffect(() => {
-    if (location.state?.mode) {
-      setMode(location.state.mode);
+    const nextMode = location.state?.mode || "view";
+    setMode(nextMode);
+    setErrors({});
+    if (nextMode === "create") {
+      setFormData(initialFormData);
+      setDistribusiData(createDefaultDistribusi());
+      return;
     }
     if (location.state?.item || location.state?.headerInfo) {
       const resolved = resolveIncomingItem(location.state);
@@ -124,7 +148,9 @@ export default function DetailTarifTagihanPage() {
       jenisAkun: item.jenisAkun || "PRAKTIKUM PVDF",
       cicilan: item.cicilan || "Sekali Bayar",
       sksSemester: item.sksSemester ? item.sksSemester.toString() : "0",
-      nominalTarif: item.nominalTarif ? item.nominalTarif.toLocaleString("id-ID") : "",
+      nominalTarif: item.nominalTarif
+        ? formatCurrencyID(item.nominalTarif)
+        : "",
       frekuensiDenda: item.frekuensiDenda || "-- Pilih Frekuensi Denda --",
       nominalDenda: item.nominalDenda ? item.nominalDenda.toString() : "0,00",
       maxDenda: item.maxDenda ? item.maxDenda.toString() : "0,00",
@@ -136,28 +162,76 @@ export default function DetailTarifTagihanPage() {
       ...prev,
       [field]: value,
     }));
+    if (errors[field]) {
+      setErrors((prev) => ({
+        ...prev,
+        [field]: false,
+      }));
+    }
   };
 
   // Switch to Create Mode
   const handleStartCreate = () => {
     setFormData(initialFormData);
+    setDistribusiData(createDefaultDistribusi());
+    setErrors({});
     setMode("create");
   };
 
   // Switch to Edit Mode
   const handleStartEdit = () => {
     populateForm(currentItem);
+    setErrors({});
     setMode("edit");
   };
 
-  // Save changes
+  // Validate form and open confirmation modal
   const handleSave = () => {
-    // Parse numeric nominal
-    const cleanNominal = formData.nominalTarif
-      .toString()
-      .replace(/\./g, "")
-      .replace(/,/g, ".");
-    const parsedNominal = parseFloat(cleanNominal) || 0;
+    const newErrors: Partial<Record<keyof DetailTarifTagihanFormData, boolean>> = {};
+
+    const requiredFields: (keyof DetailTarifTagihanFormData)[] = [
+      "periodeMasuk",
+      "gelombang",
+      "sistemKuliah",
+      "jalurPendaftaran",
+      "programStudi",
+      "jenisAkun",
+      "cicilan",
+    ];
+
+    requiredFields.forEach((field) => {
+      const val = formData[field]?.trim() || "";
+      if (!val || val.includes("--")) {
+        newErrors[field] = true;
+      }
+    });
+
+    const parsedNominal = parseCurrencyInput(formData.nominalTarif);
+    const hasActiveDistribusi = distribusiData.some(
+      (row) => row.aktif && parseIntegerInput(row.nominal) > 0,
+    );
+
+    if (parsedNominal <= 0 && !hasActiveDistribusi) {
+      newErrors.nominalTarif = true;
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setIsInfoModalOpen(true);
+      return;
+    }
+
+    setErrors({});
+    setIsSaveConfirmOpen(true);
+  };
+
+  // Confirmed save
+  const handleConfirmSave = () => {
+    const parsedNominal = parseCurrencyInput(formData.nominalTarif);
+    const activeDistribusiNominal = distribusiData.reduce(
+      (sum, row) => (row.aktif ? sum + parseIntegerInput(row.nominal) : sum),
+      0,
+    );
 
     const toSave: Partial<TarifTagihanItem> & { id?: string } = {
       ...(mode === "edit" ? { id: currentItem.id } : {}),
@@ -169,7 +243,7 @@ export default function DetailTarifTagihanPage() {
       jenisAkun: formData.jenisAkun,
       cicilan: formData.cicilan,
       sksSemester: formData.sksSemester,
-      nominalTarif: parsedNominal,
+      nominalTarif: parsedNominal > 0 ? parsedNominal : activeDistribusiNominal,
       frekuensiDenda: formData.frekuensiDenda,
       nominalDenda: formData.nominalDenda,
       maxDenda: formData.maxDenda,
@@ -177,7 +251,8 @@ export default function DetailTarifTagihanPage() {
 
     const saved = tarifTagihanService.save(toSave);
     setCurrentItem(saved);
-    setMode("view");
+    setIsSaveConfirmOpen(false);
+    navigate(ROUTES.TARIF.TAGIHAN);
   };
 
   // Confirm delete
@@ -222,35 +297,27 @@ export default function DetailTarifTagihanPage() {
 
       {/* Main Container */}
       <div
-        className="bg-white rounded-md shadow-md p-6 border-t-4 border-t-emerald-600"
+        className="bg-white rounded-md shadow-md p-6 border-t-2 border-t-green-800"
       >
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
           {/* Search Bar */}
-          <div className="flex space-x-1 items-center w-full sm:w-auto">
+          <div className="flex items-center w-full sm:w-auto">
             <TextField
               placeholder="Cari Tarif"
               value={searchKeyword}
               onChange={(val) => setSearchKeyword(val)}
               onEnter={handleSearch}
               className="w-full sm:w-80 text-sm"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
             />
-            {/* User requested: in form mode, icon search nya ijo. In view mode, matches image 2/3 (blue) */}
-            {mode === "view" ? (
-              <IconButton
-                icon={<IoMdSearch className="text-base" />}
-                className="bg-[#255799] hover:bg-[#1c457c] text-white p-2.5 rounded-md cursor-pointer transition-colors"
-                onClick={handleSearch}
-                title="Cari"
-              />
-            ) : (
-              <IconButton
-                icon={<IoMdSearch className="text-base" />}
-                variant="success"
-                onClick={handleSearch}
-                title="Cari"
-              />
-            )}
+            <IconButton
+              icon={<IoMdSearch size={18} />}
+              variant="success"
+              className="rounded-l-none rounded-r"
+              onClick={handleSearch}
+              title="Cari"
+            />
           </div>
 
           {/* Action Buttons Top Right */}
@@ -461,6 +528,7 @@ export default function DetailTarifTagihanPage() {
             <DetailTarifTagihanForm
               formData={formData}
               onChange={handleFormChange}
+              errors={errors}
             />
           </div>
         )}
@@ -495,9 +563,9 @@ export default function DetailTarifTagihanPage() {
                 </div>
                 <div>
                   <DistribusiTagihanPerSemesterTable
-                    onDataChange={(data) => {
-                      console.log("Distribusi tagihan updated:", data);
-                    }}
+                    data={distribusiData}
+                    onDataChange={setDistribusiData}
+                    readOnly={mode === "view"}
                   />
                 </div>
               </div>
@@ -505,6 +573,26 @@ export default function DetailTarifTagihanPage() {
           </div>
         </div>
       </div>
+
+      {/* Modal Informasi Validasi */}
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
+      {/* Modal Konfirmasi Simpan */}
+      <KonfirmasiModal
+        isOpen={isSaveConfirmOpen}
+        onClose={() => setIsSaveConfirmOpen(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+      />
 
       {/* Modal Konfirmasi Hapus (matches Image 4) */}
       <KonfirmasiModal

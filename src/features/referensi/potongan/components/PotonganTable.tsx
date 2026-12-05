@@ -21,6 +21,7 @@ export interface Potongan {
   periodeAwal: string;
   periodeAkhir: string;
   nominalBeasiswa: number;
+  persentase?: number | null;
   anggaran: number;
   jumlahPenerima: number;
   realisasi: number;
@@ -33,6 +34,54 @@ export interface Potongan {
 }
 
 export const defaultPotonganList: Potongan[] = [
+  {
+    id: "p1",
+    namaBeasiswa: "Potongan Alumni UIKA",
+    periodeAwal: "2025 Ganjil",
+    periodeAkhir: "2025 Genap",
+    nominalBeasiswa: 1500000,
+    persentase: null,
+    anggaran: 150000000,
+    jumlahPenerima: 12,
+    realisasi: 18000000,
+    memotongTagihan: true,
+    tipePotongan: "Potongan Rata",
+    metodePotongan: "Nominal",
+    rekanan: "Universitas Ibn Khaldun",
+    jenisPotongan: "Potongan",
+  },
+  {
+    id: "p2",
+    namaBeasiswa: "Potongan Keringanan UKT 25%",
+    periodeAwal: "2025 Ganjil",
+    periodeAkhir: "2025 Genap",
+    nominalBeasiswa: 0,
+    persentase: 25,
+    anggaran: 200000000,
+    jumlahPenerima: 18,
+    realisasi: 45000000,
+    memotongTagihan: true,
+    tipePotongan: "Persentase",
+    metodePotongan: "Persentase",
+    rekanan: "Universitas Ibn Khaldun",
+    jenisPotongan: "Potongan",
+  },
+  {
+    id: "p3",
+    namaBeasiswa: "Potongan Saudara Kandung",
+    periodeAwal: "2024 Ganjil",
+    periodeAkhir: "2025 Genap",
+    nominalBeasiswa: 1000000,
+    persentase: null,
+    anggaran: 100000000,
+    jumlahPenerima: 8,
+    realisasi: 8000000,
+    memotongTagihan: true,
+    tipePotongan: "Potongan Rata",
+    metodePotongan: "Nominal",
+    rekanan: "Universitas Ibn Khaldun",
+    jenisPotongan: "Potongan",
+  },
   {
     id: "1",
     namaBeasiswa: "ADiK Disabilitas 2022",
@@ -175,6 +224,7 @@ export function deleteMockPotongan(ids: string | string[]): Potongan[] {
 
 interface PotonganTableProps {
   data?: Potongan[];
+  jenisPotongan?: string;
   selectable?: boolean;
   onSelectionChange?: (selectedItems: Potongan[]) => void;
   onViewDetail?: (item: Potongan) => void;
@@ -183,6 +233,7 @@ interface PotonganTableProps {
 
 const PotonganTable: React.FC<PotonganTableProps> = ({
   data,
+  jenisPotongan = "Potongan",
   selectable = true,
   onSelectionChange,
   onViewDetail,
@@ -190,6 +241,7 @@ const PotonganTable: React.FC<PotonganTableProps> = ({
 }) => {
   const navigate = useNavigate();
   const currentData = data !== undefined ? data : potonganStore;
+  const isBeasiswa = jenisPotongan.toLowerCase() === "beasiswa";
 
   const formatCurrency = (value: number): string => {
     return value.toLocaleString("id-ID");
@@ -198,50 +250,65 @@ const PotonganTable: React.FC<PotonganTableProps> = ({
   const columns: Column<Potongan>[] = [
     {
       key: "namaBeasiswa",
-      header: "Nama Beasiswa",
-      width: "20%",
+      header: isBeasiswa ? "Nama Beasiswa" : "Nama Potongan",
+      width: "18%",
     },
     {
       key: "periodeAwal",
       header: "Periode Awal",
-      width: "10%",
+      width: "9%",
       render: (item) => item.periodeAwal,
     },
     {
       key: "periodeAkhir",
       header: "Periode Akhir",
-      width: "10%",
+      width: "9%",
       render: (item) => item.periodeAkhir,
     },
     {
       key: "nominalBeasiswa",
-      header: "Nominal Beasiswa",
+      header: isBeasiswa ? "Nominal Beasiswa" : "Nominal Potongan",
       width: "10%",
+      className: "text-right",
       render: (item) => formatCurrency(item.nominalBeasiswa),
+    },
+    {
+      key: "persentase",
+      header: isBeasiswa ? "Persentase Beasiswa" : "Persentase Potongan",
+      width: "9%",
+      className: "text-center",
+      render: (item) =>
+        item.persentase !== null &&
+        item.persentase !== undefined &&
+        item.persentase > 0
+          ? `${item.persentase}%`
+          : "-",
     },
     {
       key: "anggaran",
       header: "Anggaran",
       width: "10%",
+      className: "text-right",
       render: (item) => formatCurrency(item.anggaran),
     },
     {
       key: "jumlahPenerima",
       header: "Jumlah Penerima",
-      width: "8%",
+      width: "7%",
       className: "text-center",
       render: (item) => item.jumlahPenerima,
     },
     {
       key: "realisasi",
       header: "Realisasi",
-      width: "10%",
+      width: "9%",
+      className: "text-right",
       render: (item) => formatCurrency(item.realisasi),
     },
     {
       key: "memotongTagihan",
       header: "Memotong Tagihan?",
-      width: "10%",
+      width: "8%",
       className: "text-center",
       render: (item) => (
         <span
@@ -254,7 +321,7 @@ const PotonganTable: React.FC<PotonganTableProps> = ({
     {
       key: "tipePotongan",
       header: "Tipe Potongan",
-      width: "12%",
+      width: "11%",
       render: (item) => item.tipePotongan,
     },
     {

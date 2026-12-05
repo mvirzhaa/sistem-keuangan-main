@@ -138,6 +138,10 @@ export default function AkunTransaksiPage() {
     useState(false);
   const [itemToDelete, setItemToDelete] = useState<AkunTransaksi | null>(null);
   const [isAddingRow, setIsAddingRow] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [pendingSave, setPendingSave] = useState<
+    { type: "add" | "edit"; item: AkunTransaksi } | null
+  >(null);
 
   // Filter Card State
   const [activeFilters, setActiveFilters] =
@@ -201,12 +205,12 @@ export default function AkunTransaksiPage() {
 
   // Action: Tambah (Gambar 3)
   const handleTambahClick = () => {
-    setIsAddingRow((prev) => !prev);
+    setEditingId(null);
+    setIsAddingRow(true);
   };
 
   const handleSaveAdd = (newItem: AkunTransaksi) => {
-    setTableData((prev) => [newItem, ...prev]);
-    setIsAddingRow(false);
+    setPendingSave({ type: "add", item: newItem });
   };
 
   const handleCancelAdd = () => {
@@ -214,9 +218,28 @@ export default function AkunTransaksiPage() {
   };
 
   const handleUpdateItem = (updatedItem: AkunTransaksi) => {
-    setTableData((prev) =>
-      prev.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
-    );
+    setPendingSave({ type: "edit", item: updatedItem });
+  };
+
+  const handleConfirmSave = () => {
+    if (!pendingSave) return;
+    if (pendingSave.type === "add") {
+      setTableData((prev) => [pendingSave.item, ...prev]);
+      setIsAddingRow(false);
+    } else {
+      setTableData((prev) =>
+        prev.map((item) =>
+          item.id === pendingSave.item.id ? pendingSave.item : item,
+        ),
+      );
+      setEditingId(null);
+    }
+    setPendingSave(null);
+  };
+
+  const handleValidationError = () => {
+    setInfoModalMessage("Mohon mengisi isian yang bergaris merah");
+    setIsInfoModalOpen(true);
   };
 
   // Action: Hapus (Gambar 4 & Gambar 5)
@@ -312,7 +335,7 @@ export default function AkunTransaksiPage() {
         />
       </div>
 
-      <div className="bg-white container shadow-lg rounded border-t-green-800 border-t-4 p-4 mt-4">
+      <div className="bg-white container shadow-lg rounded border-t-2 border-t-green-800 p-4 mt-4">
         <div className="flex flex-col sm:flex-row space-y-2 justify-between mb-4">
           <div className="flex flex-col sm:flex-row space-x-0 sm:space-x-4 space-y-2 sm:space-y-0 items-start sm:items-center">
             <Dropdown
@@ -322,23 +345,26 @@ export default function AkunTransaksiPage() {
               onChange={(value) => setSearchCategory(value)}
               className="w-40 text-xs"
             />
-            <div className="flex space-x-0.5 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Akun Transaksi"
                 value={searchInput}
                 onChange={(value) => setSearchInput(value)}
                 onEnter={handleSearch}
                 className="w-full sm:w-80 text-xs"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
-                icon={<IoMdSearch />}
+                icon={<IoMdSearch size={18} />}
                 variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
                 title="Cari"
               />
               <IconButton
-                icon={<IoMdRefresh />}
-                variant="info"
+                icon={<IoMdRefresh size={18} />}
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleReset}
                 title="Reset Pencarian & Filter"
               />
@@ -378,10 +404,17 @@ export default function AkunTransaksiPage() {
             data={filteredData}
             onSelectionChange={setSelectedItems}
             isAdding={isAddingRow}
+            editingId={editingId}
+            onStartEdit={(id) => {
+              setIsAddingRow(false);
+              setEditingId(id);
+            }}
+            onCancelEdit={() => setEditingId(null)}
             onSaveAdd={handleSaveAdd}
             onCancelAdd={handleCancelAdd}
             onUpdateItem={handleUpdateItem}
             onDeleteItem={handleDeleteSingleItem}
+            onValidationError={handleValidationError}
           />
         </div>
       </div>
@@ -404,6 +437,17 @@ export default function AkunTransaksiPage() {
             ? selectedItems[0].jenisBiaya
             : "-- Pilih Jenis Biaya --"
         }
+      />
+
+      {/* Modal Konfirmasi Simpan */}
+      <KonfirmasiModal
+        isOpen={pendingSave !== null}
+        onClose={() => setPendingSave(null)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
       />
 
       {/* Modal Konfirmasi Hapus (Gambar 5) */}

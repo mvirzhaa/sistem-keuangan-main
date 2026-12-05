@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { IoChevronBack, IoPencil, IoSave } from "react-icons/io5";
+import { IoChevronBack, IoPencil, IoSave, IoInformationCircle } from "react-icons/io5";
 import { IoMdRefresh, IoMdSearch } from "react-icons/io";
-import { IoInformationCircle } from "react-icons/io5";
 import { ROUTES } from "../../../../common/routes/routes";
+import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 
 interface MetodePembayaranDetailData {
   noUrut: string;
@@ -60,18 +60,21 @@ export default function DetailPengaturanMetodePembayaranPage() {
     dokuPaymentLink: false,
   };
 
-  const [formData, setFormData] = useState<MetodePembayaranDetailData>(initialData);
-  const [savedData, setSavedData] = useState<MetodePembayaranDetailData>(initialData);
+  const [formData] = useState<MetodePembayaranDetailData>(initialData);
   const [isEdit, setIsEdit] = useState(false);
+  const [isConfirmSaveOpen, setIsConfirmSaveOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSave = () => {
-    setSavedData({ ...formData });
+    setIsConfirmSaveOpen(true);
+  };
+
+  const handleConfirmSave = () => {
+    setIsConfirmSaveOpen(false);
     setIsEdit(false);
   };
 
   const handleCancel = () => {
-    setFormData({ ...savedData });
     setIsEdit(false);
   };
 
@@ -88,7 +91,7 @@ export default function DetailPengaturanMetodePembayaranPage() {
       </div>
 
       {/* Main Container */}
-      <div className="bg-white rounded-md shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6">
+      <div className="bg-white rounded-md shadow-md border-t-2 border-t-green-800 p-5 sm:p-6">
         {/* Top Action Bar matching Gambar 2 and Gambar 3 */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
           {/* Search Input on Left */}
@@ -102,7 +105,7 @@ export default function DetailPengaturanMetodePembayaranPage() {
             />
             <button
               type="button"
-              className="bg-[#205295] hover:bg-[#183f73] text-white px-3.5 py-2 rounded-r flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 rounded-r flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title="Cari"
             >
               <IoMdSearch size={16} />
@@ -166,25 +169,14 @@ export default function DetailPengaturanMetodePembayaranPage() {
             {/* Left Column */}
             <div className="divide-y divide-gray-100">
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">No Urut</span>
+                <span className="w-48 font-bold text-blue-700">No Urut</span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.noUrut}
-                      onChange={(e) =>
-                        setFormData({ ...formData, noUrut: e.target.value })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full max-w-xs focus:outline-none focus:border-blue-500"
-                    />
-                  ) : (
-                    formData.noUrut || ""
-                  )}
+                  {formData.noUrut || ""}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">
+                <span className="w-48 font-bold text-blue-700">
                   Metode Pembayaran
                 </span>
                 <span className="flex-1 text-gray-800 font-normal">
@@ -193,21 +185,21 @@ export default function DetailPengaturanMetodePembayaranPage() {
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">Channel</span>
+                <span className="w-48 font-bold text-blue-700">Channel</span>
                 <span className="flex-1 text-gray-800 font-normal">
                   {formData.channel}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">ID Channel</span>
+                <span className="w-48 font-bold text-blue-700">ID Channel</span>
                 <span className="flex-1 text-gray-800 font-normal">
                   {formData.idChannel}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">
+                <span className="w-48 font-bold text-blue-700">
                   Jenis Pembayaran
                 </span>
                 <span className="flex-1 text-gray-800 font-normal">
@@ -216,61 +208,25 @@ export default function DetailPengaturanMetodePembayaranPage() {
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">
+                <span className="w-48 font-bold text-blue-700">
                   Jumlah Digit VA
                 </span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.jumlahDigitVA}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          jumlahDigitVA: e.target.value,
-                        })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full max-w-xs focus:outline-none focus:border-blue-500"
-                    />
-                  ) : (
-                    formData.jumlahDigitVA
-                  )}
+                  {formData.jumlahDigitVA}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">Prefix VA</span>
+                <span className="w-48 font-bold text-blue-700">Prefix VA</span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.prefixVA}
-                      onChange={(e) =>
-                        setFormData({ ...formData, prefixVA: e.target.value })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full max-w-xs focus:outline-none focus:border-blue-500"
-                    />
-                  ) : (
-                    formData.prefixVA || ""
-                  )}
+                  {formData.prefixVA || ""}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">Format</span>
+                <span className="w-48 font-bold text-blue-700">Format</span>
                 <span className="flex-1 text-gray-800 font-normal font-mono text-xs">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.format}
-                      onChange={(e) =>
-                        setFormData({ ...formData, format: e.target.value })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full focus:outline-none focus:border-blue-500 font-mono"
-                    />
-                  ) : (
-                    formData.format || ""
-                  )}
+                  {formData.format || ""}
                 </span>
               </div>
             </div>
@@ -278,128 +234,52 @@ export default function DetailPengaturanMetodePembayaranPage() {
             {/* Right Column */}
             <div className="divide-y divide-gray-100">
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">Link URL</span>
+                <span className="w-48 font-bold text-blue-700">Link URL</span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.linkUrl}
-                      onChange={(e) =>
-                        setFormData({ ...formData, linkUrl: e.target.value })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full max-w-xs focus:outline-none focus:border-blue-500"
-                    />
-                  ) : (
-                    formData.linkUrl || ""
-                  )}
+                  {formData.linkUrl || ""}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">
+                <span className="w-48 font-bold text-blue-700">
                   Nomor Rekening
                 </span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.nomorRekening}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          nomorRekening: e.target.value,
-                        })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full max-w-xs focus:outline-none focus:border-blue-500"
-                    />
-                  ) : (
-                    formData.nomorRekening || ""
-                  )}
+                  {formData.nomorRekening || ""}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">
+                <span className="w-48 font-bold text-blue-700">
                   Nama Pemilik Rekening
                 </span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.namaPemilikRekening}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          namaPemilikRekening: e.target.value,
-                        })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full max-w-xs focus:outline-none focus:border-blue-500"
-                    />
-                  ) : (
-                    formData.namaPemilikRekening || ""
-                  )}
+                  {formData.namaPemilikRekening || ""}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">
+                <span className="w-48 font-bold text-blue-700">
                   Nominal Maksimal
                 </span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.nominalMaksimal}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          nominalMaksimal: e.target.value,
-                        })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full max-w-xs focus:outline-none focus:border-blue-500"
-                    />
-                  ) : (
-                    formData.nominalMaksimal || ""
-                  )}
+                  {formData.nominalMaksimal || ""}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">Biaya Admin</span>
+                <span className="w-48 font-bold text-blue-700">Biaya Admin</span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="text"
-                      value={formData.biayaAdmin}
-                      onChange={(e) =>
-                        setFormData({ ...formData, biayaAdmin: e.target.value })
-                      }
-                      className="border border-gray-300 rounded px-2.5 py-1 text-xs w-full max-w-xs focus:outline-none focus:border-blue-500"
-                    />
-                  ) : (
-                    formData.biayaAdmin
-                  )}
+                  {formData.biayaAdmin}
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">
+                <span className="w-48 font-bold text-blue-700">
                   Status Edufin Aktif?
                 </span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="checkbox"
-                      checked={formData.statusEdufin}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          statusEdufin: e.target.checked,
-                        })
-                      }
-                      className="form-checkbox h-4 w-4 text-blue-600 rounded cursor-pointer"
-                    />
-                  ) : formData.statusEdufin ? (
+                  {formData.statusEdufin ? (
                     <span className="text-green-600 font-bold text-base leading-none">
                       ✓
                     </span>
@@ -412,23 +292,11 @@ export default function DetailPengaturanMetodePembayaranPage() {
               </div>
 
               <div className="py-2.5 flex items-center">
-                <span className="w-48 font-bold text-[#337ab7]">
+                <span className="w-48 font-bold text-blue-700">
                   Doku Payment Link?
                 </span>
                 <span className="flex-1 text-gray-800 font-normal">
-                  {isEdit ? (
-                    <input
-                      type="checkbox"
-                      checked={formData.dokuPaymentLink}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          dokuPaymentLink: e.target.checked,
-                        })
-                      }
-                      className="form-checkbox h-4 w-4 text-blue-600 rounded cursor-pointer"
-                    />
-                  ) : formData.dokuPaymentLink ? (
+                  {formData.dokuPaymentLink ? (
                     <span className="text-green-600 font-bold text-base leading-none">
                       ✓
                     </span>
@@ -469,6 +337,15 @@ export default function DetailPengaturanMetodePembayaranPage() {
           </div>
         </div>
       </div>
+      <KonfirmasiModal
+        isOpen={isConfirmSaveOpen}
+        onClose={() => setIsConfirmSaveOpen(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+      />
     </>
   );
 }

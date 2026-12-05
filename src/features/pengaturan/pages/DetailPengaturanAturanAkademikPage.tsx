@@ -11,6 +11,7 @@ import {
 } from "react-icons/io";
 import { ROUTES } from "../../../common/routes/routes";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../components/modal/InformasiModal";
 import IconButton from "../../../components/button/IconButton";
 import TextField from "../../../components/inputs/TextField";
 import DetailPengaturanAturanAkademikForm, {
@@ -54,6 +55,11 @@ export default function DetailPengaturanAturanAkademikPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showSavedAlert, setShowSavedAlert] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showInfoModal, setShowInfoModal] = useState(false);
+  const [showSaveConfirmModal, setShowSaveConfirmModal] = useState(false);
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof AturanAkademikFormData, boolean>>
+  >({});
 
   const getInitialFormData = (): AturanAkademikFormData => {
     if (!isDetailMode) {
@@ -98,6 +104,7 @@ export default function DetailPengaturanAturanAkademikPage() {
     setFormData(data);
     setSavedData(data);
     setIsEdit(false);
+    setErrors({});
   }, [id, location.state]);
 
   const handleChange = (field: keyof AturanAkademikFormData, value: any) => {
@@ -105,10 +112,46 @@ export default function DetailPengaturanAturanAkademikPage() {
       ...prev,
       [field]: value,
     }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
   };
 
   const handleSave = () => {
+    const nextErrors: Partial<Record<keyof AturanAkademikFormData, boolean>> =
+      {};
+
+    const isPlaceholderOrEmpty = (val: string) =>
+      !val || !val.trim() || val.trim().startsWith("-- Pilih");
+
+    if (isPlaceholderOrEmpty(formData.jenisAturan)) nextErrors.jenisAturan = true;
+    if (isPlaceholderOrEmpty(formData.unitKerja)) nextErrors.unitKerja = true;
+    if (isPlaceholderOrEmpty(formData.jenisTagihan)) nextErrors.jenisTagihan = true;
+    if (isPlaceholderOrEmpty(formData.cicilanAwal)) nextErrors.cicilanAwal = true;
+    if (isPlaceholderOrEmpty(formData.pemeriksaanTagihan)) {
+      nextErrors.pemeriksaanTagihan = true;
+    }
+    if (!formData.pembayaranMinimal.trim()) {
+      nextErrors.pembayaranMinimal = true;
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setShowInfoModal(true);
+      return;
+    }
+
+    setErrors({});
+    setShowSaveConfirmModal(true);
+  };
+
+  const handleConfirmSave = () => {
     setSavedData(formData);
+    setShowSaveConfirmModal(false);
     if (isDetailMode) {
       setIsEdit(false);
     }
@@ -118,6 +161,7 @@ export default function DetailPengaturanAturanAkademikPage() {
 
   const handleCancel = () => {
     setFormData(savedData);
+    setErrors({});
     setIsEdit(false);
   };
 
@@ -141,20 +185,22 @@ export default function DetailPengaturanAturanAkademikPage() {
         </div>
       )}
 
-      <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 p-5 mt-4">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 p-5 mt-4">
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
           {/* Search Input on Left with green search icon */}
-          <div className="flex space-x-1 items-center w-full sm:w-auto">
+          <div className="flex items-center w-full sm:w-auto">
             <TextField
               placeholder="Cari Pengaturan"
               className="w-full sm:w-80 text-sm"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               value={searchQuery}
               onChange={(val) => setSearchQuery(val)}
             />
             <IconButton
-              icon={<IoMdSearch className="text-base" />}
+              icon={<IoMdSearch size={18} />}
               variant="success"
+              className="rounded-l-none rounded-r"
               title="Cari"
             />
           </div>
@@ -272,10 +318,31 @@ export default function DetailPengaturanAturanAkademikPage() {
             form={formData}
             onChange={handleChange}
             isEdit={!isDetailMode || isEdit}
+            errors={errors}
             searchQuery={searchQuery}
           />
         </div>
       </div>
+
+      {/* Modal Informasi Validasi */}
+      <InformasiModal
+        isOpen={showInfoModal}
+        onClose={() => setShowInfoModal(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
+      {/* Modal Konfirmasi Simpan */}
+      <KonfirmasiModal
+        isOpen={showSaveConfirmModal}
+        onClose={() => setShowSaveConfirmModal(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+      />
 
       {/* Modal Konfirmasi Hapus */}
       <KonfirmasiModal

@@ -17,6 +17,10 @@ import {
   upsertMockTarifUkt,
   type TarifUktItem,
 } from "../constants/mockTarif";
+import {
+  formatIntegerID,
+  parseIntegerInput,
+} from "../../../common/helpers/currencyInput";
 
 function itemToFormData(item: TarifUktItem): FormData {
   const count = Math.max(1, item.jmlCicilan || item.cicilan || 1);
@@ -29,9 +33,9 @@ function itemToFormData(item: TarifUktItem): FormData {
   const cicilanList: string[] = [];
   for (let i = 0; i < count; i++) {
     if (existingCicilan[i] !== undefined) {
-      cicilanList.push(String(existingCicilan[i]));
+      cicilanList.push(formatIntegerID(existingCicilan[i]));
     } else if (defaultPerCicilan > 0) {
-      cicilanList.push(String(defaultPerCicilan));
+      cicilanList.push(formatIntegerID(defaultPerCicilan));
     } else {
       cicilanList.push("");
     }
@@ -45,7 +49,9 @@ function itemToFormData(item: TarifUktItem): FormData {
     programStudi: item.programStudi || "Universitas Ibn Khaldun",
     kelompokUKT: item.kelompokUKT || "-- Pilih Kelompok UKT --",
     nominalTarif:
-      item.nominalTarif !== undefined ? String(item.nominalTarif) : "",
+      item.nominalTarif !== undefined && item.nominalTarif > 0
+        ? formatIntegerID(item.nominalTarif)
+        : "",
     kuotaPenerima:
       item.kuotaPenerima !== null && item.kuotaPenerima !== undefined
         ? String(item.kuotaPenerima)
@@ -57,11 +63,11 @@ function itemToFormData(item: TarifUktItem): FormData {
     frekuensiDenda: item.frekuensiDenda || "-- Pilih Frekuensi Denda --",
     nominalDenda:
       item.nominalDenda !== null && item.nominalDenda !== undefined
-        ? String(item.nominalDenda)
+        ? formatIntegerID(item.nominalDenda)
         : "",
     maxDenda:
       item.maxDenda !== null && item.maxDenda !== undefined
-        ? String(item.maxDenda)
+        ? formatIntegerID(item.maxDenda)
         : "",
   };
 }
@@ -95,6 +101,7 @@ export default function DetailUktPage() {
     Partial<Record<keyof FormData, boolean>>
   >({});
   const [isValidationModalOpen, setIsValidationModalOpen] = useState(false);
+  const [isSaveConfirmOpen, setIsSaveConfirmOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   useEffect(() => {
@@ -130,9 +137,14 @@ export default function DetailUktPage() {
       return;
     }
 
+    setErrors({});
+    setIsSaveConfirmOpen(true);
+  };
+
+  const handleConfirmSave = () => {
     const jmlCicilan = Number(formData.jmlCicilan) || 1;
     const kuotaNum = formData.kuotaPenerima
-      ? Number(formData.kuotaPenerima)
+      ? parseIntegerInput(formData.kuotaPenerima)
       : null;
 
     const updated = upsertMockTarifUkt({
@@ -143,22 +155,25 @@ export default function DetailUktPage() {
       jalurPendaftaran: formData.jalurPendaftaran,
       programStudi: formData.programStudi,
       kelompokUKT: formData.kelompokUKT,
-      nominalTarif: Number(formData.nominalTarif) || 0,
+      nominalTarif: parseIntegerInput(formData.nominalTarif),
       jmlCicilan,
       cicilan: jmlCicilan,
       kuota: kuotaNum ?? 0,
       kuotaPenerima: kuotaNum,
-      cicilanList: (formData.cicilanList || []).map((c) => Number(c) || 0),
+      cicilanList: (formData.cicilanList || []).map((c) =>
+        parseIntegerInput(c),
+      ),
       frekuensiDenda: formData.frekuensiDenda,
       nominalDenda: formData.nominalDenda
-        ? Number(formData.nominalDenda)
+        ? parseIntegerInput(formData.nominalDenda)
         : null,
-      maxDenda: formData.maxDenda ? Number(formData.maxDenda) : null,
+      maxDenda: formData.maxDenda ? parseIntegerInput(formData.maxDenda) : null,
     });
 
     setCurrentItem(updated);
     setFormData(itemToFormData(updated));
     setErrors({});
+    setIsSaveConfirmOpen(false);
     setMode("view");
   };
 
@@ -185,7 +200,7 @@ export default function DetailUktPage() {
         </span>
       </div>
 
-      <div className="bg-white rounded-md shadow-md p-6 border-t-4 border-t-emerald-600">
+      <div className="bg-white rounded-md shadow-md p-6 border-t-2 border-t-green-800">
         {/* Top Action Buttons */}
         <div className="flex flex-wrap justify-end items-center gap-2 mb-6 border-b border-gray-100 pb-4">
           <IconButton
@@ -262,6 +277,17 @@ export default function DetailUktPage() {
         title="Informasi"
         message="Mohon mengisi isian yang bergaris merah"
         buttonText="Oke"
+      />
+
+      <KonfirmasiModal
+        isOpen={isSaveConfirmOpen}
+        onClose={() => setIsSaveConfirmOpen(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+        confirmVariant="primary"
       />
 
       <KonfirmasiModal

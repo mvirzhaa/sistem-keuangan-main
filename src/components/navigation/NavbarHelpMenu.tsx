@@ -44,7 +44,7 @@ export default function NavbarHelpMenu() {
         onClick={handleClick}
         className={`p-2 w-10 h-10 flex items-center justify-center rounded-lg transition-colors duration-200 cursor-pointer ${
           isOpen
-            ? "bg-black/25 text-white"
+            ? "bg-black/15 text-white"
             : "hover:bg-black/15 text-white/90 hover:text-white"
         }`}
         aria-label="Dokumen Pendukung / Bantuan"

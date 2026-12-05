@@ -202,7 +202,7 @@ function ListTable<T>({
       <div className="overflow-x-auto">
         <table className={`min-w-full border-collapse ${className}`}>
           <thead>
-            <tr className={`bg-[#004e82] text-white ${headerClassName}`}>
+            <tr className={`bg-navy text-white ${headerClassName}`}>
               {selectable && (
                 <th className="p-2 text-center border border-slate-300 w-12">
                   <input

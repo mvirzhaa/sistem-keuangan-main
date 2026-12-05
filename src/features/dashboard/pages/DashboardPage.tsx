@@ -71,9 +71,9 @@ export default function DashboardPage() {
       </div>
 
       {/* Filter Periode Box */}
-      <div className="container relative z-20 bg-white shadow-md rounded border-t-amber-500 border-t-4 p-4 mb-4">
+      <div className="container relative z-20 bg-white shadow-md rounded border-t-2 border-t-green-800 p-4 mb-4">
         <div className="flex space-x-20 space-y-3 flex-col sm:flex-row items-start sm:items-center">
-          <p className="text-amber-500 font-medium">Periode</p>
+          <p className="text-label font-medium">Periode</p>
           <Dropdown
             options={periodeOptions}
             defaultValue={selectedPeriode}
@@ -115,7 +115,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Dashboard Sub-navigation (Navbar Dashboard) & Charts Container */}
-      <div className="bg-white rounded-lg shadow-sm border-t-2 border-t-emerald-500 overflow-hidden mb-8">
+      <div className="bg-white rounded-lg shadow-sm border-t-2 border-t-green-800 overflow-hidden mb-8">
         {/* Tabs Bar */}
         <DashboardTabs activeTab={activeTab} onTabChange={setActiveTab} />
 

@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { IoPrintOutline, IoArrowBack, IoCheckmark } from "react-icons/io5";
+import { useSearchParams } from "react-router-dom";
+import { IoPrintOutline, IoCheckmark } from "react-icons/io5";
 import logoUika from "../../../assets/logo-uika.png";
 import transaksiApi, {
   type PembayaranDetailData,
   type TagihanDibayarItem,
 } from "../services/transaksi.api";
+import { isOfflinePembayaranChannel } from "../components/PembayaranTable";
 
 export default function KwitansiPembayaranPage() {
   document.title = "Kwitansi Pembayaran";
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const paramId = searchParams.get("id");
 
@@ -81,37 +81,36 @@ export default function KwitansiPembayaranPage() {
     );
   }
 
+  const isOnlinePayment =
+    Boolean(pembayaran?.online) &&
+    !isOfflinePembayaranChannel(pembayaran?.channel, pembayaran?.metodePembayaran);
+
+  const todayFormatted = new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
+
   return (
-    <div className="w-full">
+    <div className="min-h-screen w-full bg-white text-black">
       {/* Top Action Bar (hidden when printing) */}
-      <div className="print:hidden flex items-center justify-between bg-white px-6 py-4 rounded-md shadow-xs border border-gray-200 mb-6">
-        <div className="flex items-center space-x-3">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="text-gray-600 hover:text-gray-900 flex items-center space-x-1.5 text-sm font-medium transition-colors cursor-pointer"
-          >
-            <IoArrowBack className="text-lg" />
-            <span>Kembali</span>
-          </button>
-          <span className="text-gray-300">|</span>
-          <h1 className="text-lg text-gray-700 font-medium">
-            Kwitansi Pembayaran
-          </h1>
-        </div>
+      <div className="print:hidden w-full bg-gray-50 border-b border-gray-200 px-6 sm:px-10 py-3.5 flex items-center justify-between">
+        <h1 className="text-base sm:text-lg text-gray-600 font-normal">
+          Kwitansi Pembayaran
+        </h1>
 
         <button
           type="button"
           onClick={handlePrint}
-          className="bg-[#46b8da] hover:bg-[#31b0d5] text-white px-5 py-2 rounded flex items-center space-x-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+          className="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-1.5 rounded flex items-center space-x-1.5 text-xs font-medium cursor-pointer transition-colors"
         >
-          <IoPrintOutline className="text-base" />
+          <IoPrintOutline className="text-sm" />
           <span>Cetak</span>
         </button>
       </div>
 
       {/* Kwitansi Sheet */}
-      <div className="w-full max-w-5xl mx-auto bg-white shadow-md p-8 sm:p-12 border border-gray-200 rounded-sm print:shadow-none print:border-none print:p-0 print:m-0 print:w-full print:max-w-none text-black">
+      <div className="w-full max-w-5xl mx-auto bg-white px-6 sm:px-10 py-6 print:p-0 print:m-0 print:w-full print:max-w-none text-black">
         {/* Kop Surat UIKA */}
         <div className="flex items-center justify-between pb-3">
           <div className="w-24 shrink-0 flex justify-center">
@@ -207,7 +206,7 @@ export default function KwitansiPembayaranPage() {
               <span className="w-28 sm:w-36 shrink-0">Online?</span>
               <span className="mr-2">:</span>
               <span>
-                {pembayaran.online ? (
+                {isOnlinePayment ? (
                   <IoCheckmark className="text-black font-bold text-sm inline" />
                 ) : (
                   <span className="font-bold text-xs">x</span>
@@ -303,10 +302,10 @@ export default function KwitansiPembayaranPage() {
 
         {/* Signature Area */}
         <div className="flex justify-end mt-10 text-xs text-black">
-          <div className="text-center w-64 space-y-1">
-            <p>Bogor, 17 Oktober 2026</p>
-            <div className="h-18"></div>
-            <p className="font-bold underline uppercase tracking-wide">
+          <div className="text-left w-64 space-y-1">
+            <p>Bogor, {todayFormatted}</p>
+            <div className="h-16"></div>
+            <p className="uppercase tracking-wide">
               RIANDI SIDDIK HARAHAP
             </p>
           </div>

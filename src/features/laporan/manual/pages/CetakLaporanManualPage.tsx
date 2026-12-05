@@ -12,6 +12,7 @@ import {
 import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { CetakLaporanManualPreview } from "../components/CetakLaporanManualPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanManualHtml,
   type LaporanManualRowData,
@@ -59,11 +60,32 @@ export default function CetakLaporanManualPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("cetak-laporan-manual-preview")
-        ?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: LaporanManualRowData[]) =>
+    generateLaporanManualHtml({
+      useKop,
+      namaLaporan:
+        namaLaporan === "-- Pilih Nama Laporan --"
+          ? "Laporan Manual"
+          : namaLaporan,
+      periodeMasuk:
+        periodeMasuk === "-- Semua Pilihan --" ? "" : periodeMasuk,
+      programStudi:
+        programStudi === "-- Semua Pilihan --" ? "" : programStudi,
+      gelombang: gelombang === "-- Semua Pilihan --" ? "" : gelombang,
+      jalur: jalur === "-- Semua Pilihan --" ? "" : jalur,
+      sistemKuliah:
+        sistemKuliah === "-- Semua Pilihan --" ? "" : sistemKuliah,
+      data,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -109,22 +131,7 @@ export default function CetakLaporanManualPage() {
     }
 
     // Default HTML
-    const html = generateLaporanManualHtml({
-      useKop,
-      namaLaporan:
-        namaLaporan === "-- Pilih Nama Laporan --"
-          ? "Laporan Manual"
-          : namaLaporan,
-      periodeMasuk:
-        periodeMasuk === "-- Semua Pilihan --" ? "" : periodeMasuk,
-      programStudi:
-        programStudi === "-- Semua Pilihan --" ? "" : programStudi,
-      gelombang: gelombang === "-- Semua Pilihan --" ? "" : gelombang,
-      jalur: jalur === "-- Semua Pilihan --" ? "" : jalur,
-      sistemKuliah:
-        sistemKuliah === "-- Semua Pilihan --" ? "" : sistemKuliah,
-      data,
-    });
+    const html = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -138,13 +145,14 @@ export default function CetakLaporanManualPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">Laporan Manual</h1>
       </div>
 
       {/* Card 1: Select Nama Laporan */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-amber-500 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <FormFieldRow id="nama-laporan-select" label="Nama Laporan">
           <select
             id="nama-laporan-select"
@@ -166,7 +174,7 @@ export default function CetakLaporanManualPage() {
 
       {/* Card 2: Filter Parameters */}
       {isLaporanSelected && (
-        <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+        <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -314,6 +322,8 @@ export default function CetakLaporanManualPage() {
           </form>
         </div>
       )}
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && isLaporanSelected && (
@@ -327,8 +337,9 @@ export default function CetakLaporanManualPage() {
           sistemKuliah={sistemKuliah}
           selectedFormat={selectedFormat}
           data={reportData}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

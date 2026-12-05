@@ -219,7 +219,7 @@ export default function TarifTagihanPage() {
         />
       </div>
 
-      <div className="container shadow-md rounded-md border-t-green-800 border-t-4 p-4 mt-4 bg-white">
+      <div className="container shadow-md rounded-md border-t-2 border-t-green-800 p-4 mt-4 bg-white">
         <div className="flex flex-col sm:flex-row space-y-2 justify-between mb-4">
           <div className="flex flex-col sm:flex-row space-x-2 items-center">
             <Dropdown
@@ -233,7 +233,7 @@ export default function TarifTagihanPage() {
               onChange={(val) => setSearchCategory(val)}
               className="mr-2 mb-2 sm:mb-0 w-40 text-xs"
             />
-            <div className="flex space-x-1 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Tarif"
                 value={searchKeyword}
@@ -243,16 +243,19 @@ export default function TarifTagihanPage() {
                 }}
                 onEnter={handleSearch}
                 className="w-full sm:w-80 text-xs"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
-                icon={<IoMdSearch className="text-base" />}
+                icon={<IoMdSearch size={18} />}
                 variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
                 title="Cari"
               />
               <IconButton
-                icon={<IoMdRefresh className="text-base" />}
-                variant="info"
+                icon={<IoMdRefresh size={18} />}
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleReset}
                 title="Reset & Refresh Data"
               />

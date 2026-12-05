@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { IoFilter } from "react-icons/io5";
 import { IoMdSearch, IoMdRefresh } from "react-icons/io";
 import Dropdown from "../../../components/inputs/Dropdown";
 import TextField from "../../../components/inputs/TextField";
@@ -285,6 +284,16 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
     [],
   );
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSaveFilter = useRef(JSON.stringify(filterForm));
+  useEffect(() => {
+    const next = JSON.stringify(filterForm);
+    if (next === lastApplied_handleSaveFilter.current) return;
+    lastApplied_handleSaveFilter.current = next;
+    handleSaveFilter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterForm]);
+
   return (
     <>
       {/* Header Halaman */}
@@ -295,11 +304,11 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
       </div>
 
       {/* Filter Card Atas */}
-      <div className="border-t-4 border-t-amber-500 bg-white rounded-md shadow-md p-5 text-xs">
+      <div className="border-t-2 border-t-green-800 bg-white rounded-md shadow-md p-5 text-xs">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5">
           {/* Kolom Kiri 1: Periode Tagihan */}
           <div className="flex items-center">
-            <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
               Periode Tagihan
             </label>
             <Dropdown
@@ -312,7 +321,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
 
           {/* Kolom Kanan 1: Periode Masuk */}
           <div className="flex items-center">
-            <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
               Periode Masuk
             </label>
             <Dropdown
@@ -325,7 +334,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
 
           {/* Kolom Kiri 2: Gelombang */}
           <div className="flex items-center">
-            <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
               Gelombang
             </label>
             <Dropdown
@@ -338,7 +347,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
 
           {/* Kolom Kanan 2: Jalur */}
           <div className="flex items-center">
-            <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
               Jalur
             </label>
             <Dropdown
@@ -351,7 +360,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
 
           {/* Kolom Kiri 3: Sistem Kuliah */}
           <div className="flex items-center">
-            <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
               Sistem Kuliah
             </label>
             <Dropdown
@@ -364,7 +373,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
 
           {/* Kolom Kanan 3: Unit */}
           <div className="flex items-center">
-            <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
               Unit
             </label>
             <Dropdown
@@ -377,7 +386,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
 
           {/* Kolom Kiri 4: Frekuensi */}
           <div className="flex items-center">
-            <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
               Frekuensi
             </label>
             <Dropdown
@@ -390,7 +399,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
 
           {/* Kolom Kanan 4: Status */}
           <div className="flex items-center">
-            <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
               Status
             </label>
             <Dropdown
@@ -400,23 +409,11 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
               className="w-full"
             />
           </div>
-
-          {/* Tombol Simpan Filter (tanpa teks "Filter tersimpan!" atau toast) */}
-          <div className="md:col-span-2 flex justify-end items-center pt-1">
-            <button
-              type="button"
-              onClick={handleSaveFilter}
-              className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md font-medium text-xs flex items-center shadow-sm transition-colors cursor-pointer"
-            >
-              <IoFilter className="mr-2" />
-              Simpan Filter
-            </button>
-          </div>
         </div>
       </div>
 
       {/* Wrapper Tabel Bawah */}
-      <div className="border-t-4 border-t-emerald-600 bg-white rounded-md shadow-md p-4 mt-4">
+      <div className="border-t-2 border-t-green-800 bg-white rounded-md shadow-md p-4 mt-4">
         {/* Baris Pencarian & Reset */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4">
           <Dropdown
@@ -426,7 +423,7 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
             onChange={(val) => setSearchCategory(val)}
             className="w-full sm:w-44 text-xs"
           />
-          <div className="flex items-center space-x-1">
+          <div className="flex items-center">
             <TextField
               placeholder="Cari Detail Monitoring Generate Tagihan Pendaftar"
               value={searchKeyword}
@@ -436,20 +433,24 @@ export default function DetailMonitoringGenerateTagihanPendaftarPage() {
               }}
               onEnter={handleSearchSubmit}
               className="w-full sm:w-80 text-xs"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
             />
             <IconButton
-              icon={<IoMdSearch className="text-base" />}
+              icon={<IoMdSearch size={18} />}
               variant="success"
+              className="rounded-none"
               onClick={handleSearchSubmit}
               title="Cari"
             />
             <IconButton
               icon={
                 <IoMdRefresh
-                  className={`text-base ${loading ? "animate-spin" : ""}`}
+                  size={18}
+                  className={loading ? "animate-spin" : ""}
                 />
               }
-              variant="info"
+              variant="primary"
+              className="rounded-l-none rounded-r"
               onClick={handleResetSearch}
               title="Reset & Refresh Data"
             />

@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 import { OPERASIONAL_REFERENSI as referensi } from "../constants/operasionalReferensi";
 
 export interface FilterTagihanSemesterValues {
@@ -88,14 +87,24 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleApplyFilter = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleApplyFilter.current) return;
+    lastApplied_handleApplyFilter.current = next;
+    handleApplyFilter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`border-t-4 border-t-amber-500 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
+      className={`border-t-2 border-t-green-800 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Periode Akademik */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Periode Akademik
           </label>
           <SearchableDropdown
@@ -109,7 +118,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Unit Kerja */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Unit Kerja
           </label>
           <SearchableDropdown
@@ -123,7 +132,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Angkatan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Angkatan
           </label>
           <SearchableDropdown
@@ -137,7 +146,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Status Kuliah */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Status Kuliah
           </label>
           <SearchableDropdown
@@ -151,7 +160,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Status Tagihan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Status Tagihan
           </label>
           <SearchableDropdown
@@ -165,7 +174,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Jenis Tagihan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Jenis Tagihan
           </label>
           <SearchableDropdown
@@ -179,7 +188,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Tidak Lolos Aturan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Tidak Lolos Aturan
           </label>
           <SearchableDropdown
@@ -189,18 +198,6 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
             onChange={(val) => handleFilterChange("tidakLolosAturan", val)}
             className="w-full"
           />
-        </div>
-
-        {/* Tombol Simpan Filter */}
-        <div className="flex justify-end items-center">
-          <button
-            type="button"
-            onClick={handleApplyFilter}
-            className="bg-amber-500 hover:bg-amber-600 text-white font-medium px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm text-xs"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

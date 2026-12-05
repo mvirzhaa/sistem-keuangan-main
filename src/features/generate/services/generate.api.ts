@@ -85,8 +85,11 @@ export const generateApi = {
    */
   generateTagihanMahasiswa: (payload: {
     unitId?: string;
+    unitNama?: string;
     frekuensi?: string;
+    periodeTagihan?: string;
     items: string[];
+    [key: string]: any;
   }): Promise<ApiResponse<{ success: boolean; message: string }>> => {
     if (USE_MOCK_DATA) {
       return mockResponse(generateMockTagihanMahasiswa(payload));
@@ -99,8 +102,11 @@ export const generateApi = {
    */
   batalkanTagihanMahasiswa: (payload: {
     unitId?: string;
+    unitNama?: string;
     frekuensi?: string;
+    periodeTagihan?: string;
     items: string[];
+    [key: string]: any;
   }): Promise<ApiResponse<{ success: boolean; message: string }>> => {
     if (USE_MOCK_DATA) {
       return mockResponse(batalkanMockTagihanMahasiswa(payload));

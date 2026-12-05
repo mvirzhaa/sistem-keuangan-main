@@ -5,6 +5,7 @@ import FilterDataPengaturanJenisTagihanCard from "../components/FilterDataPengat
 import PengaturanJenisTagihanTable, {
   type PengaturanJenisTagihanTableHandle,
 } from "../components/PengaturanJenisTagihanTable";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 
 let inMemoryJenisTagihanPeriode = "2024 Genap";
 
@@ -15,6 +16,7 @@ export default function PengaturanJenisTagihanPage() {
     () => inMemoryJenisTagihanPeriode,
   );
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
+  const [isConfirmSaveOpen, setIsConfirmSaveOpen] = useState(false);
   const tableRef = useRef<PengaturanJenisTagihanTableHandle>(null);
 
   const handleSaveFilter = (selectedPeriode: string) => {
@@ -24,7 +26,12 @@ export default function PengaturanJenisTagihanPage() {
   };
 
   const handleSaveSettings = () => {
+    setIsConfirmSaveOpen(true);
+  };
+
+  const handleConfirmSave = () => {
     tableRef.current?.save();
+    setIsConfirmSaveOpen(false);
     setShowSuccessAlert(true);
   };
 
@@ -55,7 +62,7 @@ export default function PengaturanJenisTagihanPage() {
           onSaveFilter={handleSaveFilter}
         />
       </div>
-      <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 px-4 py-4 mt-4">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 px-4 py-4 mt-4">
         <PengaturanJenisTagihanTable ref={tableRef} periode={periode} />
         <div className="flex justify-center mt-4">
           <IconButton
@@ -66,6 +73,16 @@ export default function PengaturanJenisTagihanPage() {
           />
         </div>
       </div>
+
+      <KonfirmasiModal
+        isOpen={isConfirmSaveOpen}
+        onClose={() => setIsConfirmSaveOpen(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+      />
     </>
   );
 }

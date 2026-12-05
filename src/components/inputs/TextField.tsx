@@ -94,6 +94,8 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       }
     };
 
+    const hasCustomRounded = /\brounded(?:-[^\s]+)?\b/.test(inputClassName);
+
     return (
       <div className={`${fullWidth ? "w-full" : ""} ${containerClassName}`}>
         {label && (
@@ -107,7 +109,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
         )}
 
         <div
-          className={`relative rounded-md ${
+          className={`relative ${hasCustomRounded ? "" : "rounded-md"} ${
             fullWidth ? "w-full" : ""
           } ${className}`}
         >
@@ -129,7 +131,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
                   ? "bg-gray-100 text-gray-500"
                   : "bg-white text-gray-900"
               }
-              border rounded-md
+              border ${hasCustomRounded ? "" : "rounded-md"}
               ${
                 isFocused
                   ? "outline-none ring-1 ring-green-500 border-green-500"

@@ -11,6 +11,7 @@ import PromoEdufinTable, {
   type PromoEdufin,
 } from "../components/PromoEdufinTable";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../../components/modal/InformasiModal";
 
 const initialPromoData: PromoEdufin[] = [
   {
@@ -55,6 +56,11 @@ export default function PromoEdufinPage() {
 
   // Modals & Forms State
   const [isAdding, setIsAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [pendingSave, setPendingSave] = useState<
+    { type: "add" | "edit"; item: PromoEdufin } | null
+  >(null);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<PromoEdufin | null>(null);
@@ -78,8 +84,7 @@ export default function PromoEdufinPage() {
 
   // Add Handlers
   const handleSaveAdd = (newItem: PromoEdufin) => {
-    setTableData((prev) => [newItem, ...prev]);
-    setIsAdding(false);
+    setPendingSave({ type: "add", item: newItem });
   };
 
   const handleCancelAdd = () => {
@@ -88,9 +93,28 @@ export default function PromoEdufinPage() {
 
   // Edit Handler
   const handleUpdateItem = (updatedItem: PromoEdufin) => {
-    setTableData((prev) =>
-      prev.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
-    );
+    setPendingSave({ type: "edit", item: updatedItem });
+  };
+
+  const handleConfirmSave = () => {
+    if (!pendingSave) return;
+    if (pendingSave.type === "add") {
+      setTableData((prev) =>
+        [pendingSave.item, ...prev].map((row, idx) => ({
+          ...row,
+          no: idx + 1,
+        })),
+      );
+      setIsAdding(false);
+    } else {
+      setTableData((prev) =>
+        prev.map((item) =>
+          item.id === pendingSave.item.id ? pendingSave.item : item,
+        ),
+      );
+      setEditingId(null);
+    }
+    setPendingSave(null);
   };
 
   // Delete Handlers
@@ -157,7 +181,7 @@ export default function PromoEdufinPage() {
         />
       </div>
 
-      <div className="container shadow-lg bg-white rounded border-t-green-800 border-t-4 p-4 mt-4">
+      <div className="container shadow-lg bg-white rounded border-t-2 border-t-green-800 p-4 mt-4">
         <div className="flex flex-col sm:flex-row space-y-2 justify-between mb-4">
           <div className="flex flex-col sm:flex-row space-x-0 sm:space-x-4 space-y-2 sm:space-y-0 items-start sm:items-center">
             <Dropdown
@@ -167,23 +191,26 @@ export default function PromoEdufinPage() {
               onChange={(value) => setSearchCategory(value)}
               className="w-40 text-xs"
             />
-            <div className="flex space-x-0.5 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Promo Edufin"
                 value={searchInput}
                 onChange={(value) => setSearchInput(value)}
                 onEnter={handleSearch}
                 className="w-full sm:w-80 text-xs"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
-                icon={<IoMdSearch />}
+                icon={<IoMdSearch size={18} />}
                 variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
                 title="Cari"
               />
               <IconButton
-                icon={<IoMdRefresh />}
-                variant="info"
+                icon={<IoMdRefresh size={18} />}
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleReset}
                 title="Reset Pencarian & Filter"
               />
@@ -205,7 +232,10 @@ export default function PromoEdufinPage() {
               text="Tambah"
               variant="success"
               className="text-sm"
-              onClick={() => setIsAdding((prev) => !prev)}
+              onClick={() => {
+                setEditingId(null);
+                setIsAdding(true);
+              }}
             />
           </div>
         </div>
@@ -214,13 +244,40 @@ export default function PromoEdufinPage() {
           <PromoEdufinTable
             data={filteredData}
             isAdding={isAdding}
+            editingId={editingId}
+            onStartEdit={(id) => {
+              setIsAdding(false);
+              setEditingId(id);
+            }}
+            onCancelEdit={() => setEditingId(null)}
             onSaveAdd={handleSaveAdd}
             onCancelAdd={handleCancelAdd}
             onUpdateItem={handleUpdateItem}
             onDeleteItem={handleDeleteItem}
+            onValidationError={() => setIsInfoModalOpen(true)}
           />
         </div>
       </div>
+
+      {/* Validation Modal */}
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
+      {/* Save Confirmation Modal */}
+      <KonfirmasiModal
+        isOpen={pendingSave !== null}
+        onClose={() => setPendingSave(null)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+      />
 
       {/* Sync Promo Edufin Modal (Gambar 2) */}
       <KonfirmasiModal

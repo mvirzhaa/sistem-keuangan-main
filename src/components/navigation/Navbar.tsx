@@ -18,30 +18,32 @@ function Navbar() {
 
   return (
     <div className="w-full relative z-40 print:hidden">
-      <nav className="bg-gray-800 py-5 px-4 sm:px-6 lg:px-16 relative z-50">
-        <div className="container mx-auto flex justify-between items-center">
-          <div className="flex align-middle items-center">
+      <nav className="bg-header-pattern relative z-50 text-white">
+        <div className="max-w-[1260px] mx-auto px-7 h-[96px] sm:h-[120px] flex justify-between items-center">
+          <div className="flex items-center gap-4">
             {/* Hamburger menu hanya di mobile */}
             <button
-              className="sm:hidden mr-2 p-2 rounded hover:bg-gray-700 transition-colors"
+              className="sm:hidden p-2 rounded hover:bg-black/10 transition-colors"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
             >
               <IoMdMenu className="text-white text-2xl" />
             </button>
-            <img
-              src={logo}
-              alt="Logo"
-              className="h-14 w-14 inline-block mr-2"
-            />
+            <div className="w-[60px] h-[60px] sm:w-[72px] sm:h-[72px] bg-white rounded-[14px] grid place-items-center shadow-[0_2px_6px_rgba(0,0,0,0.12)] shrink-0">
+              <img src={logo} alt="Logo" className="w-[46px] h-[46px] sm:w-14 sm:h-14 object-contain" />
+            </div>
             <div className="hidden sm:block">
-              <p className="text-white text-xs font-light">SIM Keuangan Mahasiswa</p>
-              <p className="text-white text-sm font-semibold">
+              <p className="text-[15px] font-light opacity-95 leading-tight">SIM Keuangan Mahasiswa</p>
+              <p className="text-[22px] font-semibold tracking-[0.2px] mt-0.5 leading-tight">
                 Universitas Ibn Khaldun
               </p>
             </div>
           </div>
-          <div className="flex space-x-3 sm:space-x-4 align-middle items-center">
+          <div className="flex items-center gap-3 sm:gap-5 text-[13px]">
+            <span className="hidden sm:inline-flex items-center gap-1.5 opacity-95">
+              <span className="inline-block w-[18px] h-3 rounded-[2px]" style={{ background: "linear-gradient(#e70011 50%, #fff 50%)" }} />
+              ID
+            </span>
             <NavbarNotificationMenu />
             <NavbarHelpMenu />
             <MenuAccount />
@@ -49,8 +51,8 @@ function Navbar() {
         </div>
       </nav>
       {/* NavbarMenu hanya di desktop */}
-      <div className="bg-white shadow hidden sm:block relative z-40">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-16">
+      <div className="bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] hidden sm:block relative z-40">
+        <div className="max-w-[1260px] mx-auto px-7">
           <NavbarMenu />
         </div>
       </div>
@@ -108,21 +110,19 @@ function MenuAccount() {
     >
       <button
         type="button"
-        className={`p-1.5 sm:px-3 sm:py-2 flex align-middle items-center space-x-3 rounded-lg transition-colors duration-200 cursor-pointer ${
-          isOpen ? "bg-black/25 text-white" : "hover:bg-gray-700 text-white"
+        className={`p-1.5 sm:px-2 sm:py-1.5 flex items-center gap-3 rounded-md transition-colors duration-200 cursor-pointer text-white ${
+          isOpen ? "" : "hover:bg-black/10"
         }`}
         onClick={handleClick}
         aria-label="User menu"
       >
-        <div className="w-8 h-8 rounded-full bg-[#2e3330] border border-gray-600 text-white font-bold text-xs flex items-center justify-center shadow-inner flex-shrink-0">
-          <span className="tracking-wide select-none">{initials}</span>
-        </div>
+        <IoMdPerson className="text-white text-lg shrink-0" title={initials} />
         <div className="hidden sm:block">
-          <p className="text-white text-start text-sm font-normal max-w-[200px] truncate">
+          <p className="text-white text-start text-sm font-medium max-w-[170px] truncate uppercase">
             {userName}
           </p>
-          <p className="text-white text-xs font-normal text-start">
-            {formatRoleName(activeRole) || "Super Admin"}
+          <p className="text-white text-xs font-normal text-start opacity-90">
+            {(user as { jabatan?: string } | null)?.jabatan || formatRoleName(activeRole) || "Super Admin"}
           </p>
         </div>
         <IoMdArrowDropdown
@@ -134,7 +134,7 @@ function MenuAccount() {
 
       {/* Profile Modal positioned below the button */}
       {isOpen && (
-        <div className="absolute right-0 top-full pt-2 z-50 animate-fade-in">
+        <div className="absolute right-0 top-full pt-3 z-50 animate-fade-in">
           <NavbarProfileModal isOpen={isOpen} onClose={handleClose} />
         </div>
       )}

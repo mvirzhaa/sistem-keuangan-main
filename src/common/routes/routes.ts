@@ -88,7 +88,6 @@ export const ROUTES = {
     POTONGAN: {
       POTONGAN: "/referensi/potongan/potongan",
       DETAIL_POTONGAN: "/referensi/potongan/detail_potongan",
-      ATURAN_POTONGAN: "/referensi/potongan/aturan_potongan",
     },
     PELENGKAP: {
       ATURAN_AKADEMIK: "/referensi/pelengkap/aturan_akademik",

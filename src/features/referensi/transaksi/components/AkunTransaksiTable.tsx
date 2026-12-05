@@ -24,23 +24,44 @@ interface AkunTransaksiTableProps {
   data: AkunTransaksi[];
   onSelectionChange?: (selectedItems: AkunTransaksi[]) => void;
   isAdding?: boolean;
+  editingId?: string | null;
+  onStartEdit?: (id: string) => void;
+  onCancelEdit?: () => void;
   onSaveAdd?: (newItem: AkunTransaksi) => void;
   onCancelAdd?: () => void;
   onUpdateItem?: (updatedItem: AkunTransaksi) => void;
   onDeleteItem?: (item: AkunTransaksi) => void;
+  onValidationError?: () => void;
 }
 
 const AkunTransaksiTable: React.FC<AkunTransaksiTableProps> = ({
   data,
   onSelectionChange = () => {},
   isAdding = false,
+  editingId: controlledEditingId,
+  onStartEdit,
+  onCancelEdit,
   onSaveAdd,
   onCancelAdd,
   onUpdateItem,
   onDeleteItem,
+  onValidationError,
 }) => {
-  // State for which row is currently being edited in-place
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // Fallback internal editingId when uncontrolled
+  const [internalEditingId, setInternalEditingId] = useState<string | null>(
+    null,
+  );
+  const editingId =
+    controlledEditingId !== undefined ? controlledEditingId : internalEditingId;
+  const setEditing = (id: string | null) => {
+    if (controlledEditingId === undefined) {
+      setInternalEditingId(id);
+    } else if (id === null) {
+      onCancelEdit?.();
+    } else {
+      onStartEdit?.(id);
+    }
+  };
 
   // Define columns
   const columns: Column<AkunTransaksi>[] = [
@@ -154,7 +175,7 @@ const AkunTransaksiTable: React.FC<AkunTransaksiTableProps> = ({
         <div className="flex justify-center space-x-1">
           <button
             type="button"
-            onClick={() => setEditingId(item.id)}
+            onClick={() => setEditing(item.id)}
             className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
             title="Edit"
           >
@@ -190,9 +211,12 @@ const AkunTransaksiTable: React.FC<AkunTransaksiTableProps> = ({
           onToggleSelect={toggleSelect}
           onSave={(updated) => {
             onUpdateItem?.(updated);
-            setEditingId(null);
+            if (controlledEditingId === undefined) {
+              setInternalEditingId(null);
+            }
           }}
-          onCancel={() => setEditingId(null)}
+          onCancel={() => setEditing(null)}
+          onValidationError={onValidationError}
         />
       );
     }
@@ -213,6 +237,7 @@ const AkunTransaksiTable: React.FC<AkunTransaksiTableProps> = ({
               isEdit={false}
               onSave={(newItem) => onSaveAdd?.(newItem)}
               onCancel={() => onCancelAdd?.()}
+              onValidationError={onValidationError}
             />
           ) : undefined
         }

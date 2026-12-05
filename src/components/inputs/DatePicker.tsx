@@ -7,9 +7,19 @@ interface DatePickerProps {
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  iconPosition?: "left" | "right";
+  error?: boolean;
 }
 
-const DatePicker: React.FC<DatePickerProps> = ({ value = "", onChange, placeholder = "dd-mm-yyyy", className = "", disabled = false }) => {
+const DatePicker: React.FC<DatePickerProps> = ({
+  value = "",
+  onChange,
+  placeholder = "dd-mm-yyyy",
+  className = "",
+  disabled = false,
+  iconPosition = "right",
+  error = false,
+}) => {
   const [displayValue, setDisplayValue] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -53,14 +63,31 @@ const DatePicker: React.FC<DatePickerProps> = ({ value = "", onChange, placehold
 
   return (
     <div ref={containerRef} className={`relative ${className}`} onClick={handleContainerClick}>
-      <div className="relative border border-gray-300 rounded">
+      <div
+        className={`relative border rounded bg-white ${
+          error ? "border-red-500 ring-1 ring-red-500" : "border-gray-300"
+        }`}
+      >
+        {iconPosition === "left" && (
+          <div
+            className={`absolute left-0 inset-y-0 w-9 flex items-center justify-center border-r border-gray-300 bg-gray-50 rounded-l ${
+              disabled ? "text-gray-400" : "text-gray-600"
+            }`}
+            style={{ pointerEvents: "none", zIndex: 2 }}
+          >
+            <IoCalendar size={16} />
+          </div>
+        )}
+
         <input
           ref={dateInputRef}
           type="date"
           value={value}
           onChange={handleDateChange}
           disabled={disabled}
-          className={`w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${disabled ? "bg-gray-100 text-gray-500" : ""}`}
+          className={`w-full px-3 py-1.5 border-0 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+            disabled ? "bg-gray-100 text-gray-500" : ""
+          }`}
           style={{
             // Menyembunyikan tampilan default date input dari browser
             opacity: 0,
@@ -70,13 +97,25 @@ const DatePicker: React.FC<DatePickerProps> = ({ value = "", onChange, placehold
         />
 
         {/* Overlay untuk menampilkan tanggal dalam format dd-mm-yyyy */}
-        <div className={`absolute inset-0 flex items-center px-3 ${!displayValue ? "text-gray-400" : ""}`} style={{ pointerEvents: "none", zIndex: 0 }}>
+        <div
+          className={`absolute inset-0 flex items-center text-sm ${
+            iconPosition === "left" ? "pl-11 pr-3" : "px-3 pr-9"
+          } ${!displayValue ? "text-gray-400" : "text-gray-800"}`}
+          style={{ pointerEvents: "none", zIndex: 0 }}
+        >
           {displayValue || placeholder}
         </div>
 
-        <div className={`absolute right-2 top-1/2 transform -translate-y-1/2 text-blue-600 ${disabled ? "text-gray-400" : ""}`} style={{ pointerEvents: "none", zIndex: 2 }}>
-          <IoCalendar size={20} />
-        </div>
+        {iconPosition === "right" && (
+          <div
+            className={`absolute right-2 top-1/2 transform -translate-y-1/2 text-blue-600 ${
+              disabled ? "text-gray-400" : ""
+            }`}
+            style={{ pointerEvents: "none", zIndex: 2 }}
+          >
+            <IoCalendar size={20} />
+          </div>
+        )}
       </div>
     </div>
   );

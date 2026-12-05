@@ -114,6 +114,7 @@ export default function DetailPotonganPage() {
   >({});
   const [searchKeyword, setSearchKeyword] = useState<string>("");
   const [isValidationModalOpen, setIsValidationModalOpen] = useState(false);
+  const [isSaveConfirmOpen, setIsSaveConfirmOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const isReadOnly = mode === "view";
@@ -198,6 +199,11 @@ export default function DetailPotonganPage() {
       return;
     }
 
+    setErrors({});
+    setIsSaveConfirmOpen(true);
+  };
+
+  const handleConfirmSave = () => {
     const saved = upsertMockPotongan({
       id: currentItem?.id,
       namaBeasiswa: formData.namaPotongan.trim(),
@@ -214,6 +220,12 @@ export default function DetailPotonganPage() {
       jenisPotongan: formData.jenisPotongan,
       aturanList,
     });
+
+    setIsSaveConfirmOpen(false);
+    if (mode === "create") {
+      navigate(ROUTES.REFERENSI.POTONGAN.POTONGAN);
+      return;
+    }
 
     setCurrentItem(saved);
     setFormData(potonganToFormData(saved, false));
@@ -236,7 +248,7 @@ export default function DetailPotonganPage() {
         <h1 className="text-2xl font-medium text-gray-800">Detail Potongan</h1>
       </div>
 
-      <div className="container bg-white shadow-lg rounded border-t-green-600 border-t-4 p-5 sm:p-6">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 p-5 sm:p-6">
         {/* Top Header Row with Search & Buttons */}
         <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-4 pb-4 border-b border-gray-100">
           {/* Search bar */}
@@ -251,7 +263,7 @@ export default function DetailPotonganPage() {
               />
               <button
                 type="button"
-                className="bg-[#255799] hover:bg-[#1e467c] text-white px-3.5 py-2 transition-colors cursor-pointer"
+                className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 transition-colors cursor-pointer"
                 title="Cari"
               >
                 <IoSearch size={16} />
@@ -371,6 +383,16 @@ export default function DetailPotonganPage() {
         title="Informasi"
         message="Mohon mengisi isian yang bergaris merah"
         buttonText="Oke"
+      />
+
+      <KonfirmasiModal
+        isOpen={isSaveConfirmOpen}
+        onClose={() => setIsSaveConfirmOpen(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
       />
 
       <KonfirmasiModal

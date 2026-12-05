@@ -15,6 +15,7 @@ import { FormDatePicker } from "../../tagihan/components/FormDatePicker";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { ValidationModal } from "../../tagihan/components/ValidationModal";
 import { PivotPembayaranPreview } from "../components/PivotPembayaranPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generatePivotPembayaranHtml,
   type PivotPembayaranRowData,
@@ -93,13 +94,26 @@ export default function PivotPembayaranPage() {
     if (!validateForm()) return;
     await fetchPivotData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("pivot-pembayaran-preview-section")
-        ?.scrollIntoView({
-          behavior: "smooth",
-        });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: PivotPembayaranRowData[]) =>
+    generatePivotPembayaranHtml({
+      useKop,
+      unitKerja,
+      metodePembayaran,
+      tglAwal,
+      tglAkhir,
+      kolomPivot,
+      data,
+      formatRupiah,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(pivotData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -127,16 +141,7 @@ export default function PivotPembayaranPage() {
       return;
     }
 
-    const reportHtml = generatePivotPembayaranHtml({
-      useKop,
-      unitKerja,
-      metodePembayaran,
-      tglAwal,
-      tglAkhir,
-      kolomPivot,
-      data,
-      formatRupiah,
-    });
+    const reportHtml = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -147,6 +152,7 @@ export default function PivotPembayaranPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -155,7 +161,7 @@ export default function PivotPembayaranPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Unit Kerja */}
           <FormFieldRow id="unit-kerja-select" label="Unit Kerja">
@@ -317,6 +323,8 @@ export default function PivotPembayaranPage() {
         isOpen={showValidationModal}
         onClose={() => setShowValidationModal(false)}
       />
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -329,8 +337,9 @@ export default function PivotPembayaranPage() {
           selectedFormat={selectedFormat}
           data={pivotData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

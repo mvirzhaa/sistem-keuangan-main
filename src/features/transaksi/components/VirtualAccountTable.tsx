@@ -41,27 +41,46 @@ const VirtualAccountTable: React.FC<VirtualAccountTableProps> = ({
   };
 
   const renderStatus = (status: string) => {
-    switch (status) {
+    const normalized = (status || "").trim().toUpperCase();
+    switch (normalized) {
       case "LUNAS":
         return (
-          <span className="py-1 px-2.5 bg-[#f39c12] text-white rounded text-xs font-semibold">
+          <span className="inline-block py-0.5 px-2 bg-amber-500 text-white rounded text-[10px] leading-tight font-semibold whitespace-nowrap">
             LUNAS
           </span>
         );
       case "AKTIF":
+      case "JATUH TEMPO":
         return (
-          <span className="py-1 px-2.5 bg-[#00a65a] text-white rounded text-xs font-semibold">
-            AKTIF
+          <span className="inline-block py-0.5 px-2 bg-gray-400 text-white rounded text-[10px] leading-tight font-semibold whitespace-nowrap">
+            JATUH TEMPO
           </span>
         );
       case "BATAL":
         return (
-          <span className="py-1 px-2.5 bg-[#dd4b39] text-white rounded text-xs font-semibold">
+          <span className="inline-block py-0.5 px-2 bg-red-600 text-white rounded text-[10px] leading-tight font-semibold whitespace-nowrap">
             BATAL
           </span>
         );
+      case "GAGAL DIBUAT":
+        return (
+          <span className="inline-block py-0.5 px-2 bg-red-600 text-white rounded text-[10px] leading-tight font-semibold whitespace-nowrap">
+            GAGAL DIBUAT
+          </span>
+        );
+      case "DRAFT":
+      case "TIDAK DITEMUKAN":
+        return (
+          <span className="inline-block py-0.5 px-2 bg-gray-400 text-white rounded text-[10px] leading-tight font-semibold whitespace-nowrap">
+            {normalized}
+          </span>
+        );
       default:
-        return status;
+        return (
+          <span className="inline-block py-0.5 px-2 bg-gray-400 text-white rounded text-[10px] leading-tight font-semibold whitespace-nowrap">
+            {status}
+          </span>
+        );
     }
   };
 

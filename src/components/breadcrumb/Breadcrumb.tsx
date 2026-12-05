@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { IoMdArrowDropright, IoMdHome } from "react-icons/io";
+import { FaChevronRight, FaFile } from "react-icons/fa";
 import { useMemo } from "react";
 import { menuList, type MenuItem } from "../navigation/MenuData";
 
@@ -82,36 +82,30 @@ function Breadcrumb() {
 
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center text-sm text-gray-600">
+      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-[#222]">
         <li>
-          <Link
-            to="/dashboard"
-            className="flex items-center hover:text-green-800 text-gray-600 transition-colors"
-          >
-            <IoMdHome className="mr-1 text-lg" />
-            <span className="sr-only">Home</span>
+          <Link to="/dashboard" className="flex items-center gap-2 text-[#222] hover:text-green-800 transition-colors">
+            <FaFile className="text-[11px]" />
+            Beranda
           </Link>
         </li>
 
-        {breadcrumbItems.map((item, index) => (
-          <li key={`${item.path}-${index}`} className="flex items-center">
-            <span className="mx-2 text-gray-400">
-              <IoMdArrowDropright />
-            </span>
-            {item.active ? (
-              <span className="font-medium text-green-800">{item.label}</span>
-            ) : item.path && item.path !== "#" ? (
-              <Link
-                to={item.path}
-                className="hover:text-green-800 text-gray-600 transition-colors"
-              >
-                {item.label}
-              </Link>
-            ) : (
-              <span className="text-gray-600 cursor-default">{item.label}</span>
-            )}
-          </li>
-        ))}
+        {breadcrumbItems
+          .filter((item) => !(item.label === "Dashboard" && item.path === "/dashboard"))
+          .map((item, index) => (
+            <li key={`${item.path}-${index}`} className="flex items-center gap-2">
+              <FaChevronRight className="text-[9px] text-[#bbb]" />
+              {item.active ? (
+                <span className="text-[#222]">{item.label}</span>
+              ) : item.path && item.path !== "#" ? (
+                <Link to={item.path} className="text-[#8e8e8e] hover:text-green-800 transition-colors">
+                  {item.label}
+                </Link>
+              ) : (
+                <span className="text-[#8e8e8e] cursor-default">{item.label}</span>
+              )}
+            </li>
+          ))}
       </ol>
     </nav>
   );

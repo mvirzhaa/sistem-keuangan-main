@@ -111,7 +111,7 @@ const GenerateTagihanActionModal: React.FC<GenerateTagihanActionModalProps> = ({
       <div className="border-t border-gray-200 pt-3">
         {/* Master Checkbox: Semua */}
         <div className="pb-3 border-b border-gray-100 mb-3">
-          <label className="flex items-center space-x-3 cursor-pointer text-sm font-medium text-gray-800 select-none hover:text-blue-600">
+          <label className="flex items-center space-x-3 cursor-pointer text-sm font-semibold text-gray-800 select-none hover:text-label">
             <input
               type="checkbox"
               checked={isAllSelected}

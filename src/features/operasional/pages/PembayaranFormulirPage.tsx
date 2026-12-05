@@ -161,8 +161,8 @@ export default function PembayaranFormulirPage() {
         <p className="text-sm text-gray-500 mb-1">Formulir</p>
       </div>
 
-      <div className="container shadow-lg rounded border-t-emerald-600 border-t-4 p-4 min-h-96 bg-white">
-        <div className="flex justify-center items-center space-x-1.5 mb-5">
+      <div className="container shadow-lg rounded border-t-2 border-t-green-800 p-4 min-h-96 bg-white">
+        <div className="flex justify-center items-center mb-5">
           <AutoComplete
             data={pendaftarList}
             value={searchValue}
@@ -174,18 +174,21 @@ export default function PembayaranFormulirPage() {
             getOptionLabel={(pendaftar) => `${pendaftar.idPendaftar} ${pendaftar.nama}`}
             renderOption={renderPendaftarOption}
             className="w-full max-w-lg"
+            inputClassName="rounded-l rounded-r-none border-r-0"
             placeholder="Masukkan kode / nama pendaftar"
           />
           <IconButton
             icon={<IoMdSearch size={18} />}
             text="Inquiry"
             variant="primary"
+            className="rounded-none"
             onClick={handleInquiry}
           />
           <IconButton
             icon={<IoMdRefresh size={18} />}
             text="Batal"
             variant="warning"
+            className="rounded-l-none rounded-r"
             onClick={handleReset}
           />
         </div>

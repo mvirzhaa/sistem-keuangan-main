@@ -1,7 +1,9 @@
 export default function Footer() {
   return (
-    <footer className="bg-green-800 py-7 px-4 sm:px-6 lg:px-16 w-full print:hidden">
-      <div className="container mx-auto text-white text-sm">&copy; {new Date().getFullYear()} Universitas Ibn Khaldun Bogor. All rights reserved.</div>
+    <footer className="bg-header-pattern w-full print:hidden">
+      <div className="max-w-[1260px] mx-auto px-7 py-7 text-white text-[13px]">
+        &copy; {new Date().getFullYear()} <b>Universitas Ibn Khaldun Bogor</b> All Right Reserved. Powered by <b>BASK UIKA</b>
+      </div>
     </footer>
   );
 }

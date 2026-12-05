@@ -26,7 +26,7 @@ export const FormFieldRow: React.FC<FormFieldRowProps> = ({
       <label
         htmlFor={id}
         onClick={onLabelClick}
-        className={`w-full sm:w-56 text-sm font-semibold text-[#1e3a8a] ${
+        className={`w-full sm:w-56 text-sm font-semibold text-label ${
           alignCenter ? "" : "pt-2"
         } shrink-0 cursor-pointer select-none`}
       >

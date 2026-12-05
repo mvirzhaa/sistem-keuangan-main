@@ -124,7 +124,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
               <div className="space-y-4">
                 {/* Periode */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Periode
                   </label>
                   <div className="flex-grow">
@@ -139,7 +139,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Gelombang */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Gelombang
                   </label>
                   <div className="flex-grow">
@@ -154,7 +154,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Jalur */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Jalur
                   </label>
                   <div className="flex-grow">
@@ -169,7 +169,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Sistem Kuliah */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Sistem Kuliah
                   </label>
                   <div className="flex-grow">
@@ -190,7 +190,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
               <div className="space-y-4">
                 {/* Periode */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Periode
                   </label>
                   <div className="flex-grow">
@@ -205,7 +205,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Gelombang */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Gelombang
                   </label>
                   <div className="flex-grow">
@@ -220,7 +220,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Jalur */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Jalur
                   </label>
                   <div className="flex-grow">
@@ -235,7 +235,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Sistem Kuliah */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Sistem Kuliah
                   </label>
                   <div className="flex-grow">

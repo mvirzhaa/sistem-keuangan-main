@@ -2,6 +2,10 @@ import React from "react";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
 import { IoEye } from "react-icons/io5";
 import type { MahasiswaTagihanDetail } from "./DetailTagihanSemesterModal";
+import {
+  getStatusKeuanganBadgeClass,
+  getStatusKuliahBadgeClass,
+} from "../utils/statusBadgeColor";
 
 export interface MahasiswaSemesterItem extends MahasiswaTagihanDetail {
   sksSemester?: string;
@@ -63,11 +67,16 @@ const MonitoringTagihanSemesterTable: React.FC<
       header: "Status Kuliah",
       sortable: true,
       className: "text-center",
-      render: (item) => (
-        <span className="inline-block bg-gray-400 text-white text-[11px] font-medium px-2 py-0.5 rounded shadow-xs whitespace-nowrap">
-          {item.statusKuliah || "Tidak Memiliki AKM"}
-        </span>
-      ),
+      render: (item) => {
+        const label = item.statusKuliah || "Tidak Memiliki AKM";
+        return (
+          <span
+            className={`inline-block ${getStatusKuliahBadgeClass(label)} text-[11px] font-medium px-2 py-0.5 rounded shadow-xs whitespace-nowrap`}
+          >
+            {label}
+          </span>
+        );
+      },
     },
     {
       key: "sksSemester",
@@ -116,16 +125,18 @@ const MonitoringTagihanSemesterTable: React.FC<
       header: "Status Keuangan",
       sortable: true,
       className: "text-center",
-      render: (item) =>
-        item.isTercekal ? (
-          <span className="inline-block bg-[#f56954] text-white text-[11px] font-medium px-2 py-0.5 rounded shadow-xs whitespace-nowrap">
-            Tercekal Keuangan
+      render: (item) => {
+        const label = item.isTercekal
+          ? "Tercekal Keuangan"
+          : item.statusKeuangan || "Tidak Ada Tagihan";
+        return (
+          <span
+            className={`inline-block ${getStatusKeuanganBadgeClass(label, item.isTercekal)} text-[11px] font-medium px-2 py-0.5 rounded shadow-xs whitespace-nowrap`}
+          >
+            {label}
           </span>
-        ) : (
-          <span className="inline-block bg-gray-400 text-white text-[11px] font-medium px-2 py-0.5 rounded shadow-xs whitespace-nowrap">
-            {item.statusKeuangan || "Tidak Ada Tagihan"}
-          </span>
-        ),
+        );
+      },
     },
     {
       key: "actions",

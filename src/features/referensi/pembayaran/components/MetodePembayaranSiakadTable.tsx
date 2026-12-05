@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { IoMdAdd, IoMdClose, IoMdSave } from "react-icons/io";
+import { IoMdAdd, IoMdRefresh, IoMdSave } from "react-icons/io";
 import { IoPencil, IoTrash } from "react-icons/io5";
 import SearchableDropdown from "../../../../components/inputs/SearchableDropdown";
 import ListTable, {
   type Column,
 } from "../../../../components/tables/ListTable";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../../components/modal/InformasiModal";
 import MetodePembayaranSiakadFormRow from "./MetodePembayaranSiakadFormRow";
 
 export interface MetodePembayaran {
@@ -131,9 +132,16 @@ const MetodePembayaranSiakadTable: React.FC = () => {
 
   const [addingChildTo, setAddingChildTo] = useState<string | null>(null);
   const [selectedChannel, setSelectedChannel] = useState<string>("");
+  const [addChannelError, setAddChannelError] = useState(false);
 
-  // Edit inline and delete modal states
+  // Edit inline, info, and confirmation modal states
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [pendingSave, setPendingSave] = useState<
+    | { type: "addChild"; parentId: string; channel: string }
+    | { type: "edit"; item: MetodePembayaran }
+    | null
+  >(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<MetodePembayaran | null>(
     null,
@@ -195,6 +203,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
   const handleAddChild = (parentId: string) => {
     setAddingChildTo(parentId);
     setSelectedChannel("-- Pilih Channel --");
+    setAddChannelError(false);
 
     // Ensure the parent row is expanded
     if (!expandedRows[parentId]) {
@@ -207,35 +216,58 @@ const MetodePembayaranSiakadTable: React.FC = () => {
 
   const handleSaveChild = () => {
     if (
-      selectedChannel &&
-      selectedChannel !== "-- Pilih Channel --" &&
-      addingChildTo
+      !selectedChannel ||
+      selectedChannel === "-- Pilih Channel --" ||
+      !addingChildTo
     ) {
-      const newChild: MetodePembayaran = {
-        id: Date.now().toString(),
-        kode: "",
-        nama: selectedChannel,
-        jenis: "",
-        isDefault: false,
-        isParent: false,
-        parentId: addingChildTo,
-        hasLogo: true,
-      };
-      setData((prev) => [...prev, newChild]);
+      setAddChannelError(true);
+      setIsInfoModalOpen(true);
+      return;
     }
-    setAddingChildTo(null);
+
+    setAddChannelError(false);
+    setPendingSave({
+      type: "addChild",
+      parentId: addingChildTo,
+      channel: selectedChannel,
+    });
   };
 
   const handleCancelAddChild = () => {
     setAddingChildTo(null);
+    setAddChannelError(false);
   };
 
   // Inline edit handlers
   const handleSaveEdit = (updatedItem: MetodePembayaran) => {
-    setData((prev) =>
-      prev.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
-    );
-    setEditingId(null);
+    setPendingSave({ type: "edit", item: updatedItem });
+  };
+
+  const handleConfirmSave = () => {
+    if (!pendingSave) return;
+    if (pendingSave.type === "addChild") {
+      const newChild: MetodePembayaran = {
+        id: Date.now().toString(),
+        kode: "",
+        nama: pendingSave.channel,
+        jenis: "",
+        isDefault: false,
+        isParent: false,
+        parentId: pendingSave.parentId,
+        hasLogo: true,
+      };
+      setData((prev) => [...prev, newChild]);
+      setAddingChildTo(null);
+      setAddChannelError(false);
+    } else {
+      setData((prev) =>
+        prev.map((item) =>
+          item.id === pendingSave.item.id ? pendingSave.item : item,
+        ),
+      );
+      setEditingId(null);
+    }
+    setPendingSave(null);
   };
 
   const handleCancelEdit = () => {
@@ -272,13 +304,23 @@ const MetodePembayaranSiakadTable: React.FC = () => {
         if (item.isAddForm) {
           return (
             <div className="pl-6">
-              <SearchableDropdown
-                options={channelOptions}
-                defaultValue="-- Pilih Channel --"
-                onChange={setSelectedChannel}
-                placeholder="-- Pilih Channel --"
-                className="w-full"
-              />
+              <div
+                className={
+                  addChannelError ? "rounded ring-1 ring-red-500" : ""
+                }
+              >
+                <SearchableDropdown
+                  options={channelOptions}
+                  value={selectedChannel}
+                  defaultValue="-- Pilih Channel --"
+                  onChange={(val) => {
+                    setSelectedChannel(val);
+                    if (addChannelError) setAddChannelError(false);
+                  }}
+                  placeholder="-- Pilih Channel --"
+                  className="w-full"
+                />
+              </div>
             </div>
           );
         }
@@ -355,7 +397,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
             <div className="flex justify-center space-x-1">
               <button
                 type="button"
-                className="p-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white rounded cursor-pointer"
+                className="p-1.5 bg-green-600 hover:bg-green-700 text-white rounded cursor-pointer transition-colors"
                 title="Simpan"
                 onClick={handleSaveChild}
               >
@@ -363,11 +405,11 @@ const MetodePembayaranSiakadTable: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-red-500 hover:bg-red-600 text-white rounded cursor-pointer"
+                className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelAddChild}
               >
-                <IoMdClose size={16} />
+                <IoMdRefresh size={16} />
               </button>
             </div>
           );
@@ -467,6 +509,26 @@ const MetodePembayaranSiakadTable: React.FC = () => {
           className="min-w-full border-collapse"
         />
       </div>
+
+      {/* Validation Info Modal */}
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
+      {/* Save Confirmation Modal */}
+      <KonfirmasiModal
+        isOpen={pendingSave !== null}
+        onClose={() => setPendingSave(null)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+      />
 
       {/* Delete Confirmation Modal matching Gambar 2 */}
       <KonfirmasiModal

@@ -1,7 +1,7 @@
 import React from "react";
-import { IoPrintOutline } from "react-icons/io5";
-import ListTable, { type Column } from "../../../../components/tables/ListTable";
 import { KopLaporan } from "../../tagihan/components/KopLaporan";
+import { FullScreenReportShell } from "../../tagihan/components/FullScreenReportShell";
+import { formatRupiahSheet } from "../../tagihan/utils/reportPrintHelper";
 import type { RekapPotonganBeasiswaRowData } from "../utils/generateLaporanPotonganHtml";
 
 interface RekapPotonganBeasiswaPreviewProps {
@@ -12,7 +12,8 @@ interface RekapPotonganBeasiswaPreviewProps {
   periodeAkhir: string;
   selectedFormat: string;
   data: RekapPotonganBeasiswaRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
+  onBack?: () => void;
   onLihatTabBaru: () => void;
   onCetakFormat?: () => void;
 }
@@ -25,195 +26,160 @@ export const RekapPotonganBeasiswaPreview: React.FC<
   rekanan,
   periodeAwal,
   periodeAkhir,
-  selectedFormat,
   data,
-  formatRupiah,
+  onBack,
   onLihatTabBaru,
   onCetakFormat,
 }) => {
-  const totalNominal = data.reduce(
-    (acc, curr) => acc + (curr.nominal ?? curr.totalNominal ?? 0),
-    0
-  );
-  const totalAnggaran = data.reduce(
-    (acc, curr) => acc + (typeof curr.anggaran === "number" ? curr.anggaran : 0),
-    0
-  );
-  const totalDigunakan = data.reduce(
-    (acc, curr) => acc + (typeof curr.digunakan === "number" ? curr.digunakan : 0),
-    0
-  );
+  const jenisLabel =
+    !jenisPotongan || jenisPotongan.startsWith("--")
+      ? "Potongan"
+      : jenisPotongan;
+  const barTitle = `Rekap ${jenisLabel}`;
+  const rekananLabel =
+    !rekanan || rekanan.startsWith("--") ? "Semua" : rekanan;
+  const awalLabel =
+    !periodeAwal || periodeAwal.startsWith("--") ? "-" : periodeAwal;
+  const akhirLabel =
+    !periodeAkhir || periodeAkhir.startsWith("--") ? "-" : periodeAkhir;
 
-  const columns: Column<RekapPotonganBeasiswaRowData>[] = [
-    {
-      key: "no",
-      header: "No.",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      width: "50px",
-      render: (item) => <span>{item.no}</span>,
-    },
-    {
-      key: "namaPotongan",
-      header: "Nama Potongan",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs font-semibold text-gray-900",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.namaPotongan,
-    },
-    {
-      key: "rekanan",
-      header: "Rekanan",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs text-gray-700 font-medium",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.rekanan,
-    },
-    {
-      key: "periodeAwal",
-      header: "Periode Awal",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-mono text-gray-700",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.periodeAwal || "-",
-    },
-    {
-      key: "periodeAkhir",
-      header: "Periode Akhir",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-mono text-gray-700",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.periodeAkhir || "-",
-    },
-    {
-      key: "nominal",
-      header: "Nominal",
-      sortable: true,
-      className: "text-right py-2.5 px-3 border border-slate-300 text-xs font-mono font-semibold text-blue-900",
-      headerClassName: "text-right py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => formatRupiah(item.nominal ?? item.totalNominal ?? 0),
-    },
-    {
-      key: "persentase",
-      header: "Persentase",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-mono text-gray-800",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) =>
-        item.persentase
-          ? typeof item.persentase === "number"
-            ? `${item.persentase}%`
-            : item.persentase
-          : "-",
-    },
-    {
-      key: "anggaran",
-      header: "Anggaran",
-      sortable: true,
-      className: "text-right py-2.5 px-3 border border-slate-300 text-xs font-mono font-semibold text-emerald-700",
-      headerClassName: "text-right py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => (item.anggaran ? formatRupiah(item.anggaran) : "-"),
-    },
-    {
-      key: "digunakan",
-      header: "Digunakan",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-mono text-gray-800",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) =>
-        typeof item.digunakan === "number"
-          ? formatRupiah(item.digunakan)
-          : item.digunakan || `${item.jumlahPenerima || 0} Orang`,
-    },
-  ];
-
-  const footerRow = (
-    <tr className="bg-gray-100 font-bold text-gray-900 border-t-2 border-gray-300">
-      <td
-        colSpan={5}
-        className="py-2.5 px-3 text-center border border-slate-300 font-semibold"
-      >
-        TOTAL KESELURUHAN REKAP
-      </td>
-      <td className="py-2.5 px-3 text-right border border-slate-300 font-mono text-blue-900 font-bold">
-        {formatRupiah(totalNominal)}
-      </td>
-      <td className="py-2.5 px-3 text-center border border-slate-300"></td>
-      <td className="py-2.5 px-3 text-right border border-slate-300 font-mono text-emerald-700 font-bold">
-        {totalAnggaran > 0 ? formatRupiah(totalAnggaran) : "-"}
-      </td>
-      <td className="py-2.5 px-3 text-center border border-slate-300 font-mono font-bold">
-        {totalDigunakan > 0 ? formatRupiah(totalDigunakan) : "-"}
-      </td>
-    </tr>
-  );
+  const handlePrint = onCetakFormat || onLihatTabBaru;
 
   return (
-    <div
+    <FullScreenReportShell
       id="rekap-potongan-beasiswa-preview"
-      className="bg-white rounded shadow-md border-t-4 border-t-blue-600 p-6 mb-10 transition-all animate-fade-in"
+      barTitle={barTitle}
+      onBack={onBack}
+      onPrint={handlePrint}
     >
-      {/* Action Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-gray-200 mb-6">
-        <div>
-          <h2 className="text-lg font-bold text-gray-800">
-            Preview Rekap Potongan / Beasiswa
-          </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Rekapitulasi total penerima dan anggaran program potongan atau beasiswa
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onCetakFormat || onLihatTabBaru}
-            className="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer border border-blue-200 shadow-sm active:scale-95"
-            title={`Cetak dalam format ${selectedFormat}`}
-          >
-            <IoPrintOutline size={16} />
-            <span>Cetak ({selectedFormat})</span>
-          </button>
-        </div>
-      </div>
+      {useKop ? <KopLaporan showTitle={false} /> : null}
 
-      {/* KOP UIKA Resmi */}
-      {useKop && <KopLaporan />}
+      {data.length === 0 && (
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 text-center py-3 px-4 rounded text-xs font-bold mb-4">
+          Tidak ada data yang ditemukan
+        </div>
+      )}
 
-      {/* Header Info */}
-      <div className="text-center my-4">
-        <h3 className="text-base font-bold text-gray-900 tracking-wide uppercase">
-          REKAP POTONGAN / BEASISWA
+      <div className="text-center pb-3">
+        <h3 className="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wide">
+          {barTitle.toUpperCase()}
         </h3>
-        <p className="text-xs text-gray-600 mt-1">
-          Jenis: <span className="font-semibold text-blue-700">{jenisPotongan}</span>
-          {rekanan && rekanan !== "-- Pilih Rekanan --" && (
-            <>
-              {" | "}Rekanan: <span className="font-semibold">{rekanan}</span>
-            </>
-          )}
-          {periodeAwal && periodeAkhir && (
-            <>
-              {" | "}Periode:{" "}
-              <span className="font-semibold">
-                {periodeAwal} s/d {periodeAkhir}
-              </span>
-            </>
-          )}
-        </p>
       </div>
 
-      {/* Data Table with ListTable */}
-      <div className="mt-4 text-xs">
-        <ListTable
-          columns={columns}
-          data={data}
-          loading={false}
-          rowKey={(item) => item.no}
-          emptyMessage="Tidak ada data rekap potongan yang ditemukan."
-          footerRow={footerRow}
-        />
+      {/* 2-Column Info Block matching image-31 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 text-xs text-gray-900 mb-4">
+        <div className="space-y-1">
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Jenis Potongan</span>
+            <span className="w-4 text-center">:</span>
+            <span>{jenisLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Rekanan</span>
+            <span className="w-4 text-center">:</span>
+            <span>{rekananLabel}</span>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Periode Awal</span>
+            <span className="w-4 text-center">:</span>
+            <span>{awalLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Periode Akhir</span>
+            <span className="w-4 text-center">:</span>
+            <span>{akhirLabel}</span>
+          </div>
+        </div>
       </div>
-    </div>
+
+      {/* Crisp Black-Bordered Table matching image-31 */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-xs text-gray-900 bg-white">
+          <thead>
+            <tr>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold w-12">
+                No.
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold">
+                Nama Potongan
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold">
+                Rekanan
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Periode Awal
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Periode Akhir
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold whitespace-nowrap">
+                Nominal
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Persentase
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold whitespace-nowrap">
+                Anggaran
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold whitespace-nowrap">
+                Digunakan
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={9}
+                  className="border border-gray-900 px-3 py-3 text-center text-gray-800"
+                >
+                  Data tidak ditemukan
+                </td>
+              </tr>
+            ) : (
+              data.map((row) => (
+                <tr key={`${row.no}-${row.namaPotongan}`} className="align-top">
+                  <td className="border border-gray-900 px-2.5 py-2 text-right">
+                    {row.no}
+                  </td>
+                  <td className="border border-gray-900 px-3 py-2 text-left">
+                    {row.namaPotongan}
+                  </td>
+                  <td className="border border-gray-900 px-3 py-2 text-left">
+                    {row.rekanan}
+                  </td>
+                  <td className="border border-gray-900 px-2.5 py-2 text-center whitespace-nowrap">
+                    {row.periodeAwal || "-"}
+                  </td>
+                  <td className="border border-gray-900 px-2.5 py-2 text-center whitespace-nowrap">
+                    {row.periodeAkhir || "-"}
+                  </td>
+                  <td className="border border-gray-900 px-3 py-2 text-right whitespace-nowrap">
+                    {formatRupiahSheet(row.nominal ?? row.totalNominal ?? 0)}
+                  </td>
+                  <td className="border border-gray-900 px-2.5 py-2 text-center whitespace-nowrap">
+                    {row.persentase
+                      ? typeof row.persentase === "number"
+                        ? `${row.persentase}%`
+                        : row.persentase
+                      : "-"}
+                  </td>
+                  <td className="border border-gray-900 px-3 py-2 text-right whitespace-nowrap">
+                    {row.anggaran ? formatRupiahSheet(row.anggaran) : "-"}
+                  </td>
+                  <td className="border border-gray-900 px-3 py-2 text-right whitespace-nowrap">
+                    {typeof row.digunakan === "number"
+                      ? formatRupiahSheet(row.digunakan)
+                      : row.digunakan || `${row.jumlahPenerima || 0} Orang`}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </FullScreenReportShell>
   );
 };

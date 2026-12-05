@@ -9,7 +9,7 @@ export default function AturanAkademikPage() {
         <h1 className="text-2xl font-medium">Aturan Akademik</h1>
       </div>
 
-      <div className="container shadow-lg rounded border-t-green-800 border-t-4 px-4 py-4 sm:px-40 mt-4">
+      <div className="container shadow-lg rounded border-t-2 border-t-green-800 px-4 py-4 sm:px-40 mt-4">
         <AturanAkademikTable />
       </div>
     </>

@@ -1,3 +1,9 @@
+import {
+  COMMON_REPORT_HTML_CSS,
+  PRINT_ICON_SVG,
+  getLogoAbsoluteUrl,
+} from "../../tagihan/utils/reportPrintHelper";
+
 export interface LaporanMahasiswaTercekalRowData {
   no: number;
   nim: string;
@@ -7,59 +13,44 @@ export interface LaporanMahasiswaTercekalRowData {
   alasanTercekal: string;
   tunggakan: number;
   status: string;
+  email?: string;
+  telepon?: string;
+  periodeMasuk?: string;
+  jenisTagihan?: string;
 }
 
-const kopHtml = `
-  <div class="header">
-    <div class="header-content">
-      <img src="/images/logo-uika.png" alt="Logo UIKA" class="header-logo" onerror="this.style.display='none'" />
-      <div class="header-text">
-        <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
-        <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
-        <p>Website : uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
-      </div>
-    </div>
-    <div class="header-line"></div>
-  </div>
-`;
+export interface MahasiswaTercekalGroup {
+  prodi: string;
+  aturanAkademik: string;
+  periodeMasuk: string;
+  rows: LaporanMahasiswaTercekalRowData[];
+}
 
-const commonStyles = `
-  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; color: #252a38; }
-  .header { margin-bottom: 20px; }
-  .header-content { display: flex; align-items: center; justify-content: center; gap: 20px; }
-  .header-logo { width: 75px; height: 75px; object-fit: contain; }
-  .header-text { text-align: center; }
-  .header-text h2 { margin: 0; font-size: 20px; font-weight: bold; color: #111827; letter-spacing: 0.5px; }
-  .header-text p { margin: 2px 0; font-size: 12px; color: #374151; }
-  .header-line { border-bottom: 3px double #111827; margin-top: 10px; }
-  .report-title { text-align: center; margin: 15px 0 20px 0; }
-  .report-title h3 { margin: 0; font-size: 15px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #111827; }
-  .report-title p { margin: 5px 0 0 0; font-size: 11px; color: #6b7280; }
-  .info-table { width: 100%; margin-bottom: 20px; font-size: 13px; }
-  .info-table td { padding: 4px 8px; }
-  .info-table td.label { font-weight: bold; width: 180px; color: #1e3a8a; }
-  table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
-  table.data-table th, table.data-table td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; }
-  table.data-table th { background-color: #1e3a8a; font-weight: 600; color: white; text-align: center; }
-  table.data-table tr:nth-child(even) { background-color: #f9fafb; }
-  table.data-table tfoot td { font-weight: bold; background-color: #f3f4f6; }
-  .text-right { text-align: right; }
-  .text-center { text-align: center; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
-  .badge-danger { background-color: #fee2e2; color: #991b1b; }
-  .footer { margin-top: 40px; text-align: right; font-size: 12px; color: #6b7280; }
-  @media print {
-    .no-print { display: none; }
+export function groupMahasiswaTercekal(
+  data: LaporanMahasiswaTercekalRowData[],
+  defaults: {
+    fallbackProdi: string;
+    fallbackAturan: string;
+    fallbackPeriodeMasuk: string;
   }
-`;
-
-const printButtonHtml = `
-  <div class="no-print" style="margin-bottom: 20px; text-align: right;">
-    <button onclick="window.print()" style="padding: 8px 16px; background: #1e3a8a; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
-      Cetak Laporan
-    </button>
-  </div>
-`;
+): MahasiswaTercekalGroup[] {
+  const map = new Map<string, MahasiswaTercekalGroup>();
+  for (const row of data) {
+    const prodi = row.prodi || defaults.fallbackProdi;
+    const periodeMasuk = row.periodeMasuk || defaults.fallbackPeriodeMasuk;
+    const key = `${prodi}||${periodeMasuk}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        prodi,
+        aturanAkademik: row.aturanAkademik || defaults.fallbackAturan,
+        periodeMasuk,
+        rows: [],
+      });
+    }
+    map.get(key)!.rows.push(row);
+  }
+  return Array.from(map.values());
+}
 
 export function generateLaporanMahasiswaTercekalHtml(params: {
   useKop: boolean;
@@ -69,7 +60,7 @@ export function generateLaporanMahasiswaTercekalHtml(params: {
   periodeMasuk: string;
   statusSemester: string;
   data: LaporanMahasiswaTercekalRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
 }): string {
   const {
     useKop,
@@ -77,96 +68,151 @@ export function generateLaporanMahasiswaTercekalHtml(params: {
     periodeAkademik,
     aturanAkademik,
     periodeMasuk,
-    statusSemester,
     data,
-    formatRupiah,
   } = params;
 
-  const totalTunggakan = data.reduce((acc, curr) => acc + curr.tunggakan, 0);
+  const barTitle = "Laporan Mahasiswa Tercekal Aturan Akademik";
+  const cleanPeriodeMasuk =
+    !periodeMasuk || periodeMasuk.startsWith("---") ? "Semua" : periodeMasuk;
+  const groups = groupMahasiswaTercekal(data, {
+    fallbackProdi: unitKerja || "Universitas Ibn Khaldun",
+    fallbackAturan: aturanAkademik || "-",
+    fallbackPeriodeMasuk: cleanPeriodeMasuk,
+  });
+  const logoUrl = getLogoAbsoluteUrl();
 
-  return `
-    <!DOCTYPE html>
-    <html lang="id">
-    <head>
-      <meta charset="UTF-8">
-      <title>Laporan Mahasiswa Tercekal Aturan Akademik - UIKA Bogor</title>
-      <style>${commonStyles}</style>
-    </head>
-    <body>
-      ${printButtonHtml}
-      ${useKop ? kopHtml : ""}
-      
-      <div class="report-title">
-        <h3>LAPORAN MAHASISWA TERCEKAL ATURAN AKADEMIK</h3>
-      </div>
-
-      <table class="info-table">
+  const renderGroupHtml = (group: MahasiswaTercekalGroup) => `
+    <div style="margin-bottom: 24px;">
+      <table class="info-grid">
         <tr>
-          <td class="label">Unit Kerja:</td>
-          <td>${unitKerja}</td>
-          <td class="label">Aturan Akademik:</td>
-          <td>${aturanAkademik}</td>
+          <td style="width: 120px;">Program Studi</td>
+          <td class="info-colon">:</td>
+          <td class="info-val" style="width: 38%;">${group.prodi}</td>
+          <td style="width: 120px;">Aturan Akademik</td>
+          <td class="info-colon">:</td>
+          <td class="info-val">${group.aturanAkademik}</td>
         </tr>
         <tr>
-          <td class="label">Periode Akademik:</td>
-          <td>${periodeAkademik}</td>
-          <td class="label">Periode Masuk:</td>
-          <td>${periodeMasuk || "Semua"}</td>
-        </tr>
-        <tr>
-          <td class="label">Status Semester:</td>
-          <td>${statusSemester || "Semua"}</td>
-          <td class="label">Total Mahasiswa Tercekal:</td>
-          <td>${data.length} Orang</td>
+          <td>Periode Akademik</td>
+          <td class="info-colon">:</td>
+          <td class="info-val">${periodeAkademik || "-"}</td>
+          <td>Periode Masuk</td>
+          <td class="info-colon">:</td>
+          <td class="info-val">${group.periodeMasuk}</td>
         </tr>
       </table>
 
       <table class="data-table">
         <thead>
           <tr>
-            <th style="width: 40px;">No</th>
+            <th style="width: 38px;">No</th>
             <th>NIM</th>
-            <th>Nama Mahasiswa</th>
-            <th>Program Studi</th>
-            <th>Aturan Akademik</th>
-            <th>Alasan Tercekal</th>
-            <th class="text-right">Tunggakan Tagihan</th>
-            <th class="text-center">Status</th>
+            <th>Mahasiswa</th>
+            <th>Email</th>
+            <th>Telepon</th>
+            <th>Jenis Tagihan</th>
           </tr>
         </thead>
         <tbody>
-          ${
-            data.length > 0
-              ? data
-                  .map(
-                    (row) => `
-                <tr>
-                  <td class="text-center">${row.no}</td>
-                  <td>${row.nim}</td>
-                  <td style="font-weight: 500;">${row.nama}</td>
-                  <td>${row.prodi}</td>
-                  <td>${row.aturanAkademik}</td>
-                  <td>${row.alasanTercekal}</td>
-                  <td class="text-right" style="font-weight: 600; color: #b91c1c;">${formatRupiah(row.tunggakan)}</td>
-                  <td class="text-center"><span class="badge badge-danger">${row.status}</span></td>
-                </tr>
-              `
-                  )
-                  .join("")
-              : `<tr><td colspan="8" class="text-center" style="padding: 20px;">Tidak ada data mahasiswa tercekal yang sesuai.</td></tr>`
-          }
+          ${group.rows
+            .map(
+              (row) => `
+            <tr>
+              <td class="text-right">${row.no}</td>
+              <td class="text-center" style="white-space: nowrap;">${row.nim}</td>
+              <td>${row.nama}</td>
+              <td class="text-center" style="white-space: nowrap;">${row.email || "-"}</td>
+              <td class="text-center" style="white-space: nowrap;">${row.telepon || "-"}</td>
+              <td>${row.jenisTagihan || row.alasanTercekal || "Belum Lunas"}</td>
+            </tr>
+          `
+            )
+            .join("")}
         </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="6" class="text-center">TOTAL TUNGGAKAN (${data.length} MAHASISWA TERCEKAL)</td>
-            <td class="text-right" style="color: #b91c1c;">${formatRupiah(totalTunggakan)}</td>
-            <td></td>
-          </tr>
-        </tfoot>
       </table>
-      
-      <div class="footer">
-        <p>Dicetak otomatis oleh Sistem Keuangan UIKA pada ${new Date().toLocaleString("id-ID")}</p>
+    </div>
+  `;
+
+  return `
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+      <meta charset="UTF-8">
+      <title>${barTitle}</title>
+      <style>${COMMON_REPORT_HTML_CSS}</style>
+    </head>
+    <body>
+      <div class="top-bar no-print">
+        <h1 class="top-bar-title">${barTitle}</h1>
+        <div class="top-bar-actions">
+          <button type="button" class="btn-print" onclick="window.print()">
+            ${PRINT_ICON_SVG}
+            <span>Cetak</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet" style="max-width: 1024px;">
+        ${
+          useKop
+            ? `
+          <div class="kop-header">
+            <div class="kop-logo-wrap">
+              <img src="${logoUrl}" alt="Logo UIKA" class="kop-logo" />
+            </div>
+            <div class="kop-text">
+              <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
+              <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
+              <p>Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+            </div>
+            <div></div>
+          </div>
+          <div class="double-line"></div>
+        `
+            : ""
+        }
+
+        <div class="report-title">${barTitle.toUpperCase()}</div>
+
+        ${
+          groups.length > 0
+            ? groups.map(renderGroupHtml).join("")
+            : `
+          <table class="info-grid">
+            <tr>
+              <td style="width: 120px;">Program Studi</td>
+              <td class="info-colon">:</td>
+              <td class="info-val" style="width: 38%;">${unitKerja || "Universitas Ibn Khaldun"}</td>
+              <td style="width: 120px;">Aturan Akademik</td>
+              <td class="info-colon">:</td>
+              <td class="info-val">${aturanAkademik || "-"}</td>
+            </tr>
+            <tr>
+              <td>Periode Akademik</td>
+              <td class="info-colon">:</td>
+              <td class="info-val">${periodeAkademik || "-"}</td>
+              <td>Periode Masuk</td>
+              <td class="info-colon">:</td>
+              <td class="info-val">${cleanPeriodeMasuk}</td>
+            </tr>
+          </table>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 38px;">No</th>
+                <th>NIM</th>
+                <th>Mahasiswa</th>
+                <th>Email</th>
+                <th>Telepon</th>
+                <th>Jenis Tagihan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="6" class="text-center">Data tidak ditemukan</td></tr>
+            </tbody>
+          </table>
+        `
+        }
       </div>
     </body>
     </html>

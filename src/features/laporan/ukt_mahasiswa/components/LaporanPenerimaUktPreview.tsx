@@ -1,7 +1,10 @@
 import React from "react";
-import { IoPrintOutline } from "react-icons/io5";
-import ListTable, { type Column } from "../../../../components/tables/ListTable";
 import { KopLaporan } from "../../tagihan/components/KopLaporan";
+import { FullScreenReportShell } from "../../tagihan/components/FullScreenReportShell";
+import {
+  formatRupiahSheet,
+  formatTodayBogor,
+} from "../../tagihan/utils/reportPrintHelper";
 import type { LaporanPenerimaUktRowData } from "../utils/generateLaporanUktHtml";
 
 interface LaporanPenerimaUktPreviewProps {
@@ -15,7 +18,8 @@ interface LaporanPenerimaUktPreviewProps {
   penerima: string;
   selectedFormat: string;
   data: LaporanPenerimaUktRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
+  onBack?: () => void;
   onLihatTabBaru: () => void;
   onCetakFormat?: () => void;
 }
@@ -30,179 +34,176 @@ export const LaporanPenerimaUktPreview: React.FC<
   sistemKuliah,
   jalurPendaftaran,
   gelombang,
-  penerima,
-  selectedFormat,
   data,
-  formatRupiah,
+  onBack,
   onLihatTabBaru,
   onCetakFormat,
 }) => {
-  const totalTarif = data.reduce(
-    (acc, curr) => acc + (curr.nominalUkt || curr.tarifNominal || 0),
-    0
-  );
+  const barTitle = `UKT Mahasiswa Periode Masuk ${tahunAkademik || "-"}`;
+  const ptLabel =
+    !programStudi || programStudi.startsWith("--")
+      ? "Universitas Ibn Khaldun"
+      : programStudi;
+  const kelompokLabel =
+    !kelompokUkt || kelompokUkt.startsWith("--")
+      ? "Semua Kelompok UKT"
+      : kelompokUkt;
+  const sistemLabel =
+    !sistemKuliah || sistemKuliah.startsWith("--")
+      ? "Semua Sistem Kuliah"
+      : sistemKuliah;
+  const jalurLabel =
+    !jalurPendaftaran || jalurPendaftaran.startsWith("--")
+      ? "Semua Jalur Pendaftaran"
+      : jalurPendaftaran;
+  const gelombangLabel =
+    !gelombang || gelombang.startsWith("--") ? "Semua Gelombang" : gelombang;
 
-  const columns: Column<LaporanPenerimaUktRowData>[] = [
-    {
-      key: "no",
-      header: "No.",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      width: "50px",
-      render: (item) => <span>{item.no}</span>,
-    },
-    {
-      key: "nim",
-      header: "NIM",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-mono text-gray-800",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.nim,
-    },
-    {
-      key: "nama",
-      header: "Nama",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs font-semibold text-gray-900",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.nama,
-    },
-    {
-      key: "prodi",
-      header: "Program Studi",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs text-gray-700",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.prodi,
-    },
-    {
-      key: "kelompokUkt",
-      header: "Kelompok UKT",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-semibold text-emerald-800",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => (
-        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-          {item.kelompokUkt}
-        </span>
-      ),
-    },
-    {
-      key: "nominalUkt",
-      header: "Nominal UKT",
-      sortable: true,
-      className: "text-right py-2.5 px-3 border border-slate-300 text-xs font-mono font-semibold text-blue-900",
-      headerClassName: "text-right py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => formatRupiah(item.nominalUkt || item.tarifNominal || 0),
-    },
-    {
-      key: "valid",
-      header: "Valid?",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-medium",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => (
-        <span
-          className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-            (item.valid || item.status) === "Ya" || (item.valid || item.status) === "Valid" || item.status === "Lunas" || item.status === "Aktif"
-              ? "bg-green-100 text-green-800 border border-green-200"
-              : "bg-blue-100 text-blue-800 border border-blue-200"
-          }`}
-        >
-          {item.valid || "Ya"}
-        </span>
-      ),
-    },
-  ];
-
-  const footerRow = (
-    <tr className="bg-gray-100 font-bold text-gray-900 border-t-2 border-gray-300">
-      <td
-        colSpan={5}
-        className="py-2.5 px-3 text-center border border-slate-300 font-semibold"
-      >
-        TOTAL KESELURUHAN ({data.length} MAHASISWA)
-      </td>
-      <td className="py-2.5 px-3 text-right border border-slate-300 font-mono text-blue-900 font-bold">
-        {formatRupiah(totalTarif)}
-      </td>
-      <td className="py-2.5 px-3 text-center border border-slate-300"></td>
-    </tr>
-  );
+  const handlePrint = onCetakFormat || onLihatTabBaru;
 
   return (
-    <div
+    <FullScreenReportShell
       id="laporan-penerima-ukt-preview"
-      className="bg-white rounded shadow-md border-t-4 border-t-blue-600 p-6 mb-10 transition-all animate-fade-in"
+      barTitle={barTitle}
+      onBack={onBack}
+      onPrint={handlePrint}
     >
-      {/* Action Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-gray-200 mb-6">
-        <div>
-          <h2 className="text-lg font-bold text-gray-800">
-            Preview Laporan Penerima UKT
-          </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Menampilkan data penerima UKT berdasarkan kriteria pencarian
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onCetakFormat || onLihatTabBaru}
-            className="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer border border-blue-200 shadow-sm active:scale-95"
-            title={`Cetak dalam format ${selectedFormat}`}
-          >
-            <IoPrintOutline size={16} />
-            <span>Cetak ({selectedFormat})</span>
-          </button>
-        </div>
-      </div>
+      {useKop ? <KopLaporan showTitle={false} /> : null}
 
-      {/* KOP UIKA Resmi */}
-      {useKop && <KopLaporan />}
+      {data.length === 0 && (
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 text-center py-3 px-4 rounded text-xs font-bold mb-4">
+          Tidak ada data yang ditemukan
+        </div>
+      )}
 
-      {/* Header Info */}
-      <div className="text-center my-4">
-        <h3 className="text-base font-bold text-gray-900 tracking-wide uppercase">
-          LAPORAN PENERIMA UKT
+      <div className="text-center pb-3">
+        <h3 className="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wide">
+          {barTitle.toUpperCase()}
         </h3>
-        <p className="text-xs text-gray-600 mt-1">
-          Tahun Akademik: <span className="font-semibold">{tahunAkademik}</span>
-          {programStudi && (
-            <>
-              {" | "}Program Studi:{" "}
-              <span className="font-semibold">{programStudi}</span>
-            </>
-          )}
-          {kelompokUkt && kelompokUkt !== "-- Pilih Kelompok UKT --" && (
-            <>
-              {" | "}Kelompok UKT:{" "}
-              <span className="font-semibold text-emerald-700">
-                {kelompokUkt}
-              </span>
-            </>
-          )}
-          {sistemKuliah && sistemKuliah !== "-- Pilih Sistem Kuliah --" && (
-            <>
-              {" | "}Sistem:{" "}
-              <span className="font-semibold">{sistemKuliah}</span>
-            </>
-          )}
-        </p>
       </div>
 
-      {/* Data Table with ListTable */}
-      <div className="mt-4 text-xs">
-        <ListTable
-          columns={columns}
-          data={data}
-          loading={false}
-          rowKey={(item) => item.no}
-          emptyMessage="Tidak ada data penerima UKT yang ditemukan."
-          footerRow={footerRow}
-        />
+      {/* 2-Column Info Block matching image-23 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 text-xs text-gray-900 mb-4">
+        <div className="space-y-1">
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Perguruan Tinggi</span>
+            <span className="w-4 text-center">:</span>
+            <span>{ptLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Sistem Kuliah</span>
+            <span className="w-4 text-center">:</span>
+            <span>{sistemLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Gelombang</span>
+            <span className="w-4 text-center">:</span>
+            <span>{gelombangLabel}</span>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Kelompok UKT</span>
+            <span className="w-4 text-center">:</span>
+            <span>{kelompokLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Jalur Pendaftaran</span>
+            <span className="w-4 text-center">:</span>
+            <span>{jalurLabel}</span>
+          </div>
+        </div>
       </div>
-    </div>
+
+      {/* Crisp Black-Bordered Table matching image-23 */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-xs text-gray-900 bg-white">
+          <thead>
+            <tr>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold w-12">
+                No.
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold whitespace-nowrap">
+                NIM
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold">
+                Nama
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold">
+                Program Studi
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold whitespace-nowrap">
+                Kelompok UKT
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold whitespace-nowrap">
+                Nominal UKT
+              </th>
+              <th className="border border-gray-900 px-3 py-2 text-center font-bold w-24">
+                Valid?
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="border border-gray-900 px-3 py-3 text-center text-gray-800"
+                >
+                  Data tidak ditemukan
+                </td>
+              </tr>
+            ) : (
+              data.map((row) => {
+                const isValid =
+                  (row.valid || row.status) === "Ya" ||
+                  (row.valid || row.status) === "Valid" ||
+                  row.status === "Lunas" ||
+                  row.status === "Aktif";
+                return (
+                  <tr key={`${row.no}-${row.nim}`} className="align-top">
+                    <td className="border border-gray-900 px-2.5 py-2 text-right">
+                      {row.no}
+                    </td>
+                    <td className="border border-gray-900 px-3 py-2 text-center whitespace-nowrap">
+                      {row.nim}
+                    </td>
+                    <td className="border border-gray-900 px-3 py-2 text-left">
+                      {row.nama}
+                    </td>
+                    <td className="border border-gray-900 px-3 py-2 text-left">
+                      {row.prodi}
+                    </td>
+                    <td className="border border-gray-900 px-3 py-2 text-center whitespace-nowrap">
+                      {row.kelompokUkt}
+                    </td>
+                    <td className="border border-gray-900 px-3 py-2 text-right whitespace-nowrap">
+                      {formatRupiahSheet(
+                        row.nominalUkt || row.tarifNominal || 0
+                      )}
+                    </td>
+                    <td className="border border-gray-900 px-3 py-2 text-center">
+                      {isValid ? (
+                        <span className="text-green-700 font-bold">✔</span>
+                      ) : (
+                        <span className="text-red-500 font-bold">✖</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Bottom-right signature matching image-23 */}
+      <div className="mt-8 flex justify-end pr-8">
+        <div className="text-center text-xs text-gray-900 space-y-1">
+          <p>{formatTodayBogor()}</p>
+          <p>Universitas Ibn Khaldun</p>
+        </div>
+      </div>
+    </FullScreenReportShell>
   );
 };

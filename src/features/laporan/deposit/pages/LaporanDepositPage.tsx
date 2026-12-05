@@ -11,6 +11,7 @@ import {
 import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { LaporanDepositPreview } from "../components/LaporanDepositPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanDepositHtml,
   type LaporanDepositRowData,
@@ -66,11 +67,30 @@ export default function LaporanDepositPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("laporan-deposit-preview")
-        ?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: LaporanDepositRowData[]) =>
+    generateLaporanDepositHtml({
+      useKop,
+      tahunAkademik,
+      programStudi:
+        programStudi === "-- Pilih Program Studi --" ? "" : programStudi,
+      metodePembayaran:
+        metodePembayaran === "-- Pilih Metode Pembayaran --"
+          ? ""
+          : metodePembayaran,
+      channel: channel === "-- Pilih Channel --" ? "" : channel,
+      penerima,
+      data,
+      formatRupiah,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -112,20 +132,7 @@ export default function LaporanDepositPage() {
     }
 
     // Default HTML Preview
-    const html = generateLaporanDepositHtml({
-      useKop,
-      tahunAkademik,
-      programStudi:
-        programStudi === "-- Pilih Program Studi --" ? "" : programStudi,
-      metodePembayaran:
-        metodePembayaran === "-- Pilih Metode Pembayaran --"
-          ? ""
-          : metodePembayaran,
-      channel: channel === "-- Pilih Channel --" ? "" : channel,
-      penerima,
-      data,
-      formatRupiah,
-    });
+    const html = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -136,13 +143,14 @@ export default function LaporanDepositPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">Laporan Deposit</h1>
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -280,6 +288,8 @@ export default function LaporanDepositPage() {
           </div>
         </form>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -293,8 +303,9 @@ export default function LaporanDepositPage() {
           selectedFormat={selectedFormat}
           data={reportData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

@@ -65,7 +65,7 @@ export default function TagihanPendaftarPage() {
         />
       </div>
 
-      <div className="container shadow-md rounded-md border-t-green-800 border-t-4 p-4 mt-4 bg-white">
+      <div className="container shadow-md rounded-md border-t-2 border-t-green-800 p-4 mt-4 bg-white">
         <TagihanPendaftarTable
           data={filteredData}
           columns={GENERATE_PENDAFTAR_COLUMNS}

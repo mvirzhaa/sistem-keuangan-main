@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Dropdown from "../../../../components/inputs/Dropdown";
-import { IoFilter } from "react-icons/io5";
 
 export interface FilterValues {
   kelompok: string;
@@ -67,15 +66,25 @@ const FilterDataAkunTransaksiCard: React.FC<FilterDataAkunTransaksiProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`border-t-4 border-t-amber-500 bg-white rounded-md shadow-md p-5 text-xs ${className}`}
+      className={`border-t-2 border-t-green-800 bg-white rounded-md shadow-md p-5 text-xs ${className}`}
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 flex-1">
           {/* Kelompok Filter */}
           <div className="flex items-center flex-1 min-w-[240px]">
-            <label className="text-orange-500 text-sm font-medium mr-4 w-24 shrink-0">
+            <label className="text-label text-sm font-semibold mr-4 w-24 shrink-0">
               Kelompok
             </label>
             <Dropdown
@@ -89,7 +98,7 @@ const FilterDataAkunTransaksiCard: React.FC<FilterDataAkunTransaksiProps> = ({
 
           {/* Frekuensi Filter */}
           <div className="flex items-center flex-1 min-w-[240px]">
-            <label className="text-orange-500 text-sm font-medium mr-4 w-24 shrink-0">
+            <label className="text-label text-sm font-semibold mr-4 w-24 shrink-0">
               Frekuensi
             </label>
             <Dropdown
@@ -100,18 +109,6 @@ const FilterDataAkunTransaksiCard: React.FC<FilterDataAkunTransaksiProps> = ({
               className="w-full text-xs"
             />
           </div>
-        </div>
-
-        {/* Tombol Simpan Filter */}
-        <div className="flex justify-end items-center shrink-0">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md flex items-center text-xs font-medium cursor-pointer shadow-xs transition-colors"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

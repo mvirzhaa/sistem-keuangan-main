@@ -1,7 +1,6 @@
 import React from "react";
-import { IoPrintOutline } from "react-icons/io5";
-import ListTable, { type Column } from "../../../../components/tables/ListTable";
 import { KopLaporan } from "../../tagihan/components/KopLaporan";
+import { FullScreenReportShell } from "../../tagihan/components/FullScreenReportShell";
 import type { LaporanManualRowData } from "../utils/generateLaporanManualHtml";
 
 interface CetakLaporanManualPreviewProps {
@@ -14,6 +13,7 @@ interface CetakLaporanManualPreviewProps {
   sistemKuliah: string;
   selectedFormat: string;
   data: LaporanManualRowData[];
+  onBack?: () => void;
   onLihatTabBaru: () => void;
   onCetakFormat?: () => void;
 }
@@ -23,162 +23,125 @@ export const CetakLaporanManualPreview: React.FC<
 > = ({
   useKop = true,
   namaLaporan,
-  periodeMasuk,
-  programStudi,
-  gelombang,
-  jalur,
-  sistemKuliah,
-  selectedFormat,
   data,
+  onBack,
   onLihatTabBaru,
   onCetakFormat,
 }) => {
-  const columns: Column<LaporanManualRowData>[] = [
-    {
-      key: "no",
-      header: "NO.",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      width: "50px",
-      render: (item) => <span>{item.no}</span>,
-    },
-    {
-      key: "nama",
-      header: "Nama",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs font-semibold text-gray-900",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.nama,
-    },
-    {
-      key: "nim",
-      header: "Nim",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-mono text-gray-800",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.nim,
-    },
-    {
-      key: "prodi",
-      header: "Prodi",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs text-gray-700",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.prodi,
-    },
-    {
-      key: "periodeMasuk",
-      header: "Periode Masuk",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-medium text-blue-900",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.periodeMasuk,
-    },
-    {
-      key: "gelombang",
-      header: "Gelombang",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs text-gray-700",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.gelombang,
-    },
-    {
-      key: "jalur",
-      header: "Jalur Pendaftaran",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs text-gray-700",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.jalur,
-    },
-    {
-      key: "sistemKuliah",
-      header: "Sistem Kuliah",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs text-gray-700",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold",
-      render: (item) => item.sistemKuliah,
-    },
-  ];
+  const titleLabel =
+    !namaLaporan || namaLaporan.startsWith("--")
+      ? "Laporan Manual"
+      : namaLaporan;
 
-  const footerRow = (
-    <tr className="bg-gray-100 font-bold text-gray-900 border-t-2 border-gray-300">
-      <td
-        colSpan={8}
-        className="py-2.5 px-3 text-center border border-slate-300 font-semibold"
-      >
-        TOTAL KESELURUHAN: {data.length} MAHASISWA
-      </td>
-    </tr>
-  );
+  const handlePrint = onCetakFormat || onLihatTabBaru;
 
   return (
-    <div
+    <FullScreenReportShell
       id="cetak-laporan-manual-preview"
-      className="bg-white rounded shadow-md border-t-4 border-t-blue-600 p-6 mb-10 transition-all animate-fade-in"
+      barTitle={titleLabel}
+      onBack={onBack}
+      onPrint={handlePrint}
     >
-      {/* Action Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-gray-200 mb-6">
-        <div>
-          <h2 className="text-lg font-bold text-gray-800">
-            Preview {namaLaporan}
-          </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Daftar data laporan manual sesuai parameter pencarian
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onCetakFormat || onLihatTabBaru}
-            className="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer border border-blue-200 shadow-sm active:scale-95"
-            title={`Cetak dalam format ${selectedFormat}`}
-          >
-            <IoPrintOutline size={16} />
-            <span>Cetak ({selectedFormat})</span>
-          </button>
-        </div>
-      </div>
+      {useKop ? <KopLaporan showTitle={false} /> : null}
 
-      {/* KOP UIKA Resmi */}
-      {useKop && <KopLaporan />}
-
-      {/* Header Info */}
-      <div className="text-center my-4">
-        <h3 className="text-base font-bold text-gray-900 tracking-wide uppercase">
-          {namaLaporan}
+      <div className="text-center pb-3">
+        <h3 className="text-sm sm:text-base font-bold text-gray-900">
+          {titleLabel}
         </h3>
-        <p className="text-xs text-gray-600 mt-1">
-          {periodeMasuk && periodeMasuk !== "-- Semua Pilihan --" && (
-            <>
-              Periode Masuk: <span className="font-semibold">{periodeMasuk}</span>
-            </>
-          )}
-          {programStudi && programStudi !== "-- Semua Pilihan --" && (
-            <>
-              {" | "}Program Studi:{" "}
-              <span className="font-semibold">{programStudi}</span>
-            </>
-          )}
-          {gelombang && gelombang !== "-- Semua Pilihan --" && (
-            <>
-              {" | "}Gelombang: <span className="font-semibold">{gelombang}</span>
-            </>
-          )}
-        </p>
       </div>
 
-      {/* Data Table with ListTable */}
-      <div className="mt-4 text-xs">
-        <ListTable
-          columns={columns}
-          data={data}
-          loading={false}
-          rowKey={(item) => item.no}
-          emptyMessage="Tidak ada data yang ditemukan."
-          footerRow={footerRow}
-        />
+      {/* Crisp Black-Bordered 11-Column Table matching image-32 & image-33 */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-xs text-gray-900 bg-white">
+          <thead>
+            <tr>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold w-10">
+                No
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold">
+                Nama
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Status Semester
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                NIM
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold">
+                Prodi
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Periode Masuk
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Gelombang
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold">
+                Jalur Pendaftaran
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Sistem Kuliah
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Status Mahasiswa
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Periode Akademik
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={11}
+                  className="border border-gray-900 px-3 py-3 text-center text-gray-800"
+                >
+                  Data tidak ditemukan
+                </td>
+              </tr>
+            ) : (
+              data.map((row) => (
+                <tr key={`${row.no}-${row.nim}`} className="align-top">
+                  <td className="border border-gray-900 px-2 py-2 text-left">
+                    {row.no}
+                  </td>
+                  <td className="border border-gray-900 px-2.5 py-2 text-left">
+                    {row.nama}
+                  </td>
+                  <td className="border border-gray-900 px-2 py-2 text-left whitespace-nowrap">
+                    {row.statusSemester || row.status || "Aktif"}
+                  </td>
+                  <td className="border border-gray-900 px-2.5 py-2 text-left whitespace-nowrap">
+                    {row.nim}
+                  </td>
+                  <td className="border border-gray-900 px-2.5 py-2 text-left">
+                    {row.prodi}
+                  </td>
+                  <td className="border border-gray-900 px-2 py-2 text-left whitespace-nowrap">
+                    {row.periodeMasuk}
+                  </td>
+                  <td className="border border-gray-900 px-2 py-2 text-left">
+                    {row.gelombang}
+                  </td>
+                  <td className="border border-gray-900 px-2.5 py-2 text-left">
+                    {row.jalur}
+                  </td>
+                  <td className="border border-gray-900 px-2 py-2 text-left whitespace-nowrap">
+                    {row.sistemKuliah}
+                  </td>
+                  <td className="border border-gray-900 px-2 py-2 text-left whitespace-nowrap">
+                    {row.statusMahasiswa || "Aktif"}
+                  </td>
+                  <td className="border border-gray-900 px-2 py-2 text-left whitespace-nowrap">
+                    {row.periodeAkademik || "2026 Ganjil"}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
-    </div>
+    </FullScreenReportShell>
   );
 };

@@ -17,6 +17,7 @@ interface DetailPengaturanAturanAkademikFormProps {
   form: AturanAkademikFormData;
   onChange: (field: keyof AturanAkademikFormData, value: any) => void;
   isEdit: boolean;
+  errors?: Partial<Record<keyof AturanAkademikFormData, boolean>>;
   searchQuery?: string;
 }
 
@@ -70,6 +71,7 @@ export default function DetailPengaturanAturanAkademikForm({
   form,
   onChange,
   isEdit,
+  errors = {},
   searchQuery = "",
 }: DetailPengaturanAturanAkademikFormProps) {
   const leftFields = [
@@ -85,6 +87,7 @@ export default function DetailPengaturanAturanAkademikForm({
           options={jenisAturanOptions}
           value={form.jenisAturan}
           onChange={(v) => onChange("jenisAturan", v)}
+          error={Boolean(errors.jenisAturan)}
           className="w-full text-sm"
         />
       ),
@@ -101,6 +104,7 @@ export default function DetailPengaturanAturanAkademikForm({
           options={unitKerjaOptions}
           value={form.unitKerja}
           onChange={(v) => onChange("unitKerja", v)}
+          error={Boolean(errors.unitKerja)}
           className="w-full text-sm"
         />
       ),
@@ -117,6 +121,7 @@ export default function DetailPengaturanAturanAkademikForm({
           options={jenisTagihanOptions}
           value={form.jenisTagihan}
           onChange={(v) => onChange("jenisTagihan", v)}
+          error={Boolean(errors.jenisTagihan)}
           className="w-full text-sm"
         />
       ),
@@ -133,6 +138,7 @@ export default function DetailPengaturanAturanAkademikForm({
           options={cicilanAwalOptions}
           value={form.cicilanAwal}
           onChange={(v) => onChange("cicilanAwal", v)}
+          error={Boolean(errors.cicilanAwal)}
           className="w-full text-sm"
         />
       ),
@@ -149,6 +155,7 @@ export default function DetailPengaturanAturanAkademikForm({
           options={pemeriksaanTagihanOptions}
           value={form.pemeriksaanTagihan}
           onChange={(v) => onChange("pemeriksaanTagihan", v)}
+          error={Boolean(errors.pemeriksaanTagihan)}
           className="w-full text-sm"
         />
       ),
@@ -189,7 +196,11 @@ export default function DetailPengaturanAturanAkademikForm({
           type="text"
           value={form.pembayaranMinimal}
           onChange={(e) => onChange("pembayaranMinimal", e.target.value)}
-          className="border border-gray-300 rounded px-3 py-1.5 text-sm w-full text-right focus:outline-none focus:border-blue-500 bg-white"
+          className={`border rounded px-3 py-1.5 text-sm w-full text-right focus:outline-none focus:border-blue-500 bg-white ${
+            errors.pembayaranMinimal
+              ? "border-red-500 ring-1 ring-red-500"
+              : "border-gray-300"
+          }`}
         />
       ),
     },
@@ -286,7 +297,7 @@ export default function DetailPengaturanAturanAkademikForm({
                 }
               >
                 <div className="w-1/2">
-                  <label className="text-blue-600 font-semibold text-sm">
+                  <label className="text-label font-semibold text-sm">
                     {field.label}
                     {isEdit && field.required && (
                       <span className="text-red-500 ml-0.5">*</span>
@@ -312,7 +323,7 @@ export default function DetailPengaturanAturanAkademikForm({
                 }
               >
                 <div className="w-1/2">
-                  <label className="text-blue-600 font-semibold text-sm">
+                  <label className="text-label font-semibold text-sm">
                     {field.label}
                     {isEdit && field.required && (
                       <span className="text-red-500 ml-0.5">*</span>

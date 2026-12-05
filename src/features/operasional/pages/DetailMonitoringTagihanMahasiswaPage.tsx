@@ -109,7 +109,7 @@ export default function DetailMonitoringTagihanMahasiswaPage() {
       </h1>
 
       {/* Card Wrapper dengan background putih dan border hijau di atas */}
-      <div className="w-full bg-white rounded shadow-sm border-t-4 border-t-emerald-600 p-4 sm:p-5">
+      <div className="w-full bg-white rounded shadow-sm border-t-2 border-t-green-800 p-4 sm:p-5">
         {/* Tombol Kembali ke Daftar di Kanan Atas */}
         <div className="flex justify-end mb-4">
           <button

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
 import Dropdown from "../../../components/inputs/Dropdown";
 import {
@@ -6,9 +6,14 @@ import {
   IoClose,
   IoPencil,
   IoTrash,
-  IoArrowUndo,
 } from "react-icons/io5";
-import { IoMdSave } from "react-icons/io";
+import { IoMdSave, IoMdRefresh } from "react-icons/io";
+import {
+  formatCurrencyID,
+  formatLiveCurrencyWithDecimal,
+  parseCurrencyInput,
+  placeCaretBeforeDecimal,
+} from "../../../common/helpers/currencyInput";
 import {
   TARIF_PERIODE_POTONGAN_OPTIONS,
   TARIF_POTONGAN_TYPE_OPTIONS,
@@ -108,6 +113,35 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
     setAddError(false);
   };
 
+  useEffect(() => {
+    if (!isAdding) {
+      resetAddForm();
+    }
+  }, [isAdding]);
+
+  const handleAddNominalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputEl = e.target;
+    const { formatted } = formatLiveCurrencyWithDecimal(
+      inputEl.value,
+      addNominal,
+      { allowEmpty: true },
+    );
+    setAddNominal(formatted);
+    setAddError(false);
+    placeCaretBeforeDecimal(inputEl, formatted);
+  };
+
+  const handleEditNominalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputEl = e.target;
+    const { formatted } = formatLiveCurrencyWithDecimal(
+      inputEl.value,
+      editNominal,
+      { allowEmpty: true },
+    );
+    setEditNominal(formatted);
+    placeCaretBeforeDecimal(inputEl, formatted);
+  };
+
   const handleSaveAddClick = () => {
     const chosenMhs =
       selectedMhs ||
@@ -121,7 +155,9 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
       ) ||
       null;
 
-    if (!chosenMhs || !addNominal.trim()) {
+    const parsedNominal = parseCurrencyInput(addNominal);
+
+    if (!chosenMhs || !addNominal.trim() || parsedNominal <= 0) {
       setAddError(true);
       return;
     }
@@ -133,10 +169,9 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
       programStudi: chosenMhs.programStudi,
       potongan: addPotongan,
       periodeMulai: addPeriode,
-      nominal: Number(addNominal) || 0,
+      nominal: parsedNominal,
       aktif: addAktif,
     });
-    resetAddForm();
   };
 
   const handleCancelAddClick = () => {
@@ -147,7 +182,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
   const handleBeginEdit = (item: TarifPotonganItem) => {
     setEditPotongan(item.potongan || TARIF_POTONGAN_TYPE_OPTIONS[0]);
     setEditPeriode(item.periodeMulai || TARIF_PERIODE_POTONGAN_OPTIONS[0]);
-    setEditNominal(String(item.nominal ?? 0));
+    setEditNominal(formatCurrencyID(item.nominal ?? 0));
     setEditAktif(Boolean(item.aktif));
     onStartEdit?.(item);
   };
@@ -313,15 +348,13 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
       </td>
       <td className="p-2 min-w-[120px]">
         <input
-          type="number"
+          type="text"
+          inputMode="numeric"
           value={addNominal}
-          onChange={(e) => {
-            setAddNominal(e.target.value);
-            setAddError(false);
-          }}
-          placeholder="0"
+          onChange={handleAddNominalChange}
+          placeholder="0,00"
           className={`w-full px-2.5 py-1.5 text-sm text-right border rounded bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-            addError && !addNominal.trim()
+            addError && (!addNominal.trim() || parseCurrencyInput(addNominal) <= 0)
               ? "border-red-500"
               : "border-gray-300"
           }`}
@@ -352,7 +385,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
             className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded shadow-xs transition-colors cursor-pointer"
             title="Batal"
           >
-            <IoArrowUndo className="text-sm" />
+            <IoMdRefresh className="text-sm" />
           </button>
         </div>
       </td>
@@ -402,9 +435,11 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
         </td>
         <td className="p-2 min-w-[120px]">
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             value={editNominal}
-            onChange={(e) => setEditNominal(e.target.value)}
+            onChange={handleEditNominalChange}
+            placeholder="0,00"
             className="w-full px-2.5 py-1.5 text-sm text-right border border-gray-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
         </td>
@@ -431,7 +466,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
                 onSaveEdit?.(item.id, {
                   potongan: editPotongan,
                   periodeMulai: editPeriode,
-                  nominal: Number(editNominal) || 0,
+                  nominal: parseCurrencyInput(editNominal),
                   aktif: editAktif,
                 })
               }
@@ -446,7 +481,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
               className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded shadow-xs transition-colors cursor-pointer"
               title="Batal"
             >
-              <IoArrowUndo className="text-sm" />
+              <IoMdRefresh className="text-sm" />
             </button>
           </div>
         </td>

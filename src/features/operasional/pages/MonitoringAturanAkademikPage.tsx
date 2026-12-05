@@ -238,7 +238,7 @@ export default function MonitoringAturanAkademikPage() {
         />
       </div>
 
-      <div className="container shadow-lg rounded border-t-emerald-600 border-t-4 p-4 bg-white">
+      <div className="container shadow-lg rounded border-t-2 border-t-green-800 p-4 bg-white">
         <MonitoringAturanAkademikTable
           data={tableData}
           loading={isLoading}

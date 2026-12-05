@@ -84,12 +84,12 @@ function DropdownItem({
         <button
           className={`${
             level === 0
-              ? "px-4 lg:px-4.5 py-3"
-              : "flex justify-between w-full text-left px-3.5 py-2 my-0.5"
+              ? "px-3 py-[7px]"
+              : "flex justify-between w-full text-left px-3 py-2 text-[13px] whitespace-nowrap"
           } rounded transition-colors ${
             isOpen
               ? "bg-green-800 text-white"
-              : "text-gray-800 hover:bg-green-800 hover:text-white"
+              : "text-[#222] hover:bg-green-800 hover:text-white"
           } flex items-center select-none cursor-pointer`}
           type="button"
           tabIndex={-1}
@@ -138,8 +138,8 @@ function DropdownItem({
       <Link
         to={item.route!}
         className={`${
-          level === 0 ? "px-4 lg:px-4.5 py-3 block" : "block px-3.5 py-2 my-0.5 w-full"
-        } rounded transition-colors text-gray-800 hover:bg-green-800 hover:text-white`}
+          level === 0 ? "px-3 py-[7px] block" : "block px-3 py-2 w-full text-[13px] whitespace-nowrap"
+        } rounded-[3px] transition-colors text-[#222] hover:bg-green-800 hover:text-white`}
         onClick={() => setOpenPath([])}
       >
         {item.menu}
@@ -179,16 +179,16 @@ function DropdownMenu({
   let menuPositionClass = "";
   if (level === 0) {
     menuPositionClass =
-      "flex flex-wrap space-x-2 lg:space-x-3 align-middle items-center py-2 text-xs";
+      "flex flex-wrap gap-1 items-center h-[46px] text-sm";
   } else if (level === 1) {
     // Dropdown pertama di bawah item navbar
-    menuPositionClass = `absolute top-full mt-0 w-60 bg-white rounded shadow-xl z-50 py-1.5 px-1.5 ${
+    menuPositionClass = `absolute top-full mt-0.5 min-w-[210px] bg-white rounded shadow-[0_6px_22px_rgba(0,0,0,0.14)] z-50 p-1.5 ${
       alignRight || runtimeFlipLeft ? "right-0 left-auto" : "left-0 right-auto"
     }`;
   } else {
     // Submenu bertingkat level 2+
     // -mr-1 atau -ml-1 memberikan sedikit overlap 4px agar transisi kursor mouse tidak terputus
-    menuPositionClass = `absolute top-0 w-56 bg-white rounded shadow-xl z-50 py-1.5 px-1.5 ${
+    menuPositionClass = `absolute -top-1.5 min-w-[210px] bg-white rounded shadow-[0_6px_22px_rgba(0,0,0,0.14)] z-50 p-1.5 ${
       effectiveOpenLeft
         ? "right-full left-auto -mr-1"
         : "left-full right-auto -ml-1"

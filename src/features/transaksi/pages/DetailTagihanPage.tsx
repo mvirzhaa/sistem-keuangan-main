@@ -309,7 +309,7 @@ export default function DetailTagihanPage() {
       </div>
 
       {/* Main Container Card */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-[#10ac84] border-t-4 p-4">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-4">
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-gray-100">
           {/* Left Search & Toggle Sidebar Controls */}

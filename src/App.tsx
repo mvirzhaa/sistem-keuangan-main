@@ -17,7 +17,12 @@ function App() {
 
 
   // Halaman yang tidak menggunakan layout navbar
-  const noLayoutPages = ["/login", "/unauthorized"];
+  const noLayoutPages = [
+    "/login",
+    "/unauthorized",
+    "/profil",
+    "/transaksi/pembayaran/kwitansi",
+  ];
   const isNoLayoutPage = noLayoutPages.includes(location.pathname);
 
   // Cek apakah ini adalah halaman yang tidak ditemukan
@@ -41,9 +46,9 @@ function App() {
       <div className="print:hidden w-full">
         <Navbar />
       </div>
-      <div className="container mx-auto px-4 sm:px-6 lg:px-16 py-6 flex-grow mb-30 w-full print:m-0 print:p-0 print:mb-0 print:max-w-none">
+      <div className="max-w-[1260px] mx-auto px-7 pt-[18px] pb-10 flex-grow mb-10 w-full print:m-0 print:p-0 print:mb-0 print:max-w-none">
         <div>
-          <div className="mb-4 print:hidden">
+          <div className="mb-3 print:hidden">
             <Breadcrumb />
           </div>
           <div>{routes}</div>

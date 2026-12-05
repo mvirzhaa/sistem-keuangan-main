@@ -64,6 +64,13 @@ export default function TarifPotonganPage() {
   const [itemToDelete, setItemToDelete] = useState<TarifPotonganItem | null>(
     null
   );
+  const [pendingAdd, setPendingAdd] = useState<InlinePotonganPayload | null>(
+    null
+  );
+  const [pendingEdit, setPendingEdit] = useState<{
+    id: string;
+    payload: Omit<InlinePotonganPayload, "nim" | "nama">;
+  } | null>(null);
   const [bulkAction, setBulkAction] = useState<BulkActionType>(null);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
@@ -174,28 +181,11 @@ export default function TarifPotonganPage() {
   };
 
   const handleSaveAdd = (payload: InlinePotonganPayload) => {
-    const newItem: TarifPotonganItem = {
-      id: `pot-${Date.now()}`,
-      no: 1,
-      nim: payload.nim,
-      nama: payload.nama,
-      potongan: payload.potongan,
-      jenisPotongan: payload.potongan.toLowerCase().includes("beasiswa")
-        ? "Beasiswa"
-        : "Potongan",
-      penerima: "Mahasiswa",
-      periodeMulai: payload.periodeMulai,
-      nominal: payload.nominal,
-      persentase: null,
-      aktif: payload.aktif,
-      angkatan: payload.angkatan,
-      programStudi: payload.programStudi,
-    };
-
-    setDataList((prev) =>
-      [newItem, ...prev].map((item, idx) => ({ ...item, no: idx + 1 }))
-    );
-    setIsAdding(false);
+    setItemToDelete(null);
+    setBulkAction(null);
+    setPendingEdit(null);
+    setPendingAdd(payload);
+    setIsConfirmModalOpen(true);
   };
 
   // Inline Edit Handlers
@@ -208,28 +198,18 @@ export default function TarifPotonganPage() {
     id: string,
     payload: Omit<InlinePotonganPayload, "nim" | "nama">
   ) => {
-    setDataList((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              potongan: payload.potongan,
-              jenisPotongan: payload.potongan.toLowerCase().includes("beasiswa")
-                ? "Beasiswa"
-                : "Potongan",
-              periodeMulai: payload.periodeMulai,
-              nominal: payload.nominal,
-              aktif: payload.aktif,
-            }
-          : item
-      )
-    );
-    setEditingId(null);
+    setItemToDelete(null);
+    setBulkAction(null);
+    setPendingAdd(null);
+    setPendingEdit({ id, payload });
+    setIsConfirmModalOpen(true);
   };
 
   // Single Delete Handler
   const handleDeleteRow = (item: TarifPotonganItem) => {
     setBulkAction(null);
+    setPendingAdd(null);
+    setPendingEdit(null);
     setItemToDelete(item);
     setIsConfirmModalOpen(true);
   };
@@ -255,11 +235,65 @@ export default function TarifPotonganPage() {
     }
 
     setItemToDelete(null);
+    setPendingAdd(null);
+    setPendingEdit(null);
     setBulkAction(action);
     setIsConfirmModalOpen(true);
   };
 
   const handleConfirmModal = () => {
+    if (pendingAdd) {
+      const newItem: TarifPotonganItem = {
+        id: `pot-${Date.now()}`,
+        no: 1,
+        nim: pendingAdd.nim,
+        nama: pendingAdd.nama,
+        potongan: pendingAdd.potongan,
+        jenisPotongan: pendingAdd.potongan.toLowerCase().includes("beasiswa")
+          ? "Beasiswa"
+          : "Potongan",
+        penerima: "Mahasiswa",
+        periodeMulai: pendingAdd.periodeMulai,
+        nominal: pendingAdd.nominal,
+        persentase: null,
+        aktif: pendingAdd.aktif,
+        angkatan: pendingAdd.angkatan,
+        programStudi: pendingAdd.programStudi,
+      };
+      setDataList((prev) =>
+        [newItem, ...prev].map((item, idx) => ({ ...item, no: idx + 1 }))
+      );
+      setIsAdding(false);
+      setPendingAdd(null);
+      setIsConfirmModalOpen(false);
+      return;
+    }
+
+    if (pendingEdit) {
+      setDataList((prev) =>
+        prev.map((item) =>
+          item.id === pendingEdit.id
+            ? {
+                ...item,
+                potongan: pendingEdit.payload.potongan,
+                jenisPotongan: pendingEdit.payload.potongan
+                  .toLowerCase()
+                  .includes("beasiswa")
+                  ? "Beasiswa"
+                  : "Potongan",
+                periodeMulai: pendingEdit.payload.periodeMulai,
+                nominal: pendingEdit.payload.nominal,
+                aktif: pendingEdit.payload.aktif,
+              }
+            : item
+        )
+      );
+      setEditingId(null);
+      setPendingEdit(null);
+      setIsConfirmModalOpen(false);
+      return;
+    }
+
     if (itemToDelete) {
       setDataList((prev) =>
         prev
@@ -300,13 +334,16 @@ export default function TarifPotonganPage() {
     setIsConfirmModalOpen(false);
   };
 
-  const confirmModalMessage = itemToDelete
-    ? "Apakah anda yakin akan menghapus data ini?"
-    : bulkAction === "delete"
-      ? "Apakah anda yakin akan menghapus data ini?"
-      : bulkAction === "deactivate"
-        ? "Apakah anda yakin untuk menonaktifkan tarif potongan?"
-        : "Apakah anda yakin untuk mengaktifkan tarif potongan?";
+  const confirmModalMessage =
+    pendingAdd || pendingEdit
+      ? "Apakah anda yakin akan menyimpan data ini?"
+      : itemToDelete
+        ? "Apakah anda yakin akan menghapus data ini?"
+        : bulkAction === "delete"
+          ? "Apakah anda yakin akan menghapus data ini?"
+          : bulkAction === "deactivate"
+            ? "Apakah anda yakin untuk menonaktifkan tarif potongan?"
+            : "Apakah anda yakin untuk mengaktifkan tarif potongan?";
 
   return (
     <div className="space-y-6">
@@ -325,7 +362,7 @@ export default function TarifPotonganPage() {
         />
 
         {/* Table Section Card */}
-        <div className="bg-white rounded-md shadow-md p-6 border-t-4 border-t-amber-500">
+        <div className="bg-white rounded-md shadow-md p-6 border-t-2 border-t-green-800">
           {/* Toolbar */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             {/* Search Box & Buttons (Kiri) */}
@@ -339,29 +376,34 @@ export default function TarifPotonganPage() {
                 />
               </div>
 
-              <div className="w-56">
-                <TextField
-                  placeholder="Cari Data Tarif Potongan"
-                  value={searchKeyword}
-                  onChange={(val) => setSearchKeyword(val)}
-                  onEnter={handleSearch}
-                  fullWidth
+              <div className="flex items-center">
+                <div className="w-56">
+                  <TextField
+                    placeholder="Cari Data Tarif Potongan"
+                    value={searchKeyword}
+                    onChange={(val) => setSearchKeyword(val)}
+                    onEnter={handleSearch}
+                    fullWidth
+                    inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
+                  />
+                </div>
+
+                <IconButton
+                  icon={<IoMdSearch size={18} />}
+                  variant="success"
+                  className="rounded-none"
+                  onClick={handleSearch}
+                  title="Cari"
+                />
+
+                <IconButton
+                  icon={<IoMdRefresh size={18} />}
+                  variant="primary"
+                  className="rounded-l-none rounded-r"
+                  onClick={handleReset}
+                  title="Reset & Refresh Data"
                 />
               </div>
-
-              <IconButton
-                icon={<IoMdSearch className="text-base" />}
-                variant="success"
-                onClick={handleSearch}
-                title="Cari"
-              />
-
-              <IconButton
-                icon={<IoMdRefresh className="text-base" />}
-                variant="info"
-                onClick={handleReset}
-                title="Reset & Refresh Data"
-              />
             </div>
 
             {/* Action Buttons (Kanan) */}
@@ -463,6 +505,8 @@ export default function TarifPotonganPage() {
         onClose={() => {
           setIsConfirmModalOpen(false);
           setItemToDelete(null);
+          setPendingAdd(null);
+          setPendingEdit(null);
           setBulkAction(null);
         }}
         onConfirm={handleConfirmModal}

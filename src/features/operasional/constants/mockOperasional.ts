@@ -1048,6 +1048,40 @@ export const MOCK_MONITORING_TARIF: any[] = [
     "jenisAkun": "Biaya Kuliah",
     "frekuensi": "Semesteran",
     "kelompok": "Kelompok 3"
+  },
+  {
+    "id": "pnd-1",
+    "unit": "S1 - Teknik Informatika",
+    "periode": "2025 Ganjil",
+    "jalurPendaftaran": "Seleksi Mandiri PTS",
+    "sistemKuliah": "Reguler",
+    "gelombang": "Gelombang 2",
+    "jenisPilihan": "Sarjana",
+    "totalAkun": 12,
+    "sudahDiatur": 8,
+    "belumDiatur": 4,
+    "penerima": "Pendaftar",
+    "status": "Aktif",
+    "jenisAkun": "Biaya Registrasi",
+    "frekuensi": "Semesteran",
+    "kelompok": "Kelompok 1"
+  },
+  {
+    "id": "pnd-2",
+    "unit": "S1 - Manajemen",
+    "periode": "2026 Ganjil",
+    "jalurPendaftaran": "SELEKSI MANDIRI",
+    "sistemKuliah": "Kelas Karyawan",
+    "gelombang": "Gelombang 1",
+    "jenisPilihan": "Rekognisi Pembelajaran Lampau",
+    "totalAkun": 10,
+    "sudahDiatur": 6,
+    "belumDiatur": 4,
+    "penerima": "Pendaftar",
+    "status": "Aktif",
+    "jenisAkun": "Biaya Registrasi",
+    "frekuensi": "Semesteran",
+    "kelompok": "Kelompok 2"
   }
 ];
 

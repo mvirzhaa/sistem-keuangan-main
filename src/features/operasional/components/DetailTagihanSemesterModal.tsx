@@ -1,6 +1,10 @@
 import React from "react";
 import BaseModal from "../../../components/modal/BaseModal";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
+import {
+  getStatusKeuanganBadgeClass,
+  getStatusKuliahBadgeClass,
+} from "../utils/statusBadgeColor";
 
 export interface ItemTagihanDetail {
   kodeTagihan: string;
@@ -26,6 +30,8 @@ export interface MahasiswaTagihanDetail {
   statusKuliah: string;
   sksSemester?: string;
   statusTagihan: string;
+  statusKeuangan?: string;
+  isTercekal?: boolean;
   tagihanHarusDibayar?: string;
   tagihanList?: ItemTagihanDetail[];
 }
@@ -46,6 +52,10 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
   if (!isOpen || !mahasiswa) return null;
 
   const tagihanList = mahasiswa.tagihanList || [];
+  const statusKuliahLabel = mahasiswa.statusKuliah || "Tidak Memiliki AKM";
+  const statusKeuanganLabel = mahasiswa.isTercekal
+    ? "Tercekal Keuangan"
+    : mahasiswa.statusKeuangan || mahasiswa.statusTagihan || "Tidak Ada Tagihan";
 
   const columns: Column<ItemTagihanDetail>[] = [
     {
@@ -93,7 +103,9 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
       header: "Status",
       className: "text-center whitespace-nowrap",
       render: (tagihan) => (
-        <span className="inline-block bg-emerald-600 text-white text-[11px] px-2 py-0.5 rounded font-medium">
+        <span
+          className={`inline-block ${getStatusKeuanganBadgeClass(tagihan.status)} text-[11px] px-2 py-0.5 rounded font-medium`}
+        >
           {tagihan.status}
         </span>
       ),
@@ -173,8 +185,10 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
               Status Kuliah
             </span>
             <span>
-              <span className="inline-block bg-gray-400 text-white text-[11px] font-medium px-2 py-0.5 rounded shadow-xs">
-                {mahasiswa.statusKuliah || "Tidak Memiliki AKM"}
+              <span
+                className={`inline-block ${getStatusKuliahBadgeClass(statusKuliahLabel)} text-[11px] font-medium px-2 py-0.5 rounded shadow-xs`}
+              >
+                {statusKuliahLabel}
               </span>
             </span>
           </div>
@@ -193,8 +207,10 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
               Status Tagihan
             </span>
             <span>
-              <span className="inline-block bg-gray-400 text-white text-[11px] font-medium px-2 py-0.5 rounded shadow-xs">
-                {mahasiswa.statusTagihan || "Tidak Ada Tagihan"}
+              <span
+                className={`inline-block ${getStatusKeuanganBadgeClass(statusKeuanganLabel, mahasiswa.isTercekal)} text-[11px] font-medium px-2 py-0.5 rounded shadow-xs`}
+              >
+                {statusKeuanganLabel}
               </span>
             </span>
           </div>

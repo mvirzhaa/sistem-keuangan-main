@@ -15,6 +15,7 @@ import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormDatePicker } from "../../tagihan/components/FormDatePicker";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { LaporanRekapPembayaranPreview } from "../components/LaporanRekapPembayaranPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanRekapPembayaranHtml,
   type RekapPembayaranRowData,
@@ -80,11 +81,48 @@ export default function LaporanRekapPembayaranPage() {
   const handleTampilkan = async () => {
     await fetchRekapData();
     setShowPreview(true);
-    setTimeout(() => {
-      document.getElementById("rekap-pembayaran-preview-section")?.scrollIntoView({
-        behavior: "smooth",
-      });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: RekapPembayaranRowData[]) => {
+    const formattedPeriode =
+      periodePembayaran === "-- Pilih Semua Periode Akademik --"
+        ? ""
+        : periodePembayaran;
+    const formattedProdi =
+      prodi === "-- Pilih Semua Program Studi --" ? "" : prodi;
+    const formattedMetode =
+      metodePembayaran === "-- Pilih Semua Metode Pembayaran --"
+        ? ""
+        : metodePembayaran;
+    const formattedChannel =
+      channel === "-- Pilih Semua Channel --" ? "" : channel;
+    const formattedPenerima =
+      penerima === "-- Pilih Semua Penerima --" ? "" : penerima;
+
+    return generateLaporanRekapPembayaranHtml({
+      useKop,
+      periodePembayaran: formattedPeriode,
+      prodi: formattedProdi,
+      metodePembayaran: formattedMetode,
+      channel: formattedChannel,
+      tglAwal,
+      tglAkhir,
+      periodeMasuk,
+      jalurPendaftaran,
+      gelombang,
+      sistemKuliah,
+      penerima: formattedPenerima,
+      data,
+      formatRupiah,
+    });
+  };
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(rekapData));
   };
 
   // Handler Lihat di Tab Baru & Auto Download
@@ -137,22 +175,7 @@ export default function LaporanRekapPembayaranPage() {
     }
 
     // Default HTML
-    const reportHtml = generateLaporanRekapPembayaranHtml({
-      useKop,
-      periodePembayaran: formattedPeriode,
-      prodi: formattedProdi,
-      metodePembayaran: formattedMetode,
-      channel: formattedChannel,
-      tglAwal,
-      tglAkhir,
-      periodeMasuk,
-      jalurPendaftaran,
-      gelombang,
-      sistemKuliah,
-      penerima: formattedPenerima,
-      data,
-      formatRupiah,
-    });
+    const reportHtml = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -163,6 +186,7 @@ export default function LaporanRekapPembayaranPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -171,7 +195,7 @@ export default function LaporanRekapPembayaranPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Periode Pembayaran */}
           <FormFieldRow id="periode-pembayaran-select" label="Periode Pembayaran">
@@ -355,6 +379,8 @@ export default function LaporanRekapPembayaranPage() {
           </button>
         </div>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -365,11 +391,14 @@ export default function LaporanRekapPembayaranPage() {
           metodePembayaran={metodePembayaran}
           channel={channel}
           penerima={penerima}
+          tglAwal={tglAwal}
+          tglAkhir={tglAkhir}
           selectedFormat={selectedFormat}
           data={rekapData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

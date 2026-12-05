@@ -129,10 +129,15 @@ export default function VirtualAccountPage() {
 
       // 2. Filter Status VA
       if (filters.statusVA && filters.statusVA !== "-- Semua Status --") {
-        const filterStatus = filters.statusVA.toUpperCase();
-        if (filterStatus === "AKTIF" && item.status !== "AKTIF") return false;
-        if (filterStatus === "LUNAS" && item.status !== "LUNAS") return false;
-        if (filterStatus === "BATAL" && item.status !== "BATAL") return false;
+        const filterStatus = filters.statusVA.trim().toUpperCase();
+        const itemStatus = (item.status || "").trim().toUpperCase();
+        if (filterStatus === "AKTIF") {
+          if (itemStatus !== "AKTIF") return false;
+        } else if (filterStatus === "JATUH TEMPO") {
+          if (itemStatus !== "JATUH TEMPO" && itemStatus !== "AKTIF") return false;
+        } else if (itemStatus !== filterStatus) {
+          return false;
+        }
       }
 
       // 3. Filter Penerima Tagihan
@@ -308,7 +313,7 @@ export default function VirtualAccountPage() {
       </div>
 
       {/* Main Container Card dengan background putih (Gambar 2) */}
-      <div className="w-full bg-white shadow-lg rounded-md border-t-green-800 border-t-4 p-5 mt-4">
+      <div className="w-full bg-white shadow-lg rounded-md border-t-2 border-t-green-800 p-5 mt-4">
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 justify-between items-stretch sm:items-center mb-4">
           {/* Sisi Kiri: Dropdown Category & Search Input & Search/Refresh Buttons */}
@@ -320,30 +325,29 @@ export default function VirtualAccountPage() {
               onChange={(value) => setSearchCategory(value)}
               className="w-full sm:w-36 text-xs"
             />
-            <div className="flex space-x-1 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Virtual Account"
                 value={searchInput}
                 onChange={(val) => setSearchInput(val)}
                 onEnter={handleSearch}
                 className="w-full sm:w-80 text-xs"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
-              <button
-                type="button"
+              <IconButton
+                icon={<IoMdSearch size={18} />}
+                variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
-                className="p-2 bg-[#00a65a] hover:bg-[#008d4c] text-white rounded cursor-pointer transition-colors shrink-0"
                 title="Cari"
-              >
-                <IoMdSearch className="text-base" />
-              </button>
-              <button
-                type="button"
+              />
+              <IconButton
+                icon={<IoMdRefresh size={18} />}
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleReset}
-                className="p-2 bg-[#00c0ef] hover:bg-[#00acd6] text-white rounded cursor-pointer transition-colors shrink-0"
                 title="Reset pencarian"
-              >
-                <IoMdRefresh className="text-base" />
-              </button>
+              />
             </div>
           </div>
 

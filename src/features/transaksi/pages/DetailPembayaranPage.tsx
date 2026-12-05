@@ -11,7 +11,9 @@ import { BsCreditCard2Front } from "react-icons/bs";
 import { ROUTES } from "../../../common/routes/routes";
 import Dropdown from "../../../components/inputs/Dropdown";
 import TextField from "../../../components/inputs/TextField";
+import IconButton from "../../../components/button/IconButton";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
+import { isOfflinePembayaranChannel } from "../components/PembayaranTable";
 import transaksiApi, {
   type PembayaranDetailData,
   type TagihanDibayarItem,
@@ -226,9 +228,9 @@ export default function DetailPembayaranPage() {
     0
   );
 
-  const isVirtualAccountChannel =
-    Boolean(pembayaran?.channel) &&
-    pembayaran?.channel !== "BPRS Amanah Ummah";
+  const isOnlinePayment =
+    Boolean(pembayaran?.online) &&
+    !isOfflinePembayaranChannel(pembayaran?.channel, pembayaran?.metodePembayaran);
 
   return (
     <>
@@ -239,59 +241,59 @@ export default function DetailPembayaranPage() {
       </div>
 
       {/* Main Container Card */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-[#10ac84] border-t-4 p-5">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-5">
         {/* Top Controls Row */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-6">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 mb-6">
           <Dropdown
             options={penerimaOptions}
             value={penerima}
             defaultValue={penerima}
             onChange={(val) => setPenerima(val)}
-            className="w-full sm:w-48 text-xs sm:text-sm"
+            className="w-full sm:w-64 text-xs sm:text-sm"
           />
 
-          <div className="flex-1 flex items-center space-x-1.5">
+          <div className="flex items-center w-full sm:w-auto">
             <TextField
               placeholder="Cari NIM / Nama / Kode Pembayaran"
               value={searchInput}
               onChange={(val) => setSearchInput(val)}
               onEnter={handleInquiry}
-              className="w-full sm:max-w-md text-xs"
+              className="w-full sm:w-[440px] text-xs"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
             />
 
-            <button
-              type="button"
+            <IconButton
+              icon={<IoMdSearch size={18} />}
+              text="Inquiry"
+              variant="primary"
+              className="rounded-none"
               onClick={handleInquiry}
-              className="bg-[#1e5bb8] hover:bg-[#184a96] text-white px-3.5 py-2 rounded flex items-center space-x-1 text-xs font-medium cursor-pointer shadow-xs transition-colors shrink-0"
               title="Inquiry"
-            >
-              <IoMdSearch className="text-base" />
-              <span>Inquiry</span>
-            </button>
+            />
 
             {pembayaran && (
-              <button
-                type="button"
+              <IconButton
+                icon={<IoPrintOutline size={18} />}
+                variant="warning"
+                className="rounded-none"
                 onClick={() => {
-                  navigate(
-                    `${ROUTES.TRANSAKSI.KWITANSI_PEMBAYARAN}?id=${pembayaran.id}`
+                  window.open(
+                    `${ROUTES.TRANSAKSI.KWITANSI_PEMBAYARAN}?id=${pembayaran.id}`,
+                    "_blank",
+                    "noopener,noreferrer",
                   );
                 }}
-                className="bg-[#E08E0B] hover:bg-[#c97f0a] text-white p-2 rounded flex items-center justify-center text-base cursor-pointer shadow-xs transition-colors shrink-0"
                 title="Cetak Kwitansi"
-              >
-                <IoPrintOutline />
-              </button>
+              />
             )}
 
-            <button
-              type="button"
+            <IconButton
+              icon={<IoList size={18} />}
+              variant="info"
+              className="rounded-l-none rounded-r"
               onClick={() => navigate(ROUTES.TRANSAKSI.PEMBAYARAN)}
-              className="bg-[#00acc1] hover:bg-[#0097a7] text-white p-2 rounded flex items-center justify-center text-base cursor-pointer shadow-xs transition-colors shrink-0"
               title="Kembali ke Daftar Pembayaran"
-            >
-              <IoList />
-            </button>
+            />
           </div>
         </div>
 
@@ -376,7 +378,7 @@ export default function DetailPembayaranPage() {
                       Online?
                     </span>
                     <span className="flex items-center">
-                      {pembayaran.online ? (
+                      {isOnlinePayment ? (
                         <IoCheckmark className="text-green-600 font-bold text-base" />
                       ) : (
                         <IoClose className="text-red-500 font-bold text-base" />
@@ -441,8 +443,8 @@ export default function DetailPembayaranPage() {
 
 
 
-            {/* Section 2: VIRTUAL ACCOUNT (Hanya untuk channel selain BPRS Amanah Ummah) */}
-            {isVirtualAccountChannel && (
+            {/* Section 2: VIRTUAL ACCOUNT (Hanya tampil jika pembayaran online) */}
+            {isOnlinePayment && (
               <div className="mb-6">
                 <div className="flex items-center space-x-2 text-xs font-bold text-gray-700 uppercase tracking-wide pb-2 border-b border-gray-700 mb-3">
                   <BsCreditCard2Front className="text-base" />

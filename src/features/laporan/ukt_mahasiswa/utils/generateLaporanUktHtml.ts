@@ -1,3 +1,11 @@
+import {
+  COMMON_REPORT_HTML_CSS,
+  PRINT_ICON_SVG,
+  formatRupiahSheet,
+  formatTodayBogor,
+  getLogoAbsoluteUrl,
+} from "../../tagihan/utils/reportPrintHelper";
+
 export interface LaporanPenerimaUktRowData {
   no: number;
   nim: string;
@@ -42,60 +50,36 @@ export interface LaporanTarifTagihanRowData {
   besaranTarif?: number;
 }
 
-const kopHtml = `
-  <div class="header">
-    <div class="header-content">
-      <img src="/images/logo-uika.png" alt="Logo UIKA" class="header-logo" onerror="this.style.display='none'" />
-      <div class="header-text">
+function buildKopHtml(useKop: boolean, logoUrl: string): string {
+  if (!useKop) return "";
+  return `
+    <div class="kop-header">
+      <div class="kop-logo-wrap">
+        <img src="${logoUrl}" alt="Logo UIKA" class="kop-logo" />
+      </div>
+      <div class="kop-text">
         <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
         <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
-        <p>Website : uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+        <p>Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+      </div>
+      <div></div>
+    </div>
+    <div class="double-line"></div>
+  `;
+}
+
+function buildSignatureHtml(): string {
+  return `
+    <div class="signature-date">
+      <div style="display: inline-block; text-align: center;">
+        <div>${formatTodayBogor()}</div>
+        <div style="margin-top: 4px;">Universitas Ibn Khaldun</div>
       </div>
     </div>
-    <div class="header-line"></div>
-  </div>
-`;
+  `;
+}
 
-const commonStyles = `
-  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; color: #252a38; }
-  .header { margin-bottom: 20px; }
-  .header-content { display: flex; align-items: center; justify-content: center; gap: 20px; }
-  .header-logo { width: 75px; height: 75px; object-fit: contain; }
-  .header-text { text-align: center; }
-  .header-text h2 { margin: 0; font-size: 20px; font-weight: bold; color: #111827; letter-spacing: 0.5px; }
-  .header-text p { margin: 2px 0; font-size: 12px; color: #374151; }
-  .header-line { border-bottom: 3px double #111827; margin-top: 10px; }
-  .report-title { text-align: center; margin: 15px 0 20px 0; }
-  .report-title h3 { margin: 0; font-size: 15px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #111827; }
-  .report-title p { margin: 5px 0 0 0; font-size: 11px; color: #6b7280; }
-  .info-table { width: 100%; margin-bottom: 20px; font-size: 13px; }
-  .info-table td { padding: 4px 8px; }
-  .info-table td.label { font-weight: bold; width: 180px; color: #1e3a8a; }
-  table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
-  table.data-table th, table.data-table td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; }
-  table.data-table th { background-color: #1e3a8a; font-weight: 600; color: white; text-align: center; }
-  table.data-table tr:nth-child(even) { background-color: #f9fafb; }
-  table.data-table tfoot td { font-weight: bold; background-color: #f3f4f6; }
-  .text-right { text-align: right; }
-  .text-center { text-align: center; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
-  .badge-success { background-color: #d1fae5; color: #065f46; }
-  .badge-primary { background-color: #dbeafe; color: #1e40af; }
-  .footer { margin-top: 40px; text-align: right; font-size: 12px; color: #6b7280; }
-  @media print {
-    .no-print { display: none; }
-  }
-`;
-
-const printButtonHtml = `
-  <div class="no-print" style="margin-bottom: 20px; text-align: right;">
-    <button onclick="window.print()" style="padding: 8px 16px; background: #1e3a8a; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
-      Cetak Laporan
-    </button>
-  </div>
-`;
-
-// 1. Generate HTML Laporan Penerima UKT (7 Kolom sesuai Gambar 1)
+// 1. Generate HTML Laporan Penerima UKT (matching image-23)
 export function generateLaporanPenerimaUktHtml(params: {
   useKop: boolean;
   tahunAkademik: string;
@@ -106,7 +90,7 @@ export function generateLaporanPenerimaUktHtml(params: {
   gelombang: string;
   penerima: string;
   data: LaporanPenerimaUktRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
 }): string {
   const {
     useKop,
@@ -116,114 +100,133 @@ export function generateLaporanPenerimaUktHtml(params: {
     sistemKuliah,
     jalurPendaftaran,
     gelombang,
-    penerima,
     data,
-    formatRupiah,
   } = params;
 
-  const totalTarif = data.reduce(
-    (acc, curr) => acc + (curr.nominalUkt || curr.tarifNominal || 0),
-    0
-  );
+  const barTitle = `UKT Mahasiswa Periode Masuk ${tahunAkademik || "-"}`;
+  const ptLabel =
+    !programStudi || programStudi.startsWith("--")
+      ? "Universitas Ibn Khaldun"
+      : programStudi;
+  const kelompokLabel =
+    !kelompokUkt || kelompokUkt.startsWith("--")
+      ? "Semua Kelompok UKT"
+      : kelompokUkt;
+  const sistemLabel =
+    !sistemKuliah || sistemKuliah.startsWith("--")
+      ? "Semua Sistem Kuliah"
+      : sistemKuliah;
+  const jalurLabel =
+    !jalurPendaftaran || jalurPendaftaran.startsWith("--")
+      ? "Semua Jalur Pendaftaran"
+      : jalurPendaftaran;
+  const gelombangLabel =
+    !gelombang || gelombang.startsWith("--") ? "Semua Gelombang" : gelombang;
+  const logoUrl = getLogoAbsoluteUrl();
 
   return `
     <!DOCTYPE html>
     <html lang="id">
     <head>
       <meta charset="UTF-8">
-      <title>Laporan Penerima UKT - UIKA Bogor</title>
-      <style>${commonStyles}</style>
+      <title>${barTitle}</title>
+      <style>${COMMON_REPORT_HTML_CSS}</style>
     </head>
     <body>
-      ${printButtonHtml}
-      ${useKop ? kopHtml : ""}
-      
-      <div class="report-title">
-        <h3>LAPORAN PENERIMA UKT</h3>
+      <div class="top-bar no-print">
+        <h1 class="top-bar-title">${barTitle}</h1>
+        <div class="top-bar-actions">
+          <button type="button" class="btn-print" onclick="window.print()">
+            ${PRINT_ICON_SVG}
+            <span>Cetak</span>
+          </button>
+        </div>
       </div>
 
-      <table class="info-table">
-        <tr>
-          <td class="label">Tahun Akademik:</td>
-          <td>${tahunAkademik}</td>
-          <td class="label">Kelompok UKT:</td>
-          <td>${kelompokUkt || "Semua Kelompok"}</td>
-        </tr>
-        <tr>
-          <td class="label">Program Studi:</td>
-          <td>${programStudi}</td>
-          <td class="label">Sistem Kuliah:</td>
-          <td>${sistemKuliah || "Semua Sistem"}</td>
-        </tr>
-        <tr>
-          <td class="label">Jalur Pendaftaran:</td>
-          <td>${jalurPendaftaran || "Semua Jalur"}</td>
-          <td class="label">Gelombang:</td>
-          <td>${gelombang || "Semua Gelombang"}</td>
-        </tr>
-        <tr>
-          <td class="label">Penerima:</td>
-          <td>${penerima}</td>
-          <td class="label">Total Mahasiswa:</td>
-          <td>${data.length} Orang</td>
-        </tr>
-      </table>
+      <div class="sheet">
+        ${buildKopHtml(useKop, logoUrl)}
 
-      <table class="data-table">
-        <thead>
+        ${
+          data.length === 0
+            ? `<div class="empty-banner">Tidak ada data yang ditemukan</div>`
+            : ""
+        }
+
+        <div class="report-title">${barTitle.toUpperCase()}</div>
+
+        <table class="info-grid">
           <tr>
-            <th style="width: 45px;" class="text-center">No.</th>
-            <th style="width: 120px;" class="text-center">NIM</th>
-            <th>Nama</th>
-            <th>Program Studi</th>
-            <th class="text-center">Kelompok UKT</th>
-            <th class="text-right" style="width: 150px;">Nominal UKT</th>
-            <th class="text-center" style="width: 80px;">Valid?</th>
+            <td class="info-label">Perguruan Tinggi</td>
+            <td class="info-colon">:</td>
+            <td class="info-val" style="width: 38%;">${ptLabel}</td>
+            <td class="info-label">Kelompok UKT</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${kelompokLabel}</td>
           </tr>
-        </thead>
-        <tbody>
-          ${
-            data.length > 0
-              ? data
-                  .map(
-                    (row) => `
+          <tr>
+            <td class="info-label">Sistem Kuliah</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${sistemLabel}</td>
+            <td class="info-label">Jalur Pendaftaran</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${jalurLabel}</td>
+          </tr>
+          <tr>
+            <td class="info-label">Gelombang</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${gelombangLabel}</td>
+            <td colspan="3"></td>
+          </tr>
+        </table>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 44px;">No.</th>
+              <th>NIM</th>
+              <th>Nama</th>
+              <th>Program Studi</th>
+              <th>Kelompok UKT</th>
+              <th>Nominal UKT</th>
+              <th style="width: 80px;">Valid?</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              data.length > 0
+                ? data
+                    .map((row) => {
+                      const isValid =
+                        (row.valid || row.status) === "Ya" ||
+                        (row.valid || row.status) === "Valid" ||
+                        row.status === "Lunas" ||
+                        row.status === "Aktif";
+                      return `
                 <tr>
-                  <td class="text-center">${row.no}</td>
-                  <td class="text-center font-mono">${row.nim}</td>
-                  <td style="font-weight: 500;">${row.nama}</td>
+                  <td class="text-right">${row.no}</td>
+                  <td class="text-center" style="white-space: nowrap;">${row.nim}</td>
+                  <td>${row.nama}</td>
                   <td>${row.prodi}</td>
-                  <td class="text-center font-bold">${row.kelompokUkt}</td>
-                  <td class="text-right font-mono" style="font-weight: 600; color: #1e3a8a;">${formatRupiah(row.nominalUkt || row.tarifNominal || 0)}</td>
-                  <td class="text-center">
-                    <span class="badge ${row.valid === "Ya" || row.valid === "Valid" ? "badge-success" : "badge-primary"}">
-                      ${row.valid || "Ya"}
-                    </span>
-                  </td>
+                  <td class="text-center" style="white-space: nowrap;">${row.kelompokUkt}</td>
+                  <td class="text-right" style="white-space: nowrap;">${formatRupiahSheet(row.nominalUkt || row.tarifNominal || 0)}</td>
+                  <td class="text-center">${isValid ? '<span class="icon-check">&#10004;</span>' : '<span class="icon-cross">&#10006;</span>'}</td>
                 </tr>
-              `
-                  )
-                  .join("")
-              : `<tr><td colspan="7" class="text-center" style="padding: 20px;">Tidak ada data penerima UKT yang ditemukan.</td></tr>`
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="5" class="text-center">TOTAL KESELURUHAN (${data.length} MAHASISWA)</td>
-            <td class="text-right font-mono" style="color: #1e3a8a;">${formatRupiah(totalTarif)}</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-      
-      <div class="footer">
-        <p>Dicetak otomatis oleh Sistem Keuangan UIKA pada ${new Date().toLocaleString("id-ID")}</p>
+              `;
+                    })
+                    .join("")
+                : `<tr><td colspan="7" class="text-center">Data tidak ditemukan</td></tr>`
+            }
+          </tbody>
+        </table>
+
+        ${buildSignatureHtml()}
       </div>
     </body>
     </html>
   `;
 }
 
-// 2. Generate HTML Laporan Tarif UKT (8 Kolom sesuai Gambar 2)
+// 2. Generate HTML Laporan Tarif UKT (matching image-24)
 export function generateLaporanTarifUktHtml(params: {
   useKop: boolean;
   tahunAkademik: string;
@@ -233,7 +236,7 @@ export function generateLaporanTarifUktHtml(params: {
   jalurPendaftaran: string;
   gelombang: string;
   data: LaporanTarifUktRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
 }): string {
   const {
     useKop,
@@ -244,104 +247,129 @@ export function generateLaporanTarifUktHtml(params: {
     jalurPendaftaran,
     gelombang,
     data,
-    formatRupiah,
   } = params;
 
-  const totalTarif = data.reduce(
-    (acc, curr) => acc + (curr.nominalTarif || curr.besaranTarif || 0),
-    0
-  );
+  const barTitle = `Tarif UKT Periode Masuk ${tahunAkademik || "-"}`;
+  const ptLabel =
+    !programStudi || programStudi.startsWith("--")
+      ? "Universitas Ibn Khaldun"
+      : programStudi;
+  const kelompokLabel =
+    !kelompokUkt || kelompokUkt.startsWith("--")
+      ? "Semua Kelompok UKT"
+      : kelompokUkt;
+  const sistemLabel =
+    !sistemKuliah || sistemKuliah.startsWith("--")
+      ? "Semua Sistem Kuliah"
+      : sistemKuliah;
+  const jalurLabel =
+    !jalurPendaftaran || jalurPendaftaran.startsWith("--")
+      ? "Semua Jalur Pendaftaran"
+      : jalurPendaftaran;
+  const gelombangLabel =
+    !gelombang || gelombang.startsWith("--") ? "Semua Gelombang" : gelombang;
+  const logoUrl = getLogoAbsoluteUrl();
 
   return `
     <!DOCTYPE html>
     <html lang="id">
     <head>
       <meta charset="UTF-8">
-      <title>Laporan Tarif UKT - UIKA Bogor</title>
-      <style>${commonStyles}</style>
+      <title>${barTitle}</title>
+      <style>${COMMON_REPORT_HTML_CSS}</style>
     </head>
     <body>
-      ${printButtonHtml}
-      ${useKop ? kopHtml : ""}
-      
-      <div class="report-title">
-        <h3>LAPORAN TARIF UKT</h3>
+      <div class="top-bar no-print">
+        <h1 class="top-bar-title">${barTitle}</h1>
+        <div class="top-bar-actions">
+          <button type="button" class="btn-print" onclick="window.print()">
+            ${PRINT_ICON_SVG}
+            <span>Cetak</span>
+          </button>
+        </div>
       </div>
 
-      <table class="info-table">
-        <tr>
-          <td class="label">Tahun Akademik:</td>
-          <td>${tahunAkademik}</td>
-          <td class="label">Kelompok UKT:</td>
-          <td>${kelompokUkt || "Semua Kelompok"}</td>
-        </tr>
-        <tr>
-          <td class="label">Program Studi:</td>
-          <td>${programStudi}</td>
-          <td class="label">Sistem Kuliah:</td>
-          <td>${sistemKuliah || "Semua Sistem"}</td>
-        </tr>
-        <tr>
-          <td class="label">Jalur Pendaftaran:</td>
-          <td>${jalurPendaftaran || "Semua Jalur"}</td>
-          <td class="label">Gelombang:</td>
-          <td>${gelombang || "Semua Gelombang"}</td>
-        </tr>
-      </table>
+      <div class="sheet">
+        ${buildKopHtml(useKop, logoUrl)}
 
-      <table class="data-table">
-        <thead>
+        ${
+          data.length === 0
+            ? `<div class="empty-banner">Tidak ada data yang ditemukan</div>`
+            : ""
+        }
+
+        <div class="report-title">${barTitle.toUpperCase()}</div>
+
+        <table class="info-grid">
           <tr>
-            <th style="width: 45px;" class="text-center">No.</th>
-            <th>Program Studi</th>
-            <th class="text-center">Gelombang</th>
-            <th>Jalur Pendaftaran</th>
-            <th class="text-center">Sistem Kuliah</th>
-            <th class="text-center">Kelompok UKT</th>
-            <th class="text-right" style="width: 150px;">Nominal Tarif</th>
-            <th class="text-center" style="width: 80px;">kuota</th>
+            <td class="info-label">Perguruan Tinggi</td>
+            <td class="info-colon">:</td>
+            <td class="info-val" style="width: 38%;">${ptLabel}</td>
+            <td class="info-label">Kelompok UKT</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${kelompokLabel}</td>
           </tr>
-        </thead>
-        <tbody>
-          ${
-            data.length > 0
-              ? data
-                  .map(
-                    (row) => `
+          <tr>
+            <td class="info-label">Sistem Kuliah</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${sistemLabel}</td>
+            <td class="info-label">Jalur Pendaftaran</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${jalurLabel}</td>
+          </tr>
+          <tr>
+            <td class="info-label">Gelombang</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${gelombangLabel}</td>
+            <td colspan="3"></td>
+          </tr>
+        </table>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 44px;">No.</th>
+              <th>Program Studi</th>
+              <th>Gelombang</th>
+              <th>Jalur Pendaftaran</th>
+              <th>Sistem Kuliah</th>
+              <th>Kelompok UKT</th>
+              <th>Nominal Tarif</th>
+              <th style="width: 72px;">kuota</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              data.length > 0
+                ? data
+                    .map(
+                      (row) => `
                 <tr>
-                  <td class="text-center">${row.no}</td>
-                  <td style="font-weight: 500;">${row.prodi}</td>
-                  <td class="text-center">${row.gelombang}</td>
+                  <td class="text-right">${row.no}</td>
+                  <td>${row.prodi}</td>
+                  <td>${row.gelombang}</td>
                   <td>${row.jalurPendaftaran}</td>
-                  <td class="text-center">${row.sistemKuliah}</td>
-                  <td class="text-center font-bold">${row.kelompokUkt}</td>
-                  <td class="text-right font-mono" style="font-weight: 600; color: #1e3a8a;">${formatRupiah(row.nominalTarif || row.besaranTarif || 0)}</td>
-                  <td class="text-center font-mono">${row.kuota ?? "-"}</td>
+                  <td>${row.sistemKuliah}</td>
+                  <td class="text-center" style="white-space: nowrap;">${row.kelompokUkt}</td>
+                  <td class="text-right" style="white-space: nowrap;">${formatRupiahSheet(row.nominalTarif || row.besaranTarif || 0)}</td>
+                  <td class="text-center">${row.kuota ?? ""}</td>
                 </tr>
               `
-                  )
-                  .join("")
-              : `<tr><td colspan="8" class="text-center" style="padding: 20px;">Tidak ada data tarif UKT yang sesuai.</td></tr>`
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="6" class="text-center">TOTAL BESARAN TARIF (${data.length} TARIF)</td>
-            <td class="text-right font-mono" style="color: #1e3a8a;">${formatRupiah(totalTarif)}</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-      
-      <div class="footer">
-        <p>Dicetak otomatis oleh Sistem Keuangan UIKA pada ${new Date().toLocaleString("id-ID")}</p>
+                    )
+                    .join("")
+                : `<tr><td colspan="8" class="text-center">Data tidak ditemukan</td></tr>`
+            }
+          </tbody>
+        </table>
+
+        ${buildSignatureHtml()}
       </div>
     </body>
     </html>
   `;
 }
 
-// 3. Generate HTML Laporan Tarif Tagihan (9 Kolom sesuai Gambar 3)
+// 3. Generate HTML Laporan Tarif Tagihan (matching image-25 & image-26)
 export function generateLaporanTarifTagihanHtml(params: {
   useKop: boolean;
   tahunAkademik: string;
@@ -351,7 +379,7 @@ export function generateLaporanTarifTagihanHtml(params: {
   gelombang: string;
   jenisTagihan?: string;
   data: LaporanTarifTagihanRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
 }): string {
   const {
     useKop,
@@ -362,99 +390,124 @@ export function generateLaporanTarifTagihanHtml(params: {
     gelombang,
     jenisTagihan,
     data,
-    formatRupiah,
   } = params;
 
-  const totalTarif = data.reduce(
-    (acc, curr) => acc + (curr.nominalTarif || curr.besaranTarif || 0),
-    0
-  );
+  const barTitle = `Tarif Tagihan Periode Masuk ${tahunAkademik || "-"}`;
+  const ptLabel =
+    !programStudi || programStudi.startsWith("--")
+      ? "Universitas Ibn Khaldun"
+      : programStudi;
+  const sistemLabel =
+    !sistemKuliah || sistemKuliah.startsWith("--")
+      ? "Semua Sistem Kuliah"
+      : sistemKuliah;
+  const jalurLabel =
+    !jalurPendaftaran || jalurPendaftaran.startsWith("--")
+      ? "Semua Jalur Pendaftaran"
+      : jalurPendaftaran;
+  const gelombangLabel =
+    !gelombang || gelombang.startsWith("--") ? "Semua Gelombang" : gelombang;
+  const jenisLabel =
+    !jenisTagihan || jenisTagihan.startsWith("--")
+      ? "Semua Jenis Tagihan"
+      : jenisTagihan;
+  const logoUrl = getLogoAbsoluteUrl();
 
   return `
     <!DOCTYPE html>
     <html lang="id">
     <head>
       <meta charset="UTF-8">
-      <title>Laporan Tarif Tagihan - UIKA Bogor</title>
-      <style>${commonStyles}</style>
+      <title>${barTitle}</title>
+      <style>${COMMON_REPORT_HTML_CSS}</style>
     </head>
     <body>
-      ${printButtonHtml}
-      ${useKop ? kopHtml : ""}
-      
-      <div class="report-title">
-        <h3>LAPORAN TARIF TAGIHAN</h3>
+      <div class="top-bar no-print">
+        <h1 class="top-bar-title">${barTitle}</h1>
+        <div class="top-bar-actions">
+          <button type="button" class="btn-print" onclick="window.print()">
+            ${PRINT_ICON_SVG}
+            <span>Cetak</span>
+          </button>
+        </div>
       </div>
 
-      <table class="info-table">
-        <tr>
-          <td class="label">Tahun Akademik:</td>
-          <td>${tahunAkademik}</td>
-          <td class="label">Sistem Kuliah:</td>
-          <td>${sistemKuliah || "Semua Sistem"}</td>
-        </tr>
-        <tr>
-          <td class="label">Program Studi:</td>
-          <td>${programStudi}</td>
-          <td class="label">Jalur Pendaftaran:</td>
-          <td>${jalurPendaftaran || "Semua Jalur"}</td>
-        </tr>
-        <tr>
-          <td class="label">Jenis Tagihan:</td>
-          <td>${jenisTagihan || "Semua Tagihan"}</td>
-          <td class="label">Gelombang:</td>
-          <td>${gelombang || "Semua Gelombang"}</td>
-        </tr>
-      </table>
+      <div class="sheet">
+        ${buildKopHtml(useKop, logoUrl)}
 
-      <table class="data-table">
-        <thead>
+        ${
+          data.length === 0
+            ? `<div class="empty-banner">Tidak ada data yang ditemukan</div>`
+            : ""
+        }
+
+        <div class="report-title">${barTitle.toUpperCase()}</div>
+
+        <table class="info-grid">
           <tr>
-            <th style="width: 45px;" class="text-center">No.</th>
-            <th>Program Studi</th>
-            <th class="text-center">Gelombang</th>
-            <th>Jalur Pendaftaran</th>
-            <th class="text-center">Sistem Kuliah</th>
-            <th>Jenis Akun</th>
-            <th class="text-right" style="width: 150px;">Nominal Tarif</th>
-            <th class="text-center" style="width: 100px;">Jml. Cicilan</th>
-            <th class="text-center" style="width: 90px;">Semester</th>
+            <td class="info-label">Perguruan Tinggi</td>
+            <td class="info-colon">:</td>
+            <td class="info-val" style="width: 38%;">${ptLabel}</td>
+            <td class="info-label">Sistem Kuliah</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${sistemLabel}</td>
           </tr>
-        </thead>
-        <tbody>
-          ${
-            data.length > 0
-              ? data
-                  .map(
-                    (row) => `
+          <tr>
+            <td class="info-label">Jalur Pendaftaran</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${jalurLabel}</td>
+            <td class="info-label">Gelombang</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${gelombangLabel}</td>
+          </tr>
+          <tr>
+            <td class="info-label">Jenis Tagihan</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${jenisLabel}</td>
+            <td colspan="3"></td>
+          </tr>
+        </table>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 44px;">No.</th>
+              <th>Program Studi</th>
+              <th>Gelombang</th>
+              <th>Jalur Pendaftaran</th>
+              <th>Sistem Kuliah</th>
+              <th>Jenis Akun</th>
+              <th>Nominal Tarif</th>
+              <th>Jml. Cicilan</th>
+              <th>Semester</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              data.length > 0
+                ? data
+                    .map(
+                      (row) => `
                 <tr>
-                  <td class="text-center">${row.no}</td>
-                  <td style="font-weight: 500;">${row.prodi}</td>
-                  <td class="text-center">${row.gelombang}</td>
+                  <td class="text-right">${row.no}</td>
+                  <td>${row.prodi}</td>
+                  <td>${row.gelombang}</td>
                   <td>${row.jalurPendaftaran}</td>
-                  <td class="text-center">${row.sistemKuliah}</td>
-                  <td>${row.jenisAkun || row.jenisTagihan || "-"}</td>
-                  <td class="text-right font-mono" style="font-weight: 600; color: #1e3a8a;">${formatRupiah(row.nominalTarif || row.besaranTarif || 0)}</td>
-                  <td class="text-center font-mono">${row.jmlCicilan ?? 1}</td>
-                  <td class="text-center">${row.semester || "-"}</td>
+                  <td>${row.sistemKuliah}</td>
+                  <td style="white-space: nowrap;">${row.jenisAkun || row.jenisTagihan || "-"}</td>
+                  <td class="text-right" style="white-space: nowrap;">${formatRupiahSheet(row.nominalTarif || row.besaranTarif || 0)}</td>
+                  <td class="text-center">${row.jmlCicilan ?? 1}</td>
+                  <td class="text-center">${row.semester && row.semester !== "-" ? row.semester : ""}</td>
                 </tr>
               `
-                  )
-                  .join("")
-              : `<tr><td colspan="9" class="text-center" style="padding: 20px;">Tidak ada data tarif tagihan yang sesuai.</td></tr>`
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="6" class="text-center">TOTAL BESARAN TARIF (${data.length} TARIF)</td>
-            <td class="text-right font-mono" style="color: #1e3a8a;">${formatRupiah(totalTarif)}</td>
-            <td colspan="2"></td>
-          </tr>
-        </tfoot>
-      </table>
-      
-      <div class="footer">
-        <p>Dicetak otomatis oleh Sistem Keuangan UIKA pada ${new Date().toLocaleString("id-ID")}</p>
+                    )
+                    .join("")
+                : `<tr><td colspan="9" class="text-center">Data tidak ditemukan</td></tr>`
+            }
+          </tbody>
+        </table>
+
+        ${buildSignatureHtml()}
       </div>
     </body>
     </html>

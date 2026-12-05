@@ -51,8 +51,8 @@ const InformasiPendaftarCard: React.FC<InformasiPendaftarCardProps> = ({
       fields={fields}
       isLoading={isLoading}
       className={className}
-      bgColorClass="bg-[#f0f6fe]"
-      borderColorClass="border-[#84b5ea]"
+      bgColorClass="bg-blue-50"
+      borderColorClass="border-blue-300"
       labelColorClass="text-blue-800"
     />
   );

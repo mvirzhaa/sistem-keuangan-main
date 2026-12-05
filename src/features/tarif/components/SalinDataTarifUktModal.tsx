@@ -157,7 +157,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
               <div className="space-y-3.5">
                 {/* Periode */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Periode
                   </label>
                   <div className="flex-grow">
@@ -172,7 +172,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Gelombang */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Gelombang
                   </label>
                   <div className="flex-grow">
@@ -187,7 +187,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Jalur */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Jalur
                   </label>
                   <div className="flex-grow">
@@ -202,7 +202,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Sistem Kuliah */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Sistem Kuliah
                   </label>
                   <div className="flex-grow">
@@ -217,7 +217,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Program Studi */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Program Studi
                   </label>
                   <div className="flex-grow">
@@ -232,7 +232,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Kelompok UKT */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Kelompok UKT
                   </label>
                   <div className="flex-grow">
@@ -253,7 +253,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
               <div className="space-y-3.5">
                 {/* Periode */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Periode
                   </label>
                   <div className="flex-grow">
@@ -268,7 +268,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Gelombang */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Gelombang
                   </label>
                   <div className="flex-grow">
@@ -283,7 +283,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Jalur */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Jalur
                   </label>
                   <div className="flex-grow">
@@ -298,7 +298,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Sistem Kuliah */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Sistem Kuliah
                   </label>
                   <div className="flex-grow">
@@ -313,7 +313,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Program Studi */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Program Studi
                   </label>
                   <div className="flex-grow">
@@ -328,7 +328,7 @@ const SalinDataTarifUktModal: React.FC<SalinDataTarifUktModalProps> = ({
 
                 {/* Kelompok UKT */}
                 <div className="flex items-center">
-                  <label className="w-28 text-blue-600 font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
                     Kelompok UKT
                   </label>
                   <div className="flex-grow">

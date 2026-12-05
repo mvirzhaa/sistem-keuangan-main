@@ -11,8 +11,7 @@ import TarifFormulirTable, {
 import SalinDataTarifFormulirModal, {
   type SalinDataTarifFormulirPayload,
 } from "../components/SalinDataTarifFormulirModal";
-
-const initialData: TarifFormulir[] = [];
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 
 const defaultFilters: FilterValues = {
   periode: "-- Semua Periode --",
@@ -31,6 +30,15 @@ export default function TarifFormulirPage() {
   // Modal and inline state
   const [isSalinModalOpen, setIsSalinModalOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  // Confirmation modal state
+  const [pendingAction, setPendingAction] = useState<
+    | { type: "add"; item: TarifFormulir }
+    | { type: "edit"; item: TarifFormulir }
+    | { type: "delete"; item: TarifFormulir }
+    | null
+  >(null);
 
   const handleFilterChange = (key: keyof FilterValues, val: string) => {
     setFilterForm((prev) => ({
@@ -43,13 +51,54 @@ export default function TarifFormulirPage() {
     setAppliedFilters(filters);
   };
 
-  const handleSaveNewRow = (newItem: TarifFormulir) => {
-    setDataList((prev) => [newItem, ...prev]);
-    setIsAdding(false);
+  const handleRequestSaveNewRow = (newItem: TarifFormulir) => {
+    setPendingAction({ type: "add", item: newItem });
   };
 
   const handleCancelNewRow = () => {
     setIsAdding(false);
+  };
+
+  const handleStartEdit = (item: TarifFormulir) => {
+    setIsAdding(false);
+    setEditingId(item.id);
+  };
+
+  const handleRequestSaveEdit = (updatedItem: TarifFormulir) => {
+    setPendingAction({ type: "edit", item: updatedItem });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+  };
+
+  const handleRequestDelete = (item: TarifFormulir) => {
+    setPendingAction({ type: "delete", item });
+  };
+
+  const handleConfirmAction = () => {
+    if (!pendingAction) return;
+
+    if (pendingAction.type === "add") {
+      setDataList((prev) => [pendingAction.item, ...prev]);
+      setIsAdding(false);
+    } else if (pendingAction.type === "edit") {
+      setDataList((prev) =>
+        prev.map((row) =>
+          row.id === pendingAction.item.id ? pendingAction.item : row,
+        ),
+      );
+      setEditingId(null);
+    } else if (pendingAction.type === "delete") {
+      setDataList((prev) =>
+        prev.filter((row) => row.id !== pendingAction.item.id),
+      );
+      if (editingId === pendingAction.item.id) {
+        setEditingId(null);
+      }
+    }
+
+    setPendingAction(null);
   };
 
   const handleSalinData = (payload: SalinDataTarifFormulirPayload) => {
@@ -112,7 +161,7 @@ export default function TarifFormulirPage() {
         />
       </div>
 
-      <div className="container shadow-md rounded-md border-t-green-800 border-t-4 p-4 mt-4 bg-white">
+      <div className="container shadow-md rounded-md border-t-2 border-t-green-800 p-4 mt-4 bg-white">
         <div className="flex justify-end mb-4">
           <div className="flex space-x-2">
             <IconButton
@@ -127,7 +176,10 @@ export default function TarifFormulirPage() {
               variant="success"
               text="Tambah"
               className="text-sm cursor-pointer"
-              onClick={() => setIsAdding(true)}
+              onClick={() => {
+                setEditingId(null);
+                setIsAdding(true);
+              }}
             />
           </div>
         </div>
@@ -136,8 +188,13 @@ export default function TarifFormulirPage() {
           <TarifFormulirTable
             data={filteredData}
             isAdding={isAdding}
-            onSaveNewRow={handleSaveNewRow}
+            editingId={editingId}
+            onSaveNewRow={handleRequestSaveNewRow}
             onCancelNewRow={handleCancelNewRow}
+            onStartEdit={handleStartEdit}
+            onSaveEdit={handleRequestSaveEdit}
+            onCancelEdit={handleCancelEdit}
+            onDelete={handleRequestDelete}
           />
         </div>
       </div>
@@ -147,6 +204,21 @@ export default function TarifFormulirPage() {
         isOpen={isSalinModalOpen}
         onClose={() => setIsSalinModalOpen(false)}
         onSalin={handleSalinData}
+      />
+
+      {/* Modal Konfirmasi Simpan / Hapus */}
+      <KonfirmasiModal
+        isOpen={pendingAction !== null}
+        onClose={() => setPendingAction(null)}
+        onConfirm={handleConfirmAction}
+        title="Konfirmasi"
+        message={
+          pendingAction?.type === "delete"
+            ? "Apakah anda yakin akan menghapus data ini?"
+            : "Apakah anda yakin akan menyimpan data ini?"
+        }
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
       />
     </>
   );

@@ -107,6 +107,7 @@ export default function DetailVoucherPage() {
   >({});
   const [searchQuery, setSearchQuery] = useState("");
   const [isValidationModalOpen, setIsValidationModalOpen] = useState(false);
+  const [isSaveConfirmOpen, setIsSaveConfirmOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   // Switch to create mode
@@ -148,6 +149,11 @@ export default function DetailVoucherPage() {
       return;
     }
 
+    setErrors({});
+    setIsSaveConfirmOpen(true);
+  };
+
+  const handleConfirmSave = () => {
     const saved = upsertMockVoucher({
       id: mode === "edit" ? currentVoucher.id : undefined,
       voucher: formData.namaVoucher.trim(),
@@ -159,6 +165,12 @@ export default function DetailVoucherPage() {
       anggaran: formData.anggaran,
       realisasi: formData.realisasi,
     });
+
+    setIsSaveConfirmOpen(false);
+    if (mode === "create") {
+      navigate(ROUTES.REFERENSI.VOUCHER.VOUCHER);
+      return;
+    }
 
     setCurrentVoucher({
       id: saved.id,
@@ -212,7 +224,7 @@ export default function DetailVoucherPage() {
         <p className="text-sm text-gray-500 mb-1">Detail Voucher</p>
       </div>
 
-      <div className="container bg-white shadow-lg rounded border-t-green-600 border-t-4 p-4 mt-4">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 p-4 mt-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-gray-100">
           {/* Search Input */}
           <div className="flex items-stretch w-full sm:w-80">
@@ -225,7 +237,7 @@ export default function DetailVoucherPage() {
             />
             <button
               type="button"
-              className="bg-[#255799] hover:bg-[#1e467c] text-white px-3 py-1.5 rounded-r transition-colors flex items-center justify-center cursor-pointer"
+              className="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-r transition-colors flex items-center justify-center cursor-pointer"
               title="Cari"
             >
               <IoMdSearch size={18} />
@@ -342,6 +354,16 @@ export default function DetailVoucherPage() {
         title="Informasi"
         message="Mohon mengisi isian yang bergaris merah"
         buttonText="Oke"
+      />
+
+      <KonfirmasiModal
+        isOpen={isSaveConfirmOpen}
+        onClose={() => setIsSaveConfirmOpen(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
       />
 
       <KonfirmasiModal

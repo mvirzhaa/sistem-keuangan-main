@@ -17,7 +17,7 @@ export default function DataTransaksiVAPage() {
       </div>
 
       {/* Main Container Card dengan background putih (Gambar 1) */}
-      <div className="w-full bg-white shadow-lg rounded-md border-t-4 border-t-green-800 p-6">
+      <div className="w-full bg-white shadow-lg rounded-md border-t-2 border-t-green-800 p-6">
         {/* Top Right: Kembali ke Daftar */}
         <div className="flex justify-end mb-4">
           <button

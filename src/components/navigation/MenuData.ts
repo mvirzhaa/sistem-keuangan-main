@@ -315,23 +315,13 @@ const menuList = [
       },
       {
         menu: "Potongan",
+        route: ROUTES.REFERENSI.POTONGAN.POTONGAN,
+        showInNavbar: true,
         children: [
           {
-            menu: "Potongan",
-            route: ROUTES.REFERENSI.POTONGAN.POTONGAN,
-            showInNavbar: true,
-            children: [
-              {
-                menu: "Detail Potongan",
-                route: ROUTES.REFERENSI.POTONGAN.DETAIL_POTONGAN,
-                showInNavbar: false,
-              },
-            ],
-          },
-          {
-            menu: "Aturan Potongan",
-            route: ROUTES.REFERENSI.POTONGAN.ATURAN_POTONGAN,
-            showInNavbar: true,
+            menu: "Detail Potongan",
+            route: ROUTES.REFERENSI.POTONGAN.DETAIL_POTONGAN,
+            showInNavbar: false,
           },
         ],
       },

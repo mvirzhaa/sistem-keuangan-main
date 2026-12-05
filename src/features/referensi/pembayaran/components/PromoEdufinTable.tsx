@@ -19,21 +19,42 @@ export interface PromoEdufin {
 interface PromoEdufinTableProps {
   data: PromoEdufin[];
   isAdding?: boolean;
+  editingId?: string | null;
+  onStartEdit?: (id: string) => void;
+  onCancelEdit?: () => void;
   onSaveAdd?: (newItem: PromoEdufin) => void;
   onCancelAdd?: () => void;
   onUpdateItem?: (updatedItem: PromoEdufin) => void;
   onDeleteItem?: (item: PromoEdufin) => void;
+  onValidationError?: () => void;
 }
 
 const PromoEdufinTable: React.FC<PromoEdufinTableProps> = ({
   data,
   isAdding = false,
+  editingId: controlledEditingId,
+  onStartEdit,
+  onCancelEdit,
   onSaveAdd,
   onCancelAdd,
   onUpdateItem,
   onDeleteItem,
+  onValidationError,
 }) => {
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [internalEditingId, setInternalEditingId] = useState<string | null>(
+    null,
+  );
+  const editingId =
+    controlledEditingId !== undefined ? controlledEditingId : internalEditingId;
+  const setEditing = (id: string | null) => {
+    if (controlledEditingId === undefined) {
+      setInternalEditingId(id);
+    } else if (id === null) {
+      onCancelEdit?.();
+    } else {
+      onStartEdit?.(id);
+    }
+  };
 
   // Define columns for ListTable
   const columns: Column<PromoEdufin>[] = [
@@ -101,7 +122,7 @@ const PromoEdufinTable: React.FC<PromoEdufinTableProps> = ({
             type="button"
             className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
             title="Edit"
-            onClick={() => setEditingId(item.id)}
+            onClick={() => setEditing(item.id)}
           >
             <IoPencil size={16} />
           </button>
@@ -128,9 +149,12 @@ const PromoEdufinTable: React.FC<PromoEdufinTableProps> = ({
           isEdit={true}
           onSave={(updated) => {
             onUpdateItem?.(updated);
-            setEditingId(null);
+            if (controlledEditingId === undefined) {
+              setInternalEditingId(null);
+            }
           }}
-          onCancel={() => setEditingId(null)}
+          onCancel={() => setEditing(null)}
+          onValidationError={onValidationError}
         />
       );
     }
@@ -154,6 +178,7 @@ const PromoEdufinTable: React.FC<PromoEdufinTableProps> = ({
               isEdit={false}
               onSave={(newItem) => onSaveAdd?.(newItem)}
               onCancel={() => onCancelAdd?.()}
+              onValidationError={onValidationError}
             />
           ) : undefined
         }

@@ -60,21 +60,33 @@ export default function MonitoringTarifPage() {
   const [activeFilters, setActiveFilters] = useState<FilterValues | null>(null);
   const [filterCardKey, setFilterCardKey] = useState(0);
 
+  const currentPenerima = activeFilters?.penerima || "Mahasiswa";
+  const isPendaftar = currentPenerima.toLowerCase() === "pendaftar";
+
   // State untuk Input Pencarian dan Kategori Pencarian
-  const searchCategoryOptions = [
-    "-- Semua --",
-    "Unit",
-    "Periode",
-    "Jalur Pendaftaran",
-    "Sistem Kuliah",
-    "Gelombang",
-    "Jenis Pilihan",
-    "Total Akun",
-    "Sudah Diatur",
-    "Belum Diatur",
-  ];
+  const searchCategoryOptions = useMemo(
+    () => [
+      "-- Semua --",
+      "Unit",
+      "Periode",
+      "Jalur Pendaftaran",
+      "Sistem Kuliah",
+      "Gelombang",
+      ...(isPendaftar ? ["Jenis Pilihan"] : []),
+      "Total Akun",
+      "Sudah Diatur",
+      "Belum Diatur",
+    ],
+    [isPendaftar],
+  );
   const [searchCategory, setSearchCategory] = useState("-- Semua --");
   const [searchInput, setSearchInput] = useState("");
+
+  useEffect(() => {
+    if (!isPendaftar && searchCategory === "Jenis Pilihan") {
+      setSearchCategory("-- Semua --");
+    }
+  }, [isPendaftar, searchCategory]);
 
   // Search yang aktif hanya berubah ketika tombol search diklik atau ditekan Enter
   const [activeSearch, setActiveSearch] = useState<{
@@ -113,19 +125,19 @@ export default function MonitoringTarifPage() {
 
   // Filter Data berdasarkan activeFilters dan activeSearch
   const filteredData = useMemo(() => {
+    const isAllOption = (val?: string) => !val || val.startsWith("-- Semua");
     return monitoringData.filter((item) => {
+      // Filter berdasarkan penerima aktif (default: Mahasiswa)
+      if (
+        !isAllOption(currentPenerima) &&
+        item.penerima &&
+        item.penerima.toLowerCase() !== currentPenerima.toLowerCase()
+      ) {
+        return false;
+      }
+
       // 1. Filter dari Card Atas jika sudah ada yang disimpan
       if (activeFilters) {
-        const isAllOption = (val?: string) => !val || val.startsWith("-- Semua");
-
-        if (
-          !isAllOption(activeFilters.penerima) &&
-          item.penerima &&
-          item.penerima.toLowerCase() !== activeFilters.penerima.toLowerCase()
-        ) {
-          return false;
-        }
-
         if (
           !isAllOption(activeFilters.periodeMasuk) &&
           !item.periode
@@ -217,7 +229,7 @@ export default function MonitoringTarifPage() {
 
       return true;
     });
-  }, [monitoringData, activeFilters, activeSearch]);
+  }, [monitoringData, activeFilters, activeSearch, currentPenerima]);
 
   return (
     <>
@@ -234,7 +246,7 @@ export default function MonitoringTarifPage() {
       </div>
 
       {/* Container Tabel dengan border hijau atas */}
-      <div className="container shadow-lg rounded border-t-emerald-600 border-t-4 p-4 bg-white">
+      <div className="container shadow-lg rounded border-t-2 border-t-green-800 p-4 bg-white">
         {/* Kontrol Pencarian dan Refresh */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4">
           <Dropdown
@@ -243,23 +255,27 @@ export default function MonitoringTarifPage() {
             onChange={(val) => setSearchCategory(val)}
             className="w-full sm:w-40 text-xs"
           />
-          <div className="flex items-center space-x-1 flex-1 max-w-md">
+          <div className="flex items-center flex-1 max-w-md">
             <TextField
               value={searchInput}
               onChange={(val) => setSearchInput(val)}
               onEnter={handleSearch}
               placeholder="Cari Monitoring Tarif"
+              fullWidth
               className="w-full"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
             />
             <IconButton
               icon={<IoMdSearch size={18} />}
               variant="success"
+              className="rounded-none"
               onClick={handleSearch}
               title="Cari"
             />
             <IconButton
               icon={<IoMdRefresh size={18} />}
-              variant="info"
+              variant="primary"
+              className="rounded-l-none rounded-r"
               onClick={handleRefresh}
               title="Refresh / Reset"
             />
@@ -271,9 +287,15 @@ export default function MonitoringTarifPage() {
           <MonitoringTarifTable
             data={filteredData}
             loading={loading}
+            penerima={currentPenerima}
             onView={(item) => {
               navigate(ROUTES.OPERASIONAL.DETAIL_MONITORING_TARIF, {
-                state: { item },
+                state: {
+                  item: {
+                    ...item,
+                    penerima: item.penerima || currentPenerima,
+                  },
+                },
               });
             }}
           />

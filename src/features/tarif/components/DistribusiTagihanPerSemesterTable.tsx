@@ -1,73 +1,126 @@
 import React, { useState } from "react";
-import ListTable, { type Column } from "../../../components/tables/ListTable";
+import { formatLiveIntegerInput } from "../../../common/helpers/currencyInput";
 
-export interface DistribusiItem {
-  id: string;
-  no: number;
-  jenisAkun: string;
-  nominal: number;
+export interface DistribusiSemesterItem {
+  semester: number;
+  nominal: string;
+  aktif: boolean;
 }
 
+export const createDefaultDistribusi = (
+  totalSemesters = 8,
+): DistribusiSemesterItem[] =>
+  Array.from({ length: totalSemesters }, (_, idx) => ({
+    semester: idx + 1,
+    nominal: "",
+    aktif: false,
+  }));
+
 interface DistribusiTagihanPerSemesterTableProps {
-  data?: DistribusiItem[];
-  onDataChange?: (data: DistribusiItem[]) => void;
+  data?: DistribusiSemesterItem[];
+  onDataChange?: (data: DistribusiSemesterItem[]) => void;
+  readOnly?: boolean;
   className?: string;
 }
 
-const DEFAULT_DISTRIBUSI: DistribusiItem[] = [
-  { id: "dist-1", no: 1, jenisAkun: "SPP Tetap", nominal: 1500000 },
-  { id: "dist-2", no: 2, jenisAkun: "SPP Variabel", nominal: 2000000 },
-  { id: "dist-3", no: 3, jenisAkun: "Biaya Praktikum", nominal: 500000 },
-];
-
-const formatCurrency = (amount: number) =>
-  `Rp ${amount.toLocaleString("id-ID")}`;
-
 const DistribusiTagihanPerSemesterTable: React.FC<
   DistribusiTagihanPerSemesterTableProps
-> = ({ data, onDataChange: _onDataChange, className = "" }) => {
-  const [internalData] = useState<DistribusiItem[]>(DEFAULT_DISTRIBUSI);
-  const tableData = data ?? internalData;
+> = ({ data, onDataChange, readOnly = false, className = "" }) => {
+  const [internalData, setInternalData] = useState<DistribusiSemesterItem[]>(
+    () => createDefaultDistribusi(),
+  );
 
-  const columns: Column<DistribusiItem>[] = [
-    {
-      key: "no",
-      header: "No.",
-      width: "60px",
-      className: "text-center font-medium text-gray-800",
-    },
-    {
-      key: "jenisAkun",
-      header: "Nama Jenis Akun",
-      className: "text-gray-800",
-    },
-    {
-      key: "nominal",
-      header: "Nominal",
-      className: "text-right font-medium text-gray-800 whitespace-nowrap",
-      render: (item) => formatCurrency(item.nominal),
-    },
-  ];
+  const rows = data ?? internalData;
+
+  const updateRows = (nextRows: DistribusiSemesterItem[]) => {
+    if (!data) {
+      setInternalData(nextRows);
+    }
+    onDataChange?.(nextRows);
+  };
+
+  const handleToggleAktif = (semester: number, checked: boolean) => {
+    if (readOnly) return;
+    const nextRows = rows.map((row) =>
+      row.semester === semester ? { ...row, aktif: checked } : row,
+    );
+    updateRows(nextRows);
+  };
+
+  const handleNominalChange = (semester: number, rawValue: string) => {
+    if (readOnly) return;
+    const { formatted } = formatLiveIntegerInput(rawValue, {
+      allowEmpty: true,
+    });
+    const nextRows = rows.map((row) =>
+      row.semester === semester ? { ...row, nominal: formatted } : row,
+    );
+    updateRows(nextRows);
+  };
 
   return (
-    <div className={`mt-6 ${className}`}>
-      <div className="mb-3">
-        <h3 className="text-base font-medium text-[#1b4332]">
-          Distribusi Tagihan Per Semester
-        </h3>
-      </div>
-
-      <ListTable
-        data={tableData}
-        columns={columns}
-        rowKey={(item) => item.id}
-        selectable={false}
-        showFooter={false}
-        pageSize={20}
-        emptyMessage="Tidak ada data distribusi tagihan"
-        className="text-sm"
-        headerClassName="text-xs"
-      />
+    <div className={`overflow-x-auto ${className}`}>
+      <table className="min-w-full border-collapse text-sm">
+        <thead>
+          <tr className="bg-navy text-white text-xs">
+            <th className="py-2.5 px-3 text-center border border-slate-300 font-semibold w-[28%]">
+              Semester
+            </th>
+            <th className="py-2.5 px-3 text-center border border-slate-300 font-semibold">
+              Nominal Tarif
+            </th>
+            <th className="py-2.5 px-3 text-center border border-slate-300 font-semibold w-[12%]">
+              Aktif?
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, idx) => {
+            const isInputDisabled = readOnly || !row.aktif;
+            return (
+              <tr
+                key={row.semester}
+                className={idx % 2 === 0 ? "bg-gray-50" : "bg-white"}
+              >
+                <td className="py-2 px-3 border border-slate-200 text-gray-800 text-xs font-normal align-middle">
+                  Semester {row.semester}
+                </td>
+                <td className="py-1.5 px-3 border border-slate-200 align-middle">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={row.nominal}
+                    disabled={isInputDisabled}
+                    onChange={(e) =>
+                      handleNominalChange(row.semester, e.target.value)
+                    }
+                    placeholder={`Nominal Tarif Semester ${row.semester}`}
+                    className={`w-full h-8 px-2.5 text-xs text-right border rounded transition-colors focus:outline-none ${
+                      isInputDisabled
+                        ? "bg-gray-200 border-gray-300 text-gray-500 placeholder:text-gray-400 cursor-not-allowed"
+                        : "bg-white border-gray-300 text-gray-800 placeholder:text-gray-400 focus:border-blue-500"
+                    }`}
+                  />
+                </td>
+                <td className="py-2 px-3 border border-slate-200 text-center align-middle">
+                  <input
+                    type="checkbox"
+                    checked={row.aktif}
+                    disabled={readOnly}
+                    onChange={(e) =>
+                      handleToggleAktif(row.semester, e.target.checked)
+                    }
+                    aria-label={`Aktifkan Semester ${row.semester}`}
+                    className={`h-4 w-4 rounded border-gray-300 accent-blue-600 ${
+                      readOnly ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+                    }`}
+                  />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 };

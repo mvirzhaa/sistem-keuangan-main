@@ -38,6 +38,10 @@ import {
   exportLaporanToPdf,
   exportLaporanToExcel,
 } from "../utils/exportLaporan";
+import {
+  formatRupiahSheet,
+  printReportHtml,
+} from "../utils/reportPrintHelper";
 import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanTagihanPage() {
@@ -116,14 +120,10 @@ export default function LaporanTagihanPage() {
     return true;
   };
 
-  // Format mata uang helper
+  // Format mata uang helper (Rp. 750.000,00 sesuai image-1 & image-2)
   const formatRupiahDisplay = (num: number) => {
     if (!useFormatRupiah) return num.toString();
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(num);
+    return formatRupiahSheet(num);
   };
 
   // Ambil data tagihan terfilter dari service layer
@@ -217,15 +217,55 @@ export default function LaporanTagihanPage() {
     }
   };
 
+  // Handler Cetak dari Preview (HTML -> print, PDF/EXCEL -> export)
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    const reportHtml = generateLaporanHtml({
+      useKop,
+      selectedPenerima,
+      selectedPeriods,
+      selectedStatus,
+      selectedProdi,
+      selectedJenisTagihan,
+      reportData,
+      formatRupiah: formatRupiahDisplay,
+    });
+    printReportHtml(reportHtml);
+  };
+
+  if (showPreview) {
+    return (
+      <div className="w-full">
+        <LaporanTagihanPreview
+          useKop={useKop}
+          selectedPenerima={selectedPenerima}
+          selectedPeriods={selectedPeriods}
+          selectedProdi={selectedProdi}
+          selectedJenisTagihan={selectedJenisTagihan}
+          selectedFormat={selectedFormat}
+          reportData={reportData}
+          formatRupiah={formatRupiahDisplay}
+          onBack={() => setShowPreview(false)}
+          onLihatTabBaru={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
-      {/* Title */}
-      <div className="mb-4">
-        <h1 className="text-2xl font-medium text-gray-800">Laporan Tagihan</h1>
-      </div>
+      <div className="w-full max-w-3xl mx-auto">
+        {/* Title */}
+        <div className="mb-4">
+          <h1 className="text-2xl font-medium text-gray-800">Laporan Tagihan</h1>
+        </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Periode Akademik */}
           <FormFieldRow
@@ -514,20 +554,7 @@ export default function LaporanTagihanPage() {
         isOpen={showValidationModal}
         onClose={() => setShowValidationModal(false)}
       />
-
-      {/* Preview Section */}
-      {showPreview && (
-        <LaporanTagihanPreview
-          useKop={useKop}
-          selectedPenerima={selectedPenerima}
-          selectedPeriods={selectedPeriods}
-          selectedFormat={selectedFormat}
-          reportData={reportData}
-          formatRupiah={formatRupiahDisplay}
-          onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
-        />
-      )}
+      </div>
     </div>
   );
 }

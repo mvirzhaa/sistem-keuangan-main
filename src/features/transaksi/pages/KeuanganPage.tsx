@@ -1,6 +1,5 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IoMdRefresh, IoMdSearch } from "react-icons/io";
-import { IoFilter } from "react-icons/io5";
 import IconButton from "../../../components/button/IconButton";
 import Dropdown from "../../../components/inputs/Dropdown";
 import TextField from "../../../components/inputs/TextField";
@@ -206,6 +205,16 @@ export default function KeuanganPage() {
     setSearchQuery(searchInput);
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleApplyFilter = useRef(JSON.stringify(selectedPeriode));
+  useEffect(() => {
+    const next = JSON.stringify(selectedPeriode);
+    if (next === lastApplied_handleApplyFilter.current) return;
+    lastApplied_handleApplyFilter.current = next;
+    handleApplyFilter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPeriode]);
+
   return (
     <>
       {/* Title */}
@@ -213,12 +222,10 @@ export default function KeuanganPage() {
         <h1 className="text-2xl font-medium text-gray-800">Transaksi</h1>
         <p className="text-sm text-gray-500 mb-1">Keuangan</p>
       </div>
-
-      {/* Top Filter Card (bg-white, font label sedang, tombol Simpan Filter) */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-amber-500 border-t-4 p-4 mb-4">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-4 mb-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <label className="text-sm font-medium text-amber-600 whitespace-nowrap sm:w-28">
+            <label className="text-sm font-semibold text-label whitespace-nowrap sm:w-28">
               Periode
             </label>
             <Dropdown
@@ -231,7 +238,7 @@ export default function KeuanganPage() {
           </div>
 
           <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <label className="text-sm font-medium text-amber-600 whitespace-nowrap sm:w-36">
+            <label className="text-sm font-semibold text-label whitespace-nowrap sm:w-36">
               Jenis Transaksi
             </label>
             <Dropdown
@@ -242,23 +249,11 @@ export default function KeuanganPage() {
               className="w-full sm:flex-1 text-xs sm:text-sm"
             />
           </div>
-
-          {/* Tombol Simpan Filter */}
-          <div className="flex justify-end items-center pt-1 lg:pt-0">
-            <button
-              type="button"
-              onClick={handleApplyFilter}
-              className="bg-amber-500 hover:bg-amber-600 text-white font-medium px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer text-xs shadow-sm whitespace-nowrap"
-            >
-              <IoFilter className="mr-2 text-sm" />
-              Simpan Filter
-            </button>
-          </div>
         </div>
       </div>
 
       {/* Table Card (bg-white, green border, search bar & refresh) */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-[#10ac84] border-t-4 p-4 mt-4">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-4 mt-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
             <Dropdown
@@ -268,7 +263,7 @@ export default function KeuanganPage() {
               onChange={(val) => setSearchCategory(val)}
               className="text-xs sm:text-sm w-full sm:w-44"
             />
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Transaksi"
                 value={searchInput}
@@ -278,20 +273,24 @@ export default function KeuanganPage() {
                 }}
                 onEnter={handleSearch}
                 className="w-full sm:w-72 text-xs"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
-                icon={<IoMdSearch className="text-base" />}
+                icon={<IoMdSearch size={18} />}
                 variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
                 title="Cari"
               />
               <IconButton
                 icon={
                   <IoMdRefresh
-                    className={`text-base ${loading ? "animate-spin" : ""}`}
+                    size={18}
+                    className={loading ? "animate-spin" : ""}
                   />
                 }
-                variant="info"
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleRefresh}
                 title="Reset & Refresh Data"
               />

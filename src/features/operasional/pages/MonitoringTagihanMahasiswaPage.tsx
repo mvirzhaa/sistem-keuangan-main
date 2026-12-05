@@ -237,7 +237,7 @@ export default function MonitoringTagihanMahasiswaPage() {
       </div>
 
       {/* Container Tabel dengan border hijau atas */}
-      <div className="container shadow-lg rounded border-t-emerald-600 border-t-4 p-4 bg-white">
+      <div className="container shadow-lg rounded border-t-2 border-t-green-800 p-4 bg-white">
         {/* Kontrol Pencarian dan Refresh */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4">
           <Dropdown
@@ -246,23 +246,27 @@ export default function MonitoringTagihanMahasiswaPage() {
             onChange={(val) => setSearchCategory(val)}
             className="w-full sm:w-40 text-xs"
           />
-          <div className="flex items-center space-x-1 flex-1 max-w-md">
+          <div className="flex items-center flex-1 max-w-md">
             <TextField
               value={searchInput}
               onChange={(val) => setSearchInput(val)}
               onEnter={handleSearch}
               placeholder="Cari Monitoring Tagihan Mahasiswa"
+              fullWidth
               className="w-full"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
             />
             <IconButton
               icon={<IoMdSearch size={18} />}
               variant="success"
+              className="rounded-none"
               onClick={handleSearch}
               title="Cari"
             />
             <IconButton
               icon={<IoMdRefresh size={18} />}
-              variant="info"
+              variant="primary"
+              className="rounded-l-none rounded-r"
               onClick={handleRefresh}
               title="Refresh / Reset"
             />

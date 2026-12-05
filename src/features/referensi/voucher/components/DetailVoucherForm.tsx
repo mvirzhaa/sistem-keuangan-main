@@ -2,6 +2,10 @@ import React, { useState, useEffect } from "react";
 import TextField from "../../../../components/inputs/TextField";
 import Dropdown from "../../../../components/inputs/Dropdown";
 import DatePicker from "../../../../components/inputs/DatePicker";
+import {
+  formatIntegerID,
+  parseIntegerInput,
+} from "../../../../common/helpers/currencyInput";
 
 export interface DetailVoucherFormData {
   id?: string;
@@ -79,8 +83,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
     field: keyof DetailVoucherFormData,
     value: string,
   ) => {
-    const cleaned = value.replace(/[^\d]/g, "");
-    updateFormData({ [field]: cleaned ? Number(cleaned) : 0 });
+    updateFormData({ [field]: parseIntegerInput(value) });
   };
 
   const handleDropdownChange = (
@@ -122,7 +125,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Kode Voucher */}
           <div className="flex items-start py-2">
             <div className="w-1/3 pt-1.5">
-              <label className="text-sm font-medium text-[#337ab7] select-none">
+              <label className="text-sm font-semibold text-label select-none">
                 Kode Voucher<span className="text-red-500">*</span>
               </label>
             </div>
@@ -157,7 +160,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Nama Voucher */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-medium text-[#337ab7] select-none">
+              <label className="text-sm font-semibold text-label select-none">
                 Nama Voucher<span className="text-red-500">*</span>
               </label>
             </div>
@@ -176,7 +179,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Periode Awal */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-medium text-[#337ab7] select-none">
+              <label className="text-sm font-semibold text-label select-none">
                 Periode Awal
               </label>
             </div>
@@ -194,7 +197,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Periode Akhir */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-medium text-[#337ab7] select-none">
+              <label className="text-sm font-semibold text-label select-none">
                 Periode Akhir
               </label>
             </div>
@@ -215,7 +218,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Tgl. Expired */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-medium text-[#337ab7] select-none">
+              <label className="text-sm font-semibold text-label select-none">
                 Tgl. Expired
               </label>
             </div>
@@ -224,6 +227,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
                 value={formData.tglExpired}
                 onChange={(value) => handleDateChange("tglExpired", value)}
                 placeholder="dd-mm-yyyy"
+                iconPosition="left"
                 className="w-full font-medium"
               />
             </div>
@@ -232,16 +236,18 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Nominal */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-medium text-[#337ab7] select-none">
+              <label className="text-sm font-semibold text-label select-none">
                 Nominal<span className="text-red-500">*</span>
               </label>
             </div>
             <div className="w-2/3">
               <TextField
-                value={formData.nominal > 0 ? formData.nominal.toString() : ""}
+                value={
+                  formData.nominal > 0 ? formatIntegerID(formData.nominal) : ""
+                }
                 onChange={(value) => handleNumberChange("nominal", value)}
                 className="w-full font-medium"
-                inputClassName={`font-medium ${
+                inputClassName={`font-medium text-right ${
                   errors.nominal ? "!border-red-500 ring-1 ring-red-500" : ""
                 }`}
               />
@@ -251,18 +257,20 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Anggaran */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-medium text-[#337ab7] select-none">
+              <label className="text-sm font-semibold text-label select-none">
                 Anggaran<span className="text-red-500">*</span>
               </label>
             </div>
             <div className="w-2/3">
               <TextField
                 value={
-                  formData.anggaran > 0 ? formData.anggaran.toString() : ""
+                  formData.anggaran > 0
+                    ? formatIntegerID(formData.anggaran)
+                    : ""
                 }
                 onChange={(value) => handleNumberChange("anggaran", value)}
                 className="w-full font-medium"
-                inputClassName={`font-medium ${
+                inputClassName={`font-medium text-right ${
                   errors.anggaran ? "!border-red-500 ring-1 ring-red-500" : ""
                 }`}
               />
@@ -272,7 +280,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Realisasi */}
           <div className="flex items-center py-2.5">
             <div className="w-1/3">
-              <label className="text-sm font-medium text-[#337ab7] select-none">
+              <label className="text-sm font-semibold text-label select-none">
                 Realisasi
               </label>
             </div>

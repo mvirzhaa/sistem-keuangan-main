@@ -103,7 +103,7 @@ export default function DanacitaSection() {
         <div className="pt-2 space-y-4">
           {/* URL Banner Danacita */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-0.5">
+            <label className="block text-xs font-semibold text-label mb-0.5">
               URL Banner Danacita
             </label>
             <p className="text-xs text-gray-400 font-normal mb-1.5">
@@ -121,7 +121,7 @@ export default function DanacitaSection() {
 
           {/* API Key Danacita */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+            <label className="block text-xs font-semibold text-label mb-1.5">
               API Key Danacita
             </label>
             <input
@@ -139,7 +139,7 @@ export default function DanacitaSection() {
           {/* Path Banner Dashboard */}
           <div>
             <div className="flex items-center gap-1.5 mb-0.5">
-              <label className="text-xs font-semibold text-gray-700">
+              <label className="text-xs font-semibold text-label">
                 Path Banner Dashboard
               </label>
               <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -160,7 +160,7 @@ export default function DanacitaSection() {
           {/* Path Banner Pembayaran */}
           <div>
             <div className="flex items-center gap-1.5 mb-0.5">
-              <label className="text-xs font-semibold text-gray-700">
+              <label className="text-xs font-semibold text-label">
                 Path Banner Pembayaran
               </label>
               <IoInformationCircleOutline className="text-gray-400 text-sm" />

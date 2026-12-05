@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Dropdown from "../../../../components/inputs/Dropdown";
-import { IoFilter } from "react-icons/io5";
 
 interface FilterDataPotonganCardProps {
   onFilter?: (filters: FilterValues) => void;
@@ -16,7 +15,7 @@ export interface FilterValues {
 }
 
 export const defaultPotonganFilterValues: FilterValues = {
-  jenisPotongan: "-- Semua Jenis --",
+  jenisPotongan: "Potongan",
   jenisTagihan: "-- Semua Jenis Tagihan --",
   rekanan: "-- Semua Rekanan --",
   tipePotongan: "-- Semua Tipe Potongan --",
@@ -36,12 +35,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
   }, [initialFilters]);
 
   // Options untuk dropdown
-  const jenisPotonganOptions = [
-    "-- Semua Jenis --",
-    "Potongan",
-    "Beasiswa",
-    "Voucher",
-  ];
+  const jenisPotonganOptions = ["Potongan", "Beasiswa"];
   const jenisTagihanOptions = [
     "-- Semua Jenis Tagihan --",
     "UKT",
@@ -82,13 +76,23 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 text-xs ${className}`}
+      className={`bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-5 text-xs ${className}`}
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600 text-sm">
+          <label className="w-32 font-semibold text-label text-sm">
             Jenis Potongan
           </label>
           <Dropdown
@@ -101,7 +105,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600 text-sm">
+          <label className="w-32 font-semibold text-label text-sm">
             Rekanan
           </label>
           <Dropdown
@@ -114,7 +118,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600 text-sm">
+          <label className="w-32 font-semibold text-label text-sm">
             Jenis Tagihan
           </label>
           <Dropdown
@@ -127,7 +131,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600 text-sm">
+          <label className="w-32 font-semibold text-label text-sm">
             Tipe Potongan
           </label>
           <Dropdown
@@ -138,18 +142,6 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
             className="w-full"
           />
         </div>
-      </div>
-
-      {/* Tombol Simpan Filter */}
-      <div className="flex justify-end mt-4">
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md flex items-center text-xs font-medium cursor-pointer shadow-xs transition-colors"
-        >
-          <IoFilter className="mr-2 text-sm" />
-          Simpan Filter
-        </button>
       </div>
     </div>
   );

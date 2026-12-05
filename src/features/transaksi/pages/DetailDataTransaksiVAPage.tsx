@@ -430,7 +430,7 @@ export default function DetailDataTransaksiVAPage() {
       </div>
 
       {/* Main Container Card dengan background putih (Gambar 1 & Gambar 2) */}
-      <div className="w-full bg-white shadow-lg rounded-md border-t-4 border-t-green-800 p-6">
+      <div className="w-full bg-white shadow-lg rounded-md border-t-2 border-t-green-800 p-6">
         {/* Top Right Action Buttons */}
         <div className="flex flex-wrap justify-end gap-2 mb-6">
           {/* < Kembali ke Daftar (Tampil di semua status) */}

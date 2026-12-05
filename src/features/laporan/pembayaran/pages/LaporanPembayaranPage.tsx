@@ -23,6 +23,7 @@ import { PeriodeAkademikSelect, type PeriodeAkademikSelectRef } from "../../tagi
 import { CollapsibleSection } from "../../tagihan/components/CollapsibleSection";
 import { ValidationModal } from "../../tagihan/components/ValidationModal";
 import { LaporanPembayaranPreview } from "../components/LaporanPembayaranPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanPembayaranHtml,
   type PembayaranRowData,
@@ -134,11 +135,44 @@ export default function LaporanPembayaranPage() {
     if (!validateForm()) return;
     await fetchPembayaranData();
     setShowPreview(true);
-    setTimeout(() => {
-      document.getElementById("pembayaran-preview-section")?.scrollIntoView({
-        behavior: "smooth",
-      });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: PembayaranRowData[]) => {
+    const formattedMetode =
+      metodePembayaran === "-- Semua Metode Pembayaran --"
+        ? ""
+        : metodePembayaran;
+    const formattedChannel =
+      channel === "-- Pilih Channel --" ? "" : channel;
+    const formattedPenerima =
+      penerima === "-- Pilih Penerima --" ? "" : penerima;
+    const formattedStatus =
+      statusPembatalan === "-- Pilih Status Pembatalan --"
+        ? ""
+        : statusPembatalan;
+
+    return generateLaporanPembayaranHtml({
+      useKop,
+      selectedPeriods,
+      metodePembayaran: formattedMetode,
+      channel: formattedChannel,
+      tglAwal,
+      tglAkhir,
+      penerima: formattedPenerima,
+      statusPembatalan: formattedStatus,
+      kelasKuliah,
+      pembayaranData: data,
+      formatRupiah,
+    });
+  };
+
+  // Handler Cetak langsung dari full-screen preview
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(pembayaranData));
   };
 
   // Handler Lihat di Tab Baru & Auto Download
@@ -191,18 +225,7 @@ export default function LaporanPembayaranPage() {
     }
 
     // Default HTML: Buka di tab baru
-    const reportHtml = generateLaporanPembayaranHtml({
-      useKop,
-      selectedPeriods,
-      metodePembayaran: formattedMetode,
-      channel: formattedChannel,
-      tglAwal,
-      tglAkhir,
-      penerima: formattedPenerima,
-      statusPembatalan: formattedStatus,
-      pembayaranData: data,
-      formatRupiah,
-    });
+    const reportHtml = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -213,6 +236,7 @@ export default function LaporanPembayaranPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -221,7 +245,7 @@ export default function LaporanPembayaranPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Periode Pembayaran* (Required) */}
           <FormFieldRow
@@ -421,6 +445,8 @@ export default function LaporanPembayaranPage() {
         isOpen={showValidationModal}
         onClose={() => setShowValidationModal(false)}
       />
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -430,11 +456,13 @@ export default function LaporanPembayaranPage() {
           metodePembayaran={metodePembayaran}
           channel={channel}
           penerima={penerima}
+          kelasKuliah={kelasKuliah}
           selectedFormat={selectedFormat}
           data={pembayaranData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

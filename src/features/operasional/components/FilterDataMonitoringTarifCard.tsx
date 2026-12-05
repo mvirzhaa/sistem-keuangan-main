@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 import { OPERASIONAL_REFERENSI as referensi } from "../constants/operasionalReferensi";
 
 export interface FilterDataMonitoringTarifProps {
@@ -66,14 +65,24 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`border-t-4 border-t-amber-500 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
+      className={`border-t-2 border-t-green-800 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
         {/* Baris 1 */}
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600">Penerima</label>
+          <label className="w-32 font-semibold text-label">Penerima</label>
           <SearchableDropdown
             options={penerimaOptions}
             defaultValue={filters.penerima}
@@ -83,7 +92,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600">Periode Masuk</label>
+          <label className="w-32 font-semibold text-label">Periode Masuk</label>
           <SearchableDropdown
             options={periodeOptions}
             defaultValue={filters.periodeMasuk}
@@ -93,11 +102,10 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         {/* Divider */}
-        <div className="md:col-span-2 border-b border-gray-200"></div>
 
         {/* Baris 2 */}
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600">Unit</label>
+          <label className="w-32 font-semibold text-label">Unit</label>
           <SearchableDropdown
             options={unitOptions}
             defaultValue={filters.unit}
@@ -107,7 +115,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600">Status</label>
+          <label className="w-32 font-semibold text-label">Status</label>
           <SearchableDropdown
             options={statusOptions}
             defaultValue={filters.status}
@@ -117,11 +125,10 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         {/* Divider */}
-        <div className="md:col-span-2 border-b border-gray-200"></div>
 
         {/* Baris 3 */}
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600">Jenis Akun</label>
+          <label className="w-32 font-semibold text-label">Jenis Akun</label>
           <SearchableDropdown
             options={jenisAkunOptions}
             defaultValue={filters.jenisAkun}
@@ -131,7 +138,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600">Frekuensi</label>
+          <label className="w-32 font-semibold text-label">Frekuensi</label>
           <SearchableDropdown
             options={frekuensiOptions}
             defaultValue={filters.frekuensi}
@@ -141,28 +148,16 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         {/* Divider */}
-        <div className="md:col-span-2 border-b border-gray-200"></div>
 
         {/* Baris 4 */}
         <div className="flex items-center">
-          <label className="w-32 font-medium text-amber-600">Kelompok</label>
+          <label className="w-32 font-semibold text-label">Kelompok</label>
           <SearchableDropdown
             options={kelompokOptions}
             defaultValue={filters.kelompok}
             onChange={(value) => handleFilterChange("kelompok", value)}
             className="w-full"
           />
-        </div>
-
-        <div className="flex justify-end items-center">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="bg-amber-500 hover:bg-amber-600 text-white font-medium px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm text-xs"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

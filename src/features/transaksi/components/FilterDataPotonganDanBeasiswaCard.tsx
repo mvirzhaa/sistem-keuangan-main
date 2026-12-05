@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
-import { IoFilter } from "react-icons/io5";
 import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 export interface FilterPotonganDanBeasiswaValues {
@@ -85,14 +84,24 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 text-sm ${className}`}
+      className={`bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-5 text-sm ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Baris 1: Jenis Potongan & Beasiswa */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-36 font-semibold text-label text-sm shrink-0">
             Jenis Potongan
           </label>
           <div className="flex-1">
@@ -107,7 +116,7 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-36 font-semibold text-label text-sm shrink-0">
             Beasiswa
           </label>
           <div className="flex-1">
@@ -123,7 +132,7 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
 
         {/* Baris 2: Penerima & Periode Akademik */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-36 font-semibold text-label text-sm shrink-0">
             Penerima
           </label>
           <div className="flex-1">
@@ -138,7 +147,7 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-36 font-semibold text-label text-sm shrink-0">
             Periode Akademik
           </label>
           <div className="flex-1">
@@ -150,18 +159,6 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
               className="w-full text-sm"
             />
           </div>
-        </div>
-
-        {/* Tombol Simpan Filter: tetap text-xs font-semibold */}
-        <div className="md:col-span-2 flex justify-end">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md flex items-center text-xs font-semibold cursor-pointer shadow-xs transition-colors"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

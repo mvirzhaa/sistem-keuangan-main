@@ -111,7 +111,7 @@ const EditKelompokUktModal: React.FC<EditKelompokUktModalProps> = ({
         <div className="space-y-5 mb-8 mt-2">
           {/* Baris 1: Kelompok UKT */}
           <div className="flex flex-col sm:flex-row sm:items-center">
-            <label className="w-40 font-bold text-[#337ab7] text-sm mb-1 sm:mb-0">
+            <label className="w-40 font-bold text-label text-sm mb-1 sm:mb-0">
               Kelompok UKT
             </label>
             <div className="flex-1 relative" ref={dropdownRef}>
@@ -160,7 +160,7 @@ const EditKelompokUktModal: React.FC<EditKelompokUktModalProps> = ({
 
           {/* Baris 2: Valid? */}
           <div className="flex items-center">
-            <label className="w-40 font-bold text-[#337ab7] text-sm">
+            <label className="w-40 font-bold text-label text-sm">
               Valid?
             </label>
             <div className="flex items-center">

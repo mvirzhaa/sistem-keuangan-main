@@ -93,7 +93,7 @@ const EditJenisBiayaModal: React.FC<EditJenisBiayaModalProps> = ({
     >
       <form onSubmit={handleSave}>
         <div className="flex items-start gap-4 mt-2 mb-8">
-          <label className="w-28 pt-2 text-sm font-bold text-[#337ab7]">
+          <label className="w-28 pt-2 text-sm font-bold text-label">
             Jenis Biaya
           </label>
 

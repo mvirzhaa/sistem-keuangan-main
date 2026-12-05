@@ -1,7 +1,9 @@
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
-import { IoPencil, IoSave, IoCalendarOutline } from "react-icons/io5";
+import { IoPencil, IoSave } from "react-icons/io5";
 import { IoMdRefresh } from "react-icons/io";
+import DatePicker from "../../../components/inputs/DatePicker";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 
 export interface PeriodePembayaranRow {
   id: string;
@@ -109,53 +111,14 @@ interface DateInputCellProps {
 }
 
 const DateInputCell: React.FC<DateInputCellProps> = ({ value, onChange }) => {
-  const pickerRef = useRef<HTMLInputElement>(null);
-
-  const handleOpenPicker = () => {
-    try {
-      pickerRef.current?.showPicker();
-    } catch {
-      pickerRef.current?.focus();
-    }
-  };
-
   return (
-    <div className="relative flex items-center border border-gray-300 rounded bg-white overflow-hidden text-xs h-8 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500">
-      <button
-        type="button"
-        onClick={handleOpenPicker}
-        className="h-full px-2 text-gray-500 bg-gray-50 border-r border-gray-300 hover:bg-gray-100 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-        title="Buka kalender"
-      >
-        <IoCalendarOutline size={15} />
-      </button>
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="dd-mm-yyyy"
-        className="w-full h-full px-2 py-1 text-xs text-gray-800 bg-transparent outline-none font-medium whitespace-nowrap"
-      />
-      <input
-        ref={pickerRef}
-        type="date"
-        value={toIsoDate(value)}
-        onChange={(e) => {
-          if (e.target.value) {
-            onChange(fromIsoDate(e.target.value));
-          }
-        }}
-        style={{
-          position: "fixed",
-          top: "-1000px",
-          left: "-1000px",
-          opacity: 0,
-          pointerEvents: "none",
-        }}
-        tabIndex={-1}
-        aria-hidden="true"
-      />
-    </div>
+    <DatePicker
+      value={toIsoDate(value)}
+      onChange={(iso) => onChange(iso ? fromIsoDate(iso) : "")}
+      placeholder="dd-mm-yyyy"
+      iconPosition="left"
+      className="w-full"
+    />
   );
 };
 
@@ -171,6 +134,7 @@ const PengaturanPeriodePembayaranTable: React.FC<
     tglAwalPembayaran?: string;
     tglAkhirPembayaran?: string;
   }>({});
+  const [pendingSaveId, setPendingSaveId] = useState<string | null>(null);
 
   const handleStartEdit = (item: PeriodePembayaranRow) => {
     setEditingId(item.id);
@@ -181,13 +145,19 @@ const PengaturanPeriodePembayaranTable: React.FC<
   };
 
   const handleSave = (id: string) => {
+    setPendingSaveId(id);
+  };
+
+  const handleConfirmSave = () => {
+    if (!pendingSaveId) return;
     setData((prev) => {
       const next = prev.map((item) =>
-        item.id === id ? { ...item, ...editValues } : item,
+        item.id === pendingSaveId ? { ...item, ...editValues } : item,
       );
       inMemoryPeriodePembayaran = next;
       return next;
     });
+    setPendingSaveId(null);
     setEditingId(null);
     setEditValues({});
   };
@@ -313,7 +283,7 @@ const PengaturanPeriodePembayaranTable: React.FC<
               <button
                 type="button"
                 onClick={() => handleSave(item.id)}
-                className="p-1.5 bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white rounded cursor-pointer transition-colors shadow-xs"
+                className="p-1.5 bg-green-600 hover:bg-green-700 text-white rounded cursor-pointer transition-colors shadow-xs"
                 title="Simpan"
               >
                 <IoSave size={16} />
@@ -321,7 +291,7 @@ const PengaturanPeriodePembayaranTable: React.FC<
               <button
                 type="button"
                 onClick={handleCancel}
-                className="p-1.5 bg-[#f39c12] hover:bg-[#e08e0b] active:bg-[#d68000] text-white rounded cursor-pointer transition-colors shadow-xs"
+                className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors shadow-xs"
                 title="Batal"
               >
                 <IoMdRefresh size={16} />
@@ -344,17 +314,29 @@ const PengaturanPeriodePembayaranTable: React.FC<
   ];
 
   return (
-    <div className="overflow-x-auto text-xs">
-      <ListTable
-        data={filteredData}
-        columns={columns}
-        rowKey={(item) => item.id}
-        headerClassName="text-white whitespace-nowrap"
-        rowClassName={(_, idx) => (idx % 2 === 0 ? "bg-white" : "bg-gray-50")}
-        showFooter={true}
-        emptyMessage="Tidak ada data periode pembayaran"
+    <>
+      <div className="overflow-x-auto text-xs">
+        <ListTable
+          data={filteredData}
+          columns={columns}
+          rowKey={(item) => item.id}
+          headerClassName="text-white whitespace-nowrap"
+          rowClassName={(_, idx) => (idx % 2 === 0 ? "bg-white" : "bg-gray-50")}
+          showFooter={true}
+          emptyMessage="Tidak ada data periode pembayaran"
+        />
+      </div>
+
+      <KonfirmasiModal
+        isOpen={pendingSaveId !== null}
+        onClose={() => setPendingSaveId(null)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
       />
-    </div>
+    </>
   );
 };
 

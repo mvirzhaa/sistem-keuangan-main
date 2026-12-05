@@ -6,6 +6,12 @@ import ComplexTable, {
 import { IoCalendarOutline } from "react-icons/io5";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { ValidationModal } from "../../laporan/tagihan/components/ValidationModal";
+import {
+  formatCurrencyID,
+  formatLiveCurrencyWithDecimal,
+  parseCurrencyInput,
+  placeCaretBeforeDecimal,
+} from "../../../common/helpers/currencyInput";
 
 export interface BayarTagihanPayload {
   items: Array<{
@@ -28,17 +34,7 @@ interface TagihanTableProps {
   onBayarTagihan?: (payload: BayarTagihanPayload) => Promise<void> | void;
 }
 
-const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat("id-ID", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
-};
-
-const parseNumericInput = (raw: string): number => {
-  const digits = raw.replace(/[^\d]/g, "");
-  return digits ? Number(digits) : 0;
-};
+const formatCurrency = formatCurrencyID;
 
 const getRowId = (row: any, index: number): string =>
   String(row?.id ?? row?.kodeTagihan ?? index);
@@ -56,7 +52,9 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
     useState<string>("2026 Ganjil");
   const [metodePembayaran, setMetodePembayaran] =
     useState<string>("Kasir BASK UIKA");
-  const [tanggalBayar, setTanggalBayar] = useState<string>("13-10-2026");
+  const [tanggalBayar, setTanggalBayar] = useState<string>(
+    new Date().toISOString().split("T")[0],
+  );
   const [channel, setChannel] = useState<string>("Kasir BASK UIKA");
   const [mataUang, setMataUang] = useState<string>("IDR");
 
@@ -66,7 +64,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
   const tableData = useMemo(() => (Array.isArray(data) ? data : []), [data]);
   const isEmpty = tableData.length === 0;
 
-  // Reset pilihan ketika daftar tagihan berubah (inquiry baru / setelah bayar)
+  // Reset pilihan & kosongkan input nominal bayar ketika daftar tagihan berubah
   useEffect(() => {
     setSelectedRowIds([]);
     setNominalInputs({});
@@ -82,7 +80,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         const maxBayar = Math.max(0, Number(row.subTotal) || 0);
         const inputStr = nominalInputs[rowId];
         const parsed =
-          inputStr !== undefined ? parseNumericInput(inputStr) : maxBayar;
+          inputStr !== undefined ? parseCurrencyInput(inputStr) : maxBayar;
         const clamped = Math.min(maxBayar, Math.max(0, parsed));
         if (clamped <= 0) return null;
         return {
@@ -125,7 +123,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         return next;
       });
     } else {
-      const defaultVal = String(Math.max(0, Number(row.subTotal) || 0));
+      const defaultVal = formatCurrency(Math.max(0, Number(row.subTotal) || 0));
       setSelectedRowIds((prev) => [...prev, rowId]);
       setNominalInputs((prev) => ({
         ...prev,
@@ -146,28 +144,51 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
     tableData.forEach((row, index) => {
       const rowId = getRowId(row, index);
       nextIds.push(rowId);
-      nextInputs[rowId] = String(Math.max(0, Number(row.subTotal) || 0));
+      nextInputs[rowId] = formatCurrency(Math.max(0, Number(row.subTotal) || 0));
     });
     setSelectedRowIds(nextIds);
     setNominalInputs(nextInputs);
   };
 
-  const handleNominalInputChange = (row: any, index: number, value: string) => {
+  const handleNominalInputChange = (
+    row: any,
+    index: number,
+    value: string,
+    inputEl: HTMLInputElement,
+  ) => {
     const rowId = getRowId(row, index);
     const maxBayar = Math.max(0, Number(row.subTotal) || 0);
-    const rawDigits = value.replace(/[^\d]/g, "");
-    const numericVal = rawDigits ? Math.min(maxBayar, Number(rawDigits)) : 0;
+    const prevFormatted = nominalInputs[rowId] ?? "";
+    const { formatted, numeric } = formatLiveCurrencyWithDecimal(
+      value,
+      prevFormatted,
+      { max: maxBayar, allowEmpty: true },
+    );
 
     setNominalInputs((prev) => ({
       ...prev,
-      [rowId]: rawDigits ? String(numericVal) : "",
+      [rowId]: formatted,
     }));
 
-    if (numericVal > 0 && !selectedRowIds.includes(rowId)) {
+    placeCaretBeforeDecimal(inputEl, formatted);
+
+    if (numeric > 0 && !selectedRowIds.includes(rowId)) {
       setSelectedRowIds((prev) => [...prev, rowId]);
-    } else if (numericVal === 0 && selectedRowIds.includes(rowId)) {
+    } else if (numeric === 0 && selectedRowIds.includes(rowId)) {
       setSelectedRowIds((prev) => prev.filter((id) => id !== rowId));
     }
+  };
+
+  const handleNominalInputBlur = (row: any, index: number) => {
+    const rowId = getRowId(row, index);
+    const raw = nominalInputs[rowId];
+    if (raw === undefined || raw.trim() === "") return;
+    const maxBayar = Math.max(0, Number(row.subTotal) || 0);
+    const clamped = Math.min(maxBayar, Math.max(0, parseCurrencyInput(raw)));
+    setNominalInputs((prev) => ({
+      ...prev,
+      [rowId]: clamped > 0 ? formatCurrency(clamped) : "",
+    }));
   };
 
   const handleClickBayar = () => {
@@ -209,7 +230,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
       id: "kodeTagihan",
       header: "Kode Tagihan",
       accessor: (row) => (
-        <span className="text-[#10ac84] font-semibold hover:underline cursor-pointer">
+        <span className="text-green-800 font-semibold hover:underline cursor-pointer">
           {row.kodeTagihan}
         </span>
       ),
@@ -270,10 +291,17 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         return (
           <input
             type="text"
+            inputMode="numeric"
             value={nominalInputs[rowId] ?? ""}
-            onChange={(e) => handleNominalInputChange(row, index, e.target.value)}
+            onChange={(e) =>
+              handleNominalInputChange(row, index, e.target.value, e.currentTarget)
+            }
+            onFocus={(e) =>
+              placeCaretBeforeDecimal(e.currentTarget, nominalInputs[rowId] ?? "")
+            }
+            onBlur={() => handleNominalInputBlur(row, index)}
             className="w-full border border-gray-300 rounded px-2 py-1 text-right text-xs focus:outline-none focus:border-blue-500"
-            placeholder="0"
+            placeholder="0,00"
           />
         );
       },
@@ -341,7 +369,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         {/* Kolom 1: Periode & Metode */}
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-blue-800 mb-1">
+            <label className="block text-xs font-semibold text-label mb-1">
               Periode Pembayaran
             </label>
             <select
@@ -356,7 +384,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-blue-800 mb-1">
+            <label className="block text-xs font-semibold text-label mb-1">
               Metode Pembayaran
             </label>
             <select
@@ -376,22 +404,25 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         {/* Kolom 2: Tanggal & Channel */}
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-blue-800 mb-1">
+            <label className="block text-xs font-semibold text-label mb-1">
               Tanggal Bayar <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <input
-                type="text"
+                type="date"
                 value={tanggalBayar}
                 onChange={(e) => setTanggalBayar(e.target.value)}
-                className="w-full border border-gray-300 rounded pl-8 pr-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none focus:border-blue-500"
+                onClick={(e) =>
+                  (e.currentTarget as HTMLInputElement).showPicker?.()
+                }
+                className="w-full border border-gray-300 rounded pl-8 pr-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
               />
-              <IoCalendarOutline className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm" />
+              <IoCalendarOutline className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm pointer-events-none" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-blue-800 mb-1">
+            <label className="block text-xs font-semibold text-label mb-1">
               Channel <span className="text-red-500">*</span>
             </label>
             <select
@@ -400,7 +431,6 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
               className="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none focus:border-blue-500"
             >
               <option value="Kasir BASK UIKA">Kasir BASK UIKA</option>
-              <option value="Virtual Account">Virtual Account</option>
             </select>
           </div>
         </div>
@@ -409,7 +439,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         <div className="space-y-3">
           <div className="flex space-x-3 items-end">
             <div className="w-1/3">
-              <label className="block text-xs font-semibold text-blue-800 mb-1">
+              <label className="block text-xs font-semibold text-label mb-1">
                 Mata Uang
               </label>
               <select
@@ -422,20 +452,33 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
             </div>
 
             <div className="w-2/3">
-              <label className="block text-xs font-semibold text-gray-800 mb-1 text-right">
+              <label className="block text-xs font-semibold text-label mb-1 text-right">
                 Total Bayar <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
+                inputMode="numeric"
                 value={totalBayarInput}
-                onChange={(e) => setTotalBayarInput(e.target.value)}
+                onChange={(e) => {
+                  const { formatted } = formatLiveCurrencyWithDecimal(
+                    e.target.value,
+                    totalBayarInput,
+                    { allowEmpty: false },
+                  );
+                  setTotalBayarInput(formatted);
+                  placeCaretBeforeDecimal(e.currentTarget, formatted);
+                }}
+                onFocus={(e) =>
+                  placeCaretBeforeDecimal(e.currentTarget, totalBayarInput)
+                }
+                onBlur={() => setTotalBayarInput(formatCurrency(parsedTotalBayar))}
                 className="w-full border border-gray-300 rounded px-3 py-1.5 text-right text-xs text-gray-700 bg-white focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-800 mb-1 text-right">
+            <label className="block text-xs font-semibold text-label mb-1 text-right">
               Saldo Pembayaran
             </label>
             <input
@@ -469,7 +512,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         columns={columns}
         data={tableData}
         className="border-collapse"
-        headerClassName="text-xs bg-[#004e82] text-white font-semibold py-2.5"
+        headerClassName="text-xs bg-navy text-white font-semibold py-2.5"
         rowClassName="text-xs"
         emptyMessage={
           loading ? "Memuat data tagihan..." : "Tidak ada data tagihan"

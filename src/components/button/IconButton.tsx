@@ -27,18 +27,20 @@ const IconButton: React.FC<IconButtonProps> = ({
 }) => {
   // Map variants to Tailwind classes
   const colorMap: Record<ColorVariant, string> = {
-    primary: "bg-blue-800 hover:bg-blue-700",
-    secondary: "bg-gray-500 hover:bg-gray-400",
-    success: "bg-green-600 hover:bg-green-500",
-    warning: "bg-[#E08E0B] hover:bg-[#E08E0B]/80",
-    danger: "bg-[#F4543C] hover:bg-[#F4543C]/80",
-    info: "bg-[#00c0ef] hover:bg-[#00acd6]",
-    light: "bg-gray-200 hover:bg-gray-100 text-gray-800",
-    dark: "bg-gray-800 hover:bg-gray-700",
+    primary: "bg-blue-700 hover:bg-blue-800",
+    secondary: "bg-gray-500 hover:bg-gray-600",
+    success: "bg-green-600 hover:bg-green-700",
+    warning: "bg-amber-500 hover:bg-amber-600",
+    danger: "bg-red-500 hover:bg-red-600",
+    info: "bg-cyan-500 hover:bg-cyan-600",
+    light: "bg-gray-200 hover:bg-gray-300 text-gray-800",
+    dark: "bg-gray-800 hover:bg-gray-900",
   };
 
-  const baseClasses =
-    "h-[34px] flex items-center justify-center text-white text-sm rounded transition-colors cursor-pointer";
+  const hasCustomRounded = /\brounded(?:-[^\s]+)?\b/.test(className);
+  const baseClasses = `h-[34px] flex items-center justify-center text-white text-sm ${
+    hasCustomRounded ? "" : "rounded"
+  } transition-colors cursor-pointer shrink-0`;
   const sizeClasses = text ? "px-3" : "w-[34px] p-0";
   const colorClasses = colorMap[variant];
   const disabledClasses = disabled ? "opacity-50 cursor-not-allowed" : "";

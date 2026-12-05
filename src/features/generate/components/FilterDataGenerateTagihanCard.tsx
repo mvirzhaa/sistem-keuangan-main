@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
-import { IoFilter } from "react-icons/io5";
 import { GENERATE_REFERENSI } from "../constants/generateReferensi";
 
 interface FilterDataGenerateTagihanProps {
@@ -59,14 +58,24 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`border-t-4 border-t-amber-500 bg-white rounded-md shadow-md p-5 text-xs ${className}`}
+      className={`border-t-2 border-t-green-800 bg-white rounded-md shadow-md p-5 text-xs ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Baris 1 */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Frekuensi
           </label>
           <Dropdown
@@ -79,7 +88,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Periode Tagihan
           </label>
           <Dropdown
@@ -92,11 +101,10 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
         </div>
 
         {/* Divider */}
-        <div className="md:col-span-2 border-b border-gray-100 my-1"></div>
 
         {/* Baris 2 */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Periode Masuk
           </label>
           <Dropdown
@@ -109,7 +117,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Gelombang
           </label>
           <Dropdown
@@ -123,7 +131,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
 
         {/* Baris 3 */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Jalur Pendaftaran
           </label>
           <Dropdown
@@ -136,7 +144,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Sistem Kuliah
           </label>
           <Dropdown
@@ -150,7 +158,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
 
         {/* Baris 4 */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Unit Kerja
           </label>
           <Dropdown
@@ -160,17 +168,6 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
             onChange={(value) => handleFilterChange("unitKerja", value)}
             className="w-full"
           />
-        </div>
-
-        <div className="flex justify-end items-center">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="bg-amber-500 text-white px-4 py-2 rounded-md flex items-center hover:bg-amber-600 transition-colors shadow-sm font-medium cursor-pointer"
-          >
-            <IoFilter className="mr-2" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

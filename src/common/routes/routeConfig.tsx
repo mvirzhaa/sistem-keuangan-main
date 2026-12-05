@@ -466,15 +466,6 @@ export const routeConfig: RouteObject[] = [
     ),
   },
   {
-    path: ROUTES.REFERENSI.POTONGAN.ATURAN_POTONGAN,
-    element: withSuspense(
-      lazy(
-        () =>
-          import("../../features/referensi/potongan/pages/AturanPotonganPage"),
-      ),
-    ),
-  },
-  {
     path: ROUTES.REFERENSI.PELENGKAP.ATURAN_AKADEMIK,
     element: withSuspense(
       lazy(

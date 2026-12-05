@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 import { OPERASIONAL_REFERENSI as referensi } from "../constants/operasionalReferensi";
 
 export interface FilterData {
@@ -72,15 +71,25 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleApplyFilter = useRef(JSON.stringify(internalFilters));
+  useEffect(() => {
+    const next = JSON.stringify(internalFilters);
+    if (next === lastApplied_handleApplyFilter.current) return;
+    lastApplied_handleApplyFilter.current = next;
+    handleApplyFilter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [internalFilters]);
+
   return (
     <div
-      className={`border-t-4 border-t-amber-500 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
+      className={`border-t-2 border-t-green-800 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Kolom Kiri */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="w-32 font-medium text-amber-600">Penerima</label>
+            <label className="w-32 font-semibold text-label">Penerima</label>
             <SearchableDropdown
               options={penerimaOptions}
               value={internalFilters.penerima}
@@ -91,7 +100,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="w-32 font-medium text-amber-600">Gelombang</label>
+            <label className="w-32 font-semibold text-label">Gelombang</label>
             <SearchableDropdown
               options={gelombangOptions}
               value={internalFilters.gelombang}
@@ -102,7 +111,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="w-32 font-medium text-amber-600">Sistem Kuliah</label>
+            <label className="w-32 font-semibold text-label">Sistem Kuliah</label>
             <SearchableDropdown
               options={sistemOptions}
               value={internalFilters.sistemKuliah}
@@ -116,7 +125,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
         {/* Kolom Kanan */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="w-32 font-medium text-amber-600">Periode Masuk</label>
+            <label className="w-32 font-semibold text-label">Periode Masuk</label>
             <SearchableDropdown
               options={periodeOptions}
               value={internalFilters.periodeMasuk}
@@ -127,7 +136,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="w-32 font-medium text-amber-600">
+            <label className="w-32 font-semibold text-label">
               Jalur Pendaftaran
             </label>
             <SearchableDropdown
@@ -140,7 +149,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="w-32 font-medium text-amber-600">Program Studi</label>
+            <label className="w-32 font-semibold text-label">Program Studi</label>
             <SearchableDropdown
               options={programOptions}
               value={internalFilters.programStudi}
@@ -149,18 +158,6 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
               className="w-72 sm:w-96"
             />
           </div>
-        </div>
-
-        {/* Tombol Simpan Filter */}
-        <div className="md:col-span-2 flex justify-end items-center pt-2">
-          <button
-            type="button"
-            onClick={handleApplyFilter}
-            className="bg-amber-500 hover:bg-amber-600 text-white font-medium px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm text-xs"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

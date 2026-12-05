@@ -1,3 +1,9 @@
+import {
+  COMMON_REPORT_HTML_CSS,
+  PRINT_ICON_SVG,
+  getLogoAbsoluteUrl,
+} from "./reportPrintHelper";
+
 export interface PerwalianRowData {
   no: number;
   nim: string;
@@ -26,6 +32,8 @@ export interface GenerateTagihanPerwalianHtmlParams {
   statusSemester: string;
   statusTagihan: string;
   jenisTagihan: string;
+  tahunTagihan?: string;
+  bulanTagihan?: string;
   tampilkanKontak?: boolean;
   tampilkanDenda?: string;
   reportData: PerwalianRowData[];
@@ -39,178 +47,188 @@ export function generateTagihanPerwalianHtml(
     useKop,
     periodePerwalian,
     selectedProdi,
-    angkatan,
     statusSemester,
-    statusTagihan,
     jenisTagihan,
+    tahunTagihan,
+    bulanTagihan,
     reportData,
     formatRupiah,
   } = params;
 
-  const totalNominal = reportData.reduce((acc, curr) => acc + curr.nominalTagihan, 0);
-  const totalDenda = reportData.reduce((acc, curr) => acc + curr.denda, 0);
-  const totalPotongan = reportData.reduce((acc, curr) => acc + curr.potongan, 0);
-  const totalTagihan = reportData.reduce((acc, curr) => acc + curr.totalTagihan, 0);
-  const totalBayar = reportData.reduce((acc, curr) => acc + curr.totalBayar, 0);
-  const totalSisa = reportData.reduce(
-    (acc, curr) => acc + curr.sisaTagihan,
+  const barTitle = "Laporan Daftar Tagihan Perwalian";
+  const periodeLabel = periodePerwalian || "Semua Periode";
+  const statusSmtLabel = statusSemester || "Semua Status";
+  const jenisLabel = jenisTagihan || "Semua Jenis Tagihan";
+  const tahunLabel =
+    !tahunTagihan || tahunTagihan.startsWith("--") ? "-" : tahunTagihan;
+  const bulanLabel =
+    !bulanTagihan || bulanTagihan.startsWith("--") ? "-" : bulanTagihan;
+  const unitLabel = selectedProdi || "Universitas Ibn Khaldun";
+
+  const totalNominal = reportData.reduce(
+    (acc, curr) => acc + curr.nominalTagihan,
     0,
   );
+  const totalDenda = reportData.reduce((acc, curr) => acc + curr.denda, 0);
+  const totalPotongan = reportData.reduce(
+    (acc, curr) => acc + curr.potongan,
+    0,
+  );
+  const totalTagihan = reportData.reduce(
+    (acc, curr) => acc + curr.totalTagihan,
+    0,
+  );
+  const totalBayar = reportData.reduce((acc, curr) => acc + curr.totalBayar, 0);
+  const totalSisa = reportData.reduce((acc, curr) => acc + curr.sisaTagihan, 0);
+  const logoUrl = getLogoAbsoluteUrl();
 
   return `
     <!DOCTYPE html>
     <html lang="id">
     <head>
       <meta charset="UTF-8">
-      <title>Laporan Perwalian Tagihan - Universitas Ibn Khaldun Bogor</title>
-      <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; color: #252a38; }
-        .header { margin-bottom: 20px; }
-        .header-content { display: flex; align-items: center; justify-content: center; gap: 20px; }
-        .header-logo { width: 75px; height: 75px; object-fit: contain; }
-        .header-text { text-align: center; }
-        .header-text h2 { margin: 0; font-size: 20px; font-weight: bold; color: #111827; letter-spacing: 0.5px; }
-        .header-text p { margin: 2px 0; font-size: 12px; color: #374151; }
-        .header-line { border-bottom: 3px double #111827; margin-top: 10px; }
-        .report-title { text-align: center; margin: 15px 0 20px 0; }
-        .report-title h3 { margin: 0; font-size: 15px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #111827; }
-        .info-table { width: 100%; margin-bottom: 20px; font-size: 13px; }
-        .info-table td { padding: 4px 8px; }
-        .info-table td.label { font-weight: bold; width: 180px; color: #1e3a8a; }
-        table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
-        table.data-table th, table.data-table td { border: 1px solid #d1d5db; padding: 7px 8px; text-align: left; }
-        table.data-table th { background-color: #1e3a8a; color: white; font-weight: 600; text-align: center; font-size: 11px; }
-        table.data-table tr:nth-child(even) { background-color: #f9fafb; }
-        table.data-table tfoot tr { background-color: #f3f4f6; font-weight: bold; }
-        .text-right { text-align: right; }
-        .text-center { text-align: center; }
-        .font-mono { font-family: monospace; }
-        .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
-        .badge-lunas { background: #d1fae5; color: #065f46; }
-        .badge-belum { background: #fee2e2; color: #991b1b; }
-        .footer { margin-top: 40px; text-align: right; font-size: 12px; color: #6b7280; }
-        @media print {
-          .no-print { display: none; }
-        }
-      </style>
+      <title>${barTitle}</title>
+      <style>${COMMON_REPORT_HTML_CSS}</style>
     </head>
     <body>
-      <div class="no-print" style="margin-bottom: 20px; text-align: right;">
-        <button onclick="window.print()" style="padding: 8px 16px; background: #1e3a8a; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
-          Cetak Laporan
-        </button>
+      <div class="top-bar no-print">
+        <h1 class="top-bar-title">${barTitle}</h1>
+        <div class="top-bar-actions">
+          <button type="button" class="btn-print" onclick="window.print()">
+            ${PRINT_ICON_SVG}
+            <span>Cetak</span>
+          </button>
+        </div>
       </div>
-      ${
-        useKop
-          ? `
-        <div class="header">
-          <div class="header-content">
-            <img src="/images/logo-uika.png" alt="Logo UIKA" class="header-logo" />
-            <div class="header-text">
+
+      <div class="sheet">
+        ${
+          useKop
+            ? `
+          <div class="kop-header">
+            <div class="kop-logo-wrap">
+              <img src="${logoUrl}" alt="Logo UIKA" class="kop-logo" />
+            </div>
+            <div class="kop-text">
               <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
               <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
-              <p>Website : uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+              <p>Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
             </div>
+            <div></div>
           </div>
-          <div class="header-line"></div>
-        </div>
-      `
-          : ""
-      }
-      <div class="report-title">
-        <h3>LAPORAN PERWALIAN TAGIHAN ${periodePerwalian ? `PERIODE ${periodePerwalian.toUpperCase()}` : ""}</h3>
-      </div>
+          <div class="double-line"></div>
+        `
+            : ""
+        }
 
-      <table class="info-table">
-        <tr>
-          <td class="label">Periode Perwalian:</td>
-          <td>${periodePerwalian || "Semua Periode"}</td>
-          <td class="label">Program Studi:</td>
-          <td>${selectedProdi || "Universitas Ibn Khaldun"}</td>
-        </tr>
-        <tr>
-          <td class="label">Angkatan:</td>
-          <td>${angkatan || "Semua Angkatan"}</td>
-          <td class="label">Status Semester:</td>
-          <td>${statusSemester || "Semua Status"}</td>
-        </tr>
-        <tr>
-          <td class="label">Status Tagihan:</td>
-          <td>${statusTagihan || "Semua Status"}</td>
-          <td class="label">Jenis Tagihan:</td>
-          <td>${jenisTagihan || "Semua Jenis Tagihan"}</td>
-        </tr>
-      </table>
+        ${
+          reportData.length === 0
+            ? `<div class="empty-banner">Tidak ada data yang ditemukan</div>`
+            : ""
+        }
 
-      <table class="data-table">
-        <thead>
+        <div class="report-title">LAPORAN DAFTAR TAGIHAN PERWALIAN</div>
+        <div class="double-line"></div>
+
+        <table class="info-grid">
           <tr>
-            <th width="35">No.</th>
-            <th>NIM</th>
-            <th>Nama</th>
-            <th>Program Studi</th>
-            <th>Periode / Semester</th>
-            <th class="text-center">Status Semester</th>
-            <th class="text-center">SKS</th>
-            <th>Jenis Tagihan</th>
-            <th>ID Tagihan</th>
-            <th>Bulan Tagihan</th>
-            <th class="text-right">Nominal Tagihan</th>
-            <th class="text-right">Denda</th>
-            <th class="text-right">Potongan</th>
-            <th class="text-right">Total Tagihan</th>
-            <th class="text-right">Total Bayar</th>
-            <th class="text-right">Sisa Tagihan</th>
-            <th class="text-center">Status</th>
+            <td class="info-label">Periode</td>
+            <td class="info-colon">:</td>
+            <td class="info-val" style="width: 38%;">${periodeLabel}</td>
+            <td class="info-label">Unit Kerja</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${unitLabel}</td>
           </tr>
-        </thead>
-        <tbody>
-          ${reportData
-            .map(
-              (row) => `
+          <tr>
+            <td class="info-label">Status Semester</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${statusSmtLabel}</td>
+            <td class="info-label">Jenis Tagihan</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${jenisLabel}</td>
+          </tr>
+          <tr>
+            <td class="info-label">Tahun</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${tahunLabel}</td>
+            <td class="info-label">Bulan</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${bulanLabel}</td>
+          </tr>
+        </table>
+
+        <table class="data-table">
+          <thead>
             <tr>
-              <td class="text-center">${row.no}</td>
-              <td class="text-center font-mono">${row.nim}</td>
-              <td><b>${row.nama}</b></td>
-              <td>${row.prodi}</td>
-              <td class="text-center">${row.periodeSemester}</td>
-              <td class="text-center">${row.statusSemester}</td>
-              <td class="text-center font-mono">${row.sks}</td>
-              <td>${row.jenisTagihan}</td>
-              <td class="text-center font-mono">${row.idTagihan}</td>
-              <td class="text-center">${row.bulanTagihan}</td>
-              <td class="text-right font-mono">${formatRupiah(row.nominalTagihan)}</td>
-              <td class="text-right font-mono">${formatRupiah(row.denda)}</td>
-              <td class="text-right font-mono">${formatRupiah(row.potongan)}</td>
-              <td class="text-right font-mono font-semibold">${formatRupiah(row.totalTagihan)}</td>
-              <td class="text-right font-mono text-emerald-700">${formatRupiah(row.totalBayar)}</td>
-              <td class="text-right font-mono font-bold text-rose-700">${formatRupiah(row.sisaTagihan)}</td>
-              <td class="text-center">
-                <span class="badge ${row.status === "Lunas" ? "badge-lunas" : "badge-belum"}">
-                  ${row.status}
-                </span>
-              </td>
+              <th>No.</th>
+              <th>NIM</th>
+              <th>Nama</th>
+              <th>Program Studi</th>
+              <th>Periode / Semester</th>
+              <th>Status Semester</th>
+              <th>SKS</th>
+              <th>Jenis Tagihan</th>
+              <th>ID Tagihan</th>
+              <th>Bulan Tagihan</th>
+              <th>Nominal Tagihan</th>
+              <th>Denda</th>
+              <th>Potongan</th>
+              <th>Total Tagihan</th>
+              <th>Total Bayar</th>
+              <th>Sisa Tagihan</th>
+              <th>Status</th>
             </tr>
-          `,
-            )
-            .join("")}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="10" class="text-center"><b>TOTAL</b></td>
-            <td class="text-right"><b>${formatRupiah(totalNominal)}</b></td>
-            <td class="text-right"><b>${formatRupiah(totalDenda)}</b></td>
-            <td class="text-right"><b>${formatRupiah(totalPotongan)}</b></td>
-            <td class="text-right"><b>${formatRupiah(totalTagihan)}</b></td>
-            <td class="text-right text-emerald-700"><b>${formatRupiah(totalBayar)}</b></td>
-            <td class="text-right text-rose-700"><b>${formatRupiah(totalSisa)}</b></td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <div class="footer">
-        <p>Dicetak otomatis oleh Sistem Informasi Keuangan UIKA pada ${new Date().toLocaleString("id-ID")}</p>
+          </thead>
+          <tbody>
+            ${
+              reportData.length === 0
+                ? `<tr><td colspan="17" class="text-center font-bold">Data Tagihan Mahasiswa tidak ditemukan</td></tr>`
+                : reportData
+                    .map(
+                      (row) => `
+              <tr>
+                <td class="text-center">${row.no}</td>
+                <td class="text-center" style="white-space: nowrap;">${row.nim}</td>
+                <td>${row.nama}</td>
+                <td>${row.prodi}</td>
+                <td class="text-center">${row.periodeSemester}</td>
+                <td class="text-center">${row.statusSemester}</td>
+                <td class="text-center">${row.sks}</td>
+                <td>${row.jenisTagihan}</td>
+                <td class="text-center" style="white-space: nowrap;">${row.idTagihan}</td>
+                <td class="text-center">${row.bulanTagihan}</td>
+                <td class="text-right" style="white-space: nowrap;">${formatRupiah(row.nominalTagihan)}</td>
+                <td class="text-right" style="white-space: nowrap;">${formatRupiah(row.denda)}</td>
+                <td class="text-right" style="white-space: nowrap;">${formatRupiah(row.potongan)}</td>
+                <td class="text-right" style="white-space: nowrap;">${formatRupiah(row.totalTagihan)}</td>
+                <td class="text-right" style="white-space: nowrap;">${formatRupiah(row.totalBayar)}</td>
+                <td class="text-right" style="white-space: nowrap;">${formatRupiah(row.sisaTagihan)}</td>
+                <td class="text-center">${row.status}</td>
+              </tr>
+            `,
+                    )
+                    .join("")
+            }
+          </tbody>
+          ${
+            reportData.length > 0
+              ? `
+          <tfoot>
+            <tr>
+              <td colspan="10" class="text-center">TOTAL</td>
+              <td class="text-right" style="white-space: nowrap;">${formatRupiah(totalNominal)}</td>
+              <td class="text-right" style="white-space: nowrap;">${formatRupiah(totalDenda)}</td>
+              <td class="text-right" style="white-space: nowrap;">${formatRupiah(totalPotongan)}</td>
+              <td class="text-right" style="white-space: nowrap;">${formatRupiah(totalTagihan)}</td>
+              <td class="text-right" style="white-space: nowrap;">${formatRupiah(totalBayar)}</td>
+              <td class="text-right" style="white-space: nowrap;">${formatRupiah(totalSisa)}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+          `
+              : ""
+          }
+        </table>
       </div>
     </body>
     </html>

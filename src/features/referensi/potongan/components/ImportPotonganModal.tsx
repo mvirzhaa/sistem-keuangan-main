@@ -73,7 +73,7 @@ const ImportPotonganModal: React.FC<ImportPotonganModalProps> = ({
       <form onSubmit={handleSubmit}>
         {/* File Upload Row */}
         <div className="flex flex-col sm:flex-row sm:items-start mb-6">
-          <label className="w-32 text-sm font-semibold text-[#4e73df] mb-1 sm:mb-0 shrink-0 pt-1.5">
+          <label className="w-32 text-sm font-semibold text-label mb-1 sm:mb-0 shrink-0 pt-1.5">
             File Upload
           </label>
           <div className="flex-1">

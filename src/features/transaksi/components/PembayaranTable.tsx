@@ -1,6 +1,26 @@
 import React, { useState } from "react";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
-import { IoEye, IoPrintOutline, IoCheckmark, IoClose } from "react-icons/io5";
+import {
+  IoEye,
+  IoPrintOutline,
+  IoCheckmark,
+  IoClose,
+  IoTrash,
+} from "react-icons/io5";
+
+export const isOfflinePembayaranChannel = (
+  channel?: string,
+  metodePembayaran?: string,
+): boolean => {
+  const ch = (channel || "").toLowerCase();
+  const metode = (metodePembayaran || "").toLowerCase();
+  return (
+    ch.includes("amanah ummah") ||
+    ch.includes("kasir bask") ||
+    metode.includes("amanah ummah") ||
+    metode.includes("kasir bask")
+  );
+};
 
 export interface PembayaranData {
   id: string;
@@ -87,7 +107,20 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({
       header: "Online?",
       sortable: true,
       className: "text-center",
-      render: (item) => <div className="flex justify-center">{item.online ? <IoCheckmark className="text-green-500" size={18} /> : <IoClose className="text-red-500" size={18} />}</div>,
+      render: (item) => {
+        const isOnline =
+          Boolean(item.online) &&
+          !isOfflinePembayaranChannel(item.channel, item.metodePembayaran);
+        return (
+          <div className="flex justify-center">
+            {isOnline ? (
+              <IoCheckmark className="text-green-600" size={18} />
+            ) : (
+              <IoClose className="text-red-500" size={18} />
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "tanggal",
@@ -107,49 +140,62 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({
       header: "Batal?",
       sortable: true,
       className: "text-center",
-      render: (item) => <div className="flex justify-center">{item.batal ? <IoClose className="text-red-500" size={18} /> : ""}</div>,
+      render: (item) => (
+        <div className="flex justify-center">
+          {item.batal ? (
+            <IoCheckmark className="text-green-600" size={18} />
+          ) : (
+            <IoClose className="text-red-500" size={18} />
+          )}
+        </div>
+      ),
     },
     {
       key: "actions",
       header: "Aksi",
-      render: (item) => (
-        <div className="flex justify-center space-x-1">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onView && onView(item);
-            }}
-            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600 cursor-pointer"
-            title="Lihat detail"
-          >
-            <IoEye />
-          </button>
-
-          {item.channel === "BPRS Amanah Ummah" && !item.batal && (
+      render: (item) => {
+        const isOffline =
+          !item.online ||
+          isOfflinePembayaranChannel(item.channel, item.metodePembayaran);
+        return (
+          <div className="flex justify-center space-x-1">
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                onCancelPayment && onCancelPayment(item);
+                onView && onView(item);
               }}
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
-              title="Batalkan Pembayaran"
+              className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600 cursor-pointer"
+              title="Lihat detail"
             >
-              <IoClose />
+              <IoEye />
             </button>
-          )}
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onPrint && onPrint(item);
-            }}
-            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
-            title="Cetak kuitansi"
-          >
-            <IoPrintOutline />
-          </button>
-        </div>
-      ),
+            {isOffline && !item.batal && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCancelPayment && onCancelPayment(item);
+                }}
+                className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+                title="Batalkan Pembayaran"
+              >
+                <IoTrash />
+              </button>
+            )}
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onPrint && onPrint(item);
+              }}
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+              title="Cetak kuitansi"
+            >
+              <IoPrintOutline />
+            </button>
+          </div>
+        );
+      },
       className: "text-center",
       width: "130px",
     },
@@ -165,7 +211,7 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({
         initialSortDirection="asc"
         pageSize={10}
         pageSizeOptions={[10, 25, 50, 100]}
-        selectable={true}
+        selectable={false}
         onSelectionChange={handleSelectionChange}
         className="w-full text-xs bg-white"
         headerClassName="text-xs"

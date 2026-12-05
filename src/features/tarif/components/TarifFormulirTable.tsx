@@ -1,7 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
-import { IoSave, IoCalendarOutline } from "react-icons/io5";
+import { IoSave, IoCalendarOutline, IoPencil, IoTrash } from "react-icons/io5";
 import { IoMdRefresh } from "react-icons/io";
+import {
+  formatCurrencyID,
+  formatLiveCurrencyWithDecimal,
+  parseCurrencyInput,
+  placeCaretBeforeDecimal,
+} from "../../../common/helpers/currencyInput";
 
 export interface TarifFormulir {
   id: string;
@@ -18,32 +24,85 @@ export interface TarifFormulir {
 interface TarifFormulirTableProps {
   data: TarifFormulir[];
   isAdding?: boolean;
+  editingId?: string | null;
   onSaveNewRow?: (newItem: TarifFormulir) => void;
   onCancelNewRow?: () => void;
+  onStartEdit?: (item: TarifFormulir) => void;
+  onSaveEdit?: (updatedItem: TarifFormulir) => void;
+  onCancelEdit?: () => void;
+  onDelete?: (item: TarifFormulir) => void;
   loading?: boolean;
   className?: string;
 }
 
+const JENIS_AKUN_OPTIONS = [
+  "Formulir",
+  "Formulir S1 Reguler",
+  "Formulir S1 Mandiri",
+  "Formulir S1 Kelas Karyawan",
+  "Formulir Pascasarjana (S2)",
+  "Formulir Beasiswa Prestasi",
+];
+
+const JENIS_PROGRAM_OPTIONS = [
+  "1 Pilihan",
+  "2 Pilihan",
+  "3 Pilihan",
+  "Sarjana (S1)",
+  "Magister (S2)",
+  "Diploma (D3)",
+  "Doktor (S3)",
+  "Profesi",
+];
+
+const EMPTY_ROW = {
+  jenisAkun: "Formulir",
+  jenisProgram: "",
+  nominalTarif: "",
+  tanggalAkhir: "",
+};
+
 const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
   data = [],
   isAdding = false,
+  editingId = null,
   onSaveNewRow,
   onCancelNewRow,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDelete,
   loading = false,
   className = "",
 }) => {
   // State for new inline row
-  const [newRow, setNewRow] = useState({
-    jenisAkun: "Formulir",
-    jenisProgram: "",
-    nominalTarif: "",
-    tanggalAkhir: "",
-  });
+  const [newRow, setNewRow] = useState(EMPTY_ROW);
 
-  // Format currency
-  const formatCurrency = (amount: number) => {
-    return amount.toLocaleString("id-ID");
-  };
+  // State for inline edit row
+  const [editRow, setEditRow] = useState(EMPTY_ROW);
+
+  // Reset newRow when exiting add mode
+  useEffect(() => {
+    if (!isAdding) {
+      setNewRow(EMPTY_ROW);
+    }
+  }, [isAdding]);
+
+  // Populate editRow when entering edit mode
+  useEffect(() => {
+    if (!editingId) return;
+    const target = data.find((item) => item.id === editingId);
+    if (target) {
+      setEditRow({
+        jenisAkun: target.jenisAkun || "Formulir",
+        jenisProgram: target.jenisProgram || "",
+        nominalTarif: target.nominalTarif
+          ? formatCurrencyID(target.nominalTarif)
+          : "",
+        tanggalAkhir: target.tanggalAkhir || "",
+      });
+    }
+  }, [editingId, data]);
 
   // Format date
   const formatDate = (dateString: string) => {
@@ -63,29 +122,50 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
         id: String(Date.now()),
         jenisAkun: newRow.jenisAkun || "Formulir",
         jenisProgram: newRow.jenisProgram || "Sarjana (S1)",
-        nominalTarif: Number(newRow.nominalTarif) || 0,
+        nominalTarif: parseCurrencyInput(newRow.nominalTarif),
         tanggalAkhir:
           newRow.tanggalAkhir || new Date().toISOString().split("T")[0],
       });
     }
-    setNewRow({
-      jenisAkun: "Formulir",
-      jenisProgram: "",
-      nominalTarif: "",
-      tanggalAkhir: "",
-    });
   };
 
   const handleCancel = () => {
-    if (onCancelNewRow) {
-      onCancelNewRow();
+    setNewRow(EMPTY_ROW);
+    onCancelNewRow?.();
+  };
+
+  const handleSaveEditClick = (item: TarifFormulir) => {
+    if (onSaveEdit) {
+      onSaveEdit({
+        ...item,
+        jenisAkun: editRow.jenisAkun || "Formulir",
+        jenisProgram: editRow.jenisProgram || item.jenisProgram,
+        nominalTarif: parseCurrencyInput(editRow.nominalTarif),
+        tanggalAkhir: editRow.tanggalAkhir || item.tanggalAkhir,
+      });
     }
-    setNewRow({
-      jenisAkun: "Formulir",
-      jenisProgram: "",
-      nominalTarif: "",
-      tanggalAkhir: "",
-    });
+  };
+
+  const handleNewNominalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputEl = e.target;
+    const { formatted } = formatLiveCurrencyWithDecimal(
+      inputEl.value,
+      newRow.nominalTarif,
+      { allowEmpty: true },
+    );
+    setNewRow((prev) => ({ ...prev, nominalTarif: formatted }));
+    placeCaretBeforeDecimal(inputEl, formatted);
+  };
+
+  const handleEditNominalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputEl = e.target;
+    const { formatted } = formatLiveCurrencyWithDecimal(
+      inputEl.value,
+      editRow.nominalTarif,
+      { allowEmpty: true },
+    );
+    setEditRow((prev) => ({ ...prev, nominalTarif: formatted }));
+    placeCaretBeforeDecimal(inputEl, formatted);
   };
 
   // Define columns
@@ -107,7 +187,7 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
       header: "Nominal Tarif",
       sortable: true,
       className: "text-right",
-      render: (item) => formatCurrency(item.nominalTarif),
+      render: (item) => formatCurrencyID(item.nominalTarif),
     },
     {
       key: "tanggalAkhir",
@@ -120,7 +200,36 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
       key: "actions",
       header: "Aksi",
       className: "text-center w-24",
-      render: () => null,
+      render: (item) => (
+        <div className="flex items-center justify-center space-x-1">
+          {onStartEdit && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onStartEdit(item);
+              }}
+              className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors shadow-sm"
+              title="Edit"
+            >
+              <IoPencil size={14} />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(item);
+              }}
+              className="p-1.5 bg-red-600 hover:bg-red-700 text-white rounded cursor-pointer transition-colors shadow-sm"
+              title="Hapus"
+            >
+              <IoTrash size={14} />
+            </button>
+          )}
+        </div>
+      ),
     },
   ];
 
@@ -136,18 +245,11 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
           }
           className="relative z-10 w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white text-gray-700 outline-none cursor-pointer"
         >
-          <option value="Formulir">Formulir</option>
-          <option value="Formulir S1 Reguler">Formulir S1 Reguler</option>
-          <option value="Formulir S1 Mandiri">Formulir S1 Mandiri</option>
-          <option value="Formulir S1 Kelas Karyawan">
-            Formulir S1 Kelas Karyawan
-          </option>
-          <option value="Formulir Pascasarjana (S2)">
-            Formulir Pascasarjana (S2)
-          </option>
-          <option value="Formulir Beasiswa Prestasi">
-            Formulir Beasiswa Prestasi
-          </option>
+          {JENIS_AKUN_OPTIONS.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
         </select>
       </td>
 
@@ -161,11 +263,11 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
           className="relative z-10 w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white text-gray-700 outline-none cursor-pointer"
         >
           <option value="">-- Pilih Program --</option>
-          <option value="Sarjana (S1)">Sarjana (S1)</option>
-          <option value="Magister (S2)">Magister (S2)</option>
-          <option value="Diploma (D3)">Diploma (D3)</option>
-          <option value="Doktor (S3)">Doktor (S3)</option>
-          <option value="Profesi">Profesi</option>
+          {JENIS_PROGRAM_OPTIONS.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
         </select>
       </td>
 
@@ -173,12 +275,10 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
       <td className="p-2 border border-slate-300">
         <input
           type="text"
+          inputMode="numeric"
           value={newRow.nominalTarif}
-          onChange={(e) => {
-            const val = e.target.value.replace(/\D/g, "");
-            setNewRow({ ...newRow, nominalTarif: val });
-          }}
-          placeholder=""
+          onChange={handleNewNominalChange}
+          placeholder="0,00"
           className="relative z-10 w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white text-right outline-none"
         />
       </td>
@@ -210,10 +310,10 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
               e.stopPropagation();
               handleSave();
             }}
-            className="p-1.5 bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white rounded cursor-pointer transition-colors shadow-sm"
+            className="p-1.5 bg-green-600 hover:bg-green-700 text-white rounded cursor-pointer transition-colors shadow-sm"
             title="Simpan"
           >
-            <IoSave size={16} />
+            <IoSave size={15} />
           </button>
           <button
             type="button"
@@ -221,15 +321,117 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
               e.stopPropagation();
               handleCancel();
             }}
-            className="p-1.5 bg-[#f39c12] hover:bg-[#e08e0b] active:bg-[#d68000] text-white rounded cursor-pointer transition-colors shadow-sm"
+            className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors shadow-sm"
             title="Batal"
           >
-            <IoMdRefresh size={16} />
+            <IoMdRefresh size={15} />
           </button>
         </div>
       </td>
     </tr>
   ) : null;
+
+  // Custom inline edit row
+  const customRow = (item: TarifFormulir) => {
+    if (editingId !== item.id) return undefined;
+
+    return (
+      <tr key={item.id} className="bg-amber-50/40 border-b border-slate-300">
+        {/* Jenis Akun */}
+        <td className="p-2 border border-slate-300">
+          <select
+            value={editRow.jenisAkun}
+            onChange={(e) =>
+              setEditRow({ ...editRow, jenisAkun: e.target.value })
+            }
+            className="relative z-10 w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white text-gray-700 outline-none cursor-pointer"
+          >
+            {JENIS_AKUN_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </td>
+
+        {/* Jenis Program */}
+        <td className="p-2 border border-slate-300">
+          <select
+            value={editRow.jenisProgram}
+            onChange={(e) =>
+              setEditRow({ ...editRow, jenisProgram: e.target.value })
+            }
+            className="relative z-10 w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white text-gray-700 outline-none cursor-pointer"
+          >
+            <option value="">-- Pilih Program --</option>
+            {JENIS_PROGRAM_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </td>
+
+        {/* Nominal Tarif */}
+        <td className="p-2 border border-slate-300">
+          <input
+            type="text"
+            inputMode="numeric"
+            value={editRow.nominalTarif}
+            onChange={handleEditNominalChange}
+            placeholder="0,00"
+            className="relative z-10 w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white text-right outline-none"
+          />
+        </td>
+
+        {/* Tanggal Akhir */}
+        <td className="p-2 border border-slate-300">
+          <div className="relative flex items-center border border-gray-300 rounded bg-white overflow-hidden text-xs">
+            <span className="p-1.5 text-gray-500 bg-gray-50 border-r border-gray-300 flex items-center justify-center pointer-events-none">
+              <IoCalendarOutline size={15} />
+            </span>
+            <input
+              type="date"
+              value={editRow.tanggalAkhir}
+              onChange={(e) =>
+                setEditRow({ ...editRow, tanggalAkhir: e.target.value })
+              }
+              className="relative w-full px-2 py-1 text-xs outline-none bg-transparent cursor-pointer"
+              placeholder="dd-mm-yyyy"
+            />
+          </div>
+        </td>
+
+        {/* Aksi */}
+        <td className="p-2 border border-slate-300 text-center">
+          <div className="relative z-10 flex items-center justify-center space-x-1.5">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSaveEditClick(item);
+              }}
+              className="p-1.5 bg-green-600 hover:bg-green-700 text-white rounded cursor-pointer transition-colors shadow-sm"
+              title="Simpan"
+            >
+              <IoSave size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onCancelEdit?.();
+              }}
+              className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors shadow-sm"
+              title="Batal"
+            >
+              <IoMdRefresh size={15} />
+            </button>
+          </div>
+        </td>
+      </tr>
+    );
+  };
 
   return (
     <div className={className}>
@@ -239,6 +441,7 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
         rowKey={(item) => item.id}
         selectable={false}
         topRow={topRow}
+        customRow={customRow}
         pageSize={10}
         pageSizeOptions={[10, 25, 50, 100]}
         initialSortColumn="jenisAkun"

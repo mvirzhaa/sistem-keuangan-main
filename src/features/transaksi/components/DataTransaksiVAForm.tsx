@@ -32,6 +32,45 @@ const defaultPendaftarOptions: StudentOption[] = MOCK_PENDAFTAR.map((p) => ({
   programStudi: p.prodi,
 }));
 
+const DEFAULT_UNPAID_VA_BILLS: VATagihanItem[] = [
+  {
+    kodeTagihan: "INV/20261/0022471",
+    jenisTagihan: "1040 - Heregistrasi",
+    periode: "20261",
+    bulan: "",
+    angsuran: 1,
+    nominal: 100000,
+    denda: 0,
+    potongan: 0,
+    sisaTagihan: 100000,
+    jumlahBayar: 100000,
+  },
+  {
+    kodeTagihan: "INV/20261/0022472",
+    jenisTagihan: "1050 - UPM (Uang Pembinaan Mahasiswa)",
+    periode: "20261",
+    bulan: "",
+    angsuran: 1,
+    nominal: 200000,
+    denda: 0,
+    potongan: 0,
+    sisaTagihan: 200000,
+    jumlahBayar: 200000,
+  },
+  {
+    kodeTagihan: "INV/20261/0022473",
+    jenisTagihan: "1020 - SPP",
+    periode: "20261",
+    bulan: "",
+    angsuran: 1,
+    nominal: 2000000,
+    denda: 0,
+    potongan: 0,
+    sisaTagihan: 2000000,
+    jumlahBayar: 2000000,
+  },
+];
+
 export default function DataTransaksiVAForm() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -165,35 +204,82 @@ export default function DataTransaksiVAForm() {
   };
 
   // Handle click Tampilkan Tagihan
-  const handleTampilkanTagihan = () => {
+  const handleTampilkanTagihan = async () => {
     if (!validateRequiredFields()) return;
 
-    const bills: VATagihanItem[] = [
-      {
-        kodeTagihan: "INV/20261/0030730",
-        jenisTagihan: "SKS - SKS",
-        periode: "20261",
-        bulan: "-",
-        angsuran: 1,
-        nominal: 1200000,
-        denda: 0,
-        potongan: 0,
-        sisaTagihan: 1200000,
-        jumlahBayar: 1200000,
-      },
-      {
-        kodeTagihan: "INV/20261/0030731",
-        jenisTagihan: "1210 - Ujian Akhir Semester",
-        periode: "20261",
-        bulan: "-",
-        angsuran: 1,
-        nominal: 600000,
-        denda: 0,
-        potongan: 0,
-        sisaTagihan: 600000,
-        jumlahBayar: 600000,
-      },
-    ];
+    const targetNim = (
+      selectedStudent?.nim ||
+      studentInput.split(" - ")[0] ||
+      ""
+    )
+      .trim()
+      .toLowerCase();
+    const targetName = (
+      selectedStudent?.nama ||
+      studentInput.split(" - ")[1] ||
+      studentInput
+    )
+      .trim()
+      .toLowerCase();
+
+    let bills: VATagihanItem[] = [];
+
+    try {
+      const res = await transaksiApi.getTagihan();
+      const allTagihan = Array.isArray(res?.data) ? res.data : [];
+      const unpaid = allTagihan.filter((t) => {
+        const sisa =
+          typeof t.sisaTagihan === "number"
+            ? t.sisaTagihan
+            : Math.max(
+                0,
+                (t.nominal || 0) +
+                  (t.denda || 0) -
+                  (t.potongan || 0) -
+                  (t.bayar || 0),
+              );
+        const isUnpaid = !t.lunas && sisa > 0;
+        if (!isUnpaid) return false;
+        const matchNim =
+          Boolean(targetNim) && t.nim?.toLowerCase() === targetNim;
+        const matchNama =
+          Boolean(targetName) && t.nama?.toLowerCase().includes(targetName);
+        return matchNim || matchNama;
+      });
+
+      if (unpaid.length > 0) {
+        bills = unpaid.map((t) => {
+          const sisa =
+            typeof t.sisaTagihan === "number"
+              ? t.sisaTagihan
+              : Math.max(
+                  0,
+                  (t.nominal || 0) +
+                    (t.denda || 0) -
+                    (t.potongan || 0) -
+                    (t.bayar || 0),
+                );
+          return {
+            kodeTagihan: t.kodeTagihan,
+            jenisTagihan: t.jenisTagihan || t.jenis || "-",
+            periode: t.periodeTagihan || t.periodeMasuk || "20261",
+            bulan: t.bulan && t.bulan !== "-" ? t.bulan : "",
+            angsuran: t.cicilan || 1,
+            nominal: t.nominal || 0,
+            denda: t.denda || 0,
+            potongan: t.potongan || 0,
+            sisaTagihan: sisa,
+            jumlahBayar: sisa,
+          };
+        });
+      }
+    } catch {
+      // Fallback ke data tagihan default jika fetch gagal
+    }
+
+    if (bills.length === 0) {
+      bills = DEFAULT_UNPAID_VA_BILLS;
+    }
 
     setTagihanList(bills);
     setShowTagihan(true);
@@ -215,34 +301,7 @@ export default function DataTransaksiVAForm() {
     const student = selectedStudent || fallbackStudent;
 
     const currentBills: VATagihanItem[] =
-      tagihanList.length > 0
-        ? tagihanList
-        : [
-            {
-              kodeTagihan: "INV/20261/0030730",
-              jenisTagihan: "SKS - SKS",
-              periode: "20261",
-              bulan: "-",
-              angsuran: 1,
-              nominal: 1200000,
-              denda: 0,
-              potongan: 0,
-              sisaTagihan: 1200000,
-              jumlahBayar: 1200000,
-            },
-            {
-              kodeTagihan: "INV/20261/0030731",
-              jenisTagihan: "1210 - Ujian Akhir Semester",
-              periode: "20261",
-              bulan: "-",
-              angsuran: 1,
-              nominal: 600000,
-              denda: 0,
-              potongan: 0,
-              sisaTagihan: 600000,
-              jumlahBayar: 600000,
-            },
-          ];
+      tagihanList.length > 0 ? tagihanList : DEFAULT_UNPAID_VA_BILLS;
 
     const totalNominal = currentBills.reduce((acc, curr) => acc + curr.nominal, 0);
 
@@ -279,7 +338,7 @@ export default function DataTransaksiVAForm() {
     }
   };
 
-  // Table columns disamakan dengan detail_pembayaran (No, Kode Tagihan, Jenis Tagihan, Cicilan Ke-, Bulan, Nominal, Denda, Potongan, Bayar)
+  // Table columns sesuai referensi image-4 (No., Kode Tagihan, Jenis Tagihan, Periode, Bulan, Angsuran, Nominal, Denda, Potongan, Sisa Tagihan)
   const columns: Column<VATagihanItem>[] = [
     {
       key: "no",
@@ -292,82 +351,90 @@ export default function DataTransaksiVAForm() {
       key: "kodeTagihan",
       header: "Kode Tagihan",
       sortable: true,
-      className: "font-mono text-xs text-gray-800",
+      className: "font-mono text-xs text-gray-800 whitespace-nowrap",
     },
     {
       key: "jenisTagihan",
       header: "Jenis Tagihan",
       sortable: true,
-      className: "text-xs text-gray-800",
+      className: "text-xs text-gray-800 whitespace-nowrap",
     },
     {
-      key: "angsuran",
-      header: "Cicilan Ke-",
+      key: "periode",
+      header: "Periode",
       sortable: true,
-      className: "text-center text-xs text-gray-800",
-      render: (item) => item.angsuran || 1,
+      className: "text-center text-xs text-gray-800 whitespace-nowrap",
+      render: (item) => item.periode || "-",
     },
     {
       key: "bulan",
       header: "Bulan",
       sortable: true,
-      className: "text-center text-xs text-gray-800",
-      render: (item) => item.bulan || "-",
+      className: "text-center text-xs text-gray-800 whitespace-nowrap",
+      render: (item) => (item.bulan && item.bulan !== "-" ? item.bulan : ""),
+    },
+    {
+      key: "angsuran",
+      header: "Angsuran",
+      sortable: true,
+      className: "text-center text-xs text-gray-800 whitespace-nowrap",
+      render: (item) => item.angsuran || 1,
     },
     {
       key: "nominal",
       header: "Nominal",
       sortable: true,
-      className: "text-right text-xs text-gray-800",
+      className: "text-right text-xs text-gray-800 whitespace-nowrap",
       render: (item) => formatCurrency(item.nominal),
     },
     {
       key: "denda",
       header: "Denda",
       sortable: true,
-      className: "text-right text-xs text-gray-800",
+      className: "text-right text-xs text-gray-800 whitespace-nowrap",
       render: (item) => formatCurrency(item.denda || 0),
     },
     {
       key: "potongan",
       header: "Potongan",
       sortable: true,
-      className: "text-right text-xs text-gray-800",
+      className: "text-right text-xs text-gray-800 whitespace-nowrap",
       render: (item) => formatCurrency(item.potongan || 0),
     },
     {
-      key: "jumlahBayar",
-      header: "Bayar",
+      key: "sisaTagihan",
+      header: "Sisa Tagihan",
       sortable: true,
-      className: "text-right text-xs text-gray-800 font-medium",
-      render: (item) => formatCurrency(item.jumlahBayar ?? item.sisaTagihan ?? item.nominal),
+      className: "text-right text-xs text-gray-800 font-medium whitespace-nowrap",
+      render: (item) =>
+        formatCurrency(item.sisaTagihan ?? item.jumlahBayar ?? item.nominal),
     },
   ];
 
   const totalNominal = tagihanList.reduce((acc, curr) => acc + (curr.nominal || 0), 0);
   const totalDenda = tagihanList.reduce((acc, curr) => acc + (curr.denda || 0), 0);
   const totalPotongan = tagihanList.reduce((acc, curr) => acc + (curr.potongan || 0), 0);
-  const totalBayar = tagihanList.reduce(
-    (acc, curr) => acc + (curr.jumlahBayar ?? curr.sisaTagihan ?? curr.nominal ?? 0),
+  const totalSisaTagihan = tagihanList.reduce(
+    (acc, curr) => acc + (curr.sisaTagihan ?? curr.jumlahBayar ?? curr.nominal ?? 0),
     0
   );
 
   const footerRow = (
     <tr className="font-bold text-gray-900 border border-slate-300 bg-white">
-      <td className="p-2 border border-slate-300 text-left font-bold text-xs" colSpan={5}>
+      <td className="p-2 border border-slate-300 text-left font-bold text-xs" colSpan={6}>
         Total
       </td>
-      <td className="p-2 border border-slate-300 text-right font-bold text-xs">
+      <td className="p-2 border border-slate-300 text-right font-bold text-xs whitespace-nowrap">
         {formatCurrency(totalNominal)}
       </td>
-      <td className="p-2 border border-slate-300 text-right font-bold text-xs">
+      <td className="p-2 border border-slate-300 text-right font-bold text-xs whitespace-nowrap">
         {formatCurrency(totalDenda)}
       </td>
-      <td className="p-2 border border-slate-300 text-right font-bold text-xs">
+      <td className="p-2 border border-slate-300 text-right font-bold text-xs whitespace-nowrap">
         {formatCurrency(totalPotongan)}
       </td>
-      <td className="p-2 border border-slate-300 text-right font-bold text-xs">
-        {formatCurrency(totalBayar)}
+      <td className="p-2 border border-slate-300 text-right font-bold text-xs whitespace-nowrap">
+        {formatCurrency(totalSisaTagihan)}
       </td>
     </tr>
   );
@@ -378,7 +445,7 @@ export default function DataTransaksiVAForm() {
       <div className="max-w-3xl mx-auto space-y-4 py-2">
         {/* Penerima Tagihan */}
         <div className="flex flex-col sm:flex-row sm:items-center">
-          <label className="w-52 text-blue-600 font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
             Penerima Tagihan
           </label>
           <div className="flex-1">
@@ -406,7 +473,7 @@ export default function DataTransaksiVAForm() {
 
         {/* Mahasiswa* / Pendaftar* */}
         <div className="flex flex-col sm:flex-row sm:items-center relative">
-          <label className="w-52 text-blue-600 font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
             {isPendaftar ? "Pendaftar" : "Mahasiswa"}
             <span className="text-red-500">*</span>
           </label>
@@ -450,7 +517,7 @@ export default function DataTransaksiVAForm() {
 
         {/* Metode Pembayaran* */}
         <div className="flex flex-col sm:flex-row sm:items-center">
-          <label className="w-52 text-blue-600 font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
             Metode Pembayaran<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
@@ -472,7 +539,7 @@ export default function DataTransaksiVAForm() {
 
         {/* Kelompok Tagihan */}
         <div className="flex flex-col sm:flex-row sm:items-center">
-          <label className="w-52 text-blue-600 font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
             Kelompok Tagihan
           </label>
           <div className="flex-1">
@@ -488,7 +555,7 @@ export default function DataTransaksiVAForm() {
 
         {/* Tanggal Jatuh Tempo */}
         <div className="flex flex-col sm:flex-row sm:items-center">
-          <label className="w-52 text-blue-600 font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
             Tanggal Jatuh Tempo
           </label>
           <div className="flex-1 relative">

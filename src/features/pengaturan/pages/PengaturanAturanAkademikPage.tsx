@@ -654,7 +654,7 @@ export default function PengaturanAturanAkademikPage() {
       {renderTopBanner()}
 
       {/* Main Container */}
-      <div className="container bg-white shadow-lg rounded border-t-green-600 border-t-4 px-4 py-4 mt-2">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 px-4 py-4 mt-2">
         {/* Top Right Action Buttons */}
         <div className="flex justify-end space-x-2 mb-4">
           <button

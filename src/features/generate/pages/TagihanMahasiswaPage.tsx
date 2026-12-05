@@ -84,7 +84,13 @@ export default function TagihanMahasiswaPage() {
   ) => {
     const payload = {
       unitId: modalState.item?.id,
+      unitNama: modalState.item?.name,
       frekuensi: currentFilters.frekuensi,
+      periodeTagihan: currentFilters.periodeTagihan,
+      periodeMasuk: currentFilters.periodeMasuk,
+      gelombang: currentFilters.gelombang,
+      jalurPendaftaran: currentFilters.jalurPendaftaran,
+      sistemKuliah: currentFilters.sistemKuliah,
       items: selectedItems,
     };
     try {
@@ -119,7 +125,7 @@ export default function TagihanMahasiswaPage() {
       </div>
 
       {/* Wrapper Tabel: bg-white */}
-      <div className="container shadow-md rounded-md border-t-green-800 border-t-4 p-4 mt-4 bg-white">
+      <div className="container shadow-md rounded-md border-t-2 border-t-green-800 p-4 mt-4 bg-white">
         <TagihanMahasiswaTable
           data={filteredData}
           columns={GENERATE_MAHASISWA_COLUMNS}

@@ -13,6 +13,7 @@ import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormDatePicker } from "../../tagihan/components/FormDatePicker";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { DistribusiPembayaranPerTanggalPreview } from "../components/DistribusiPembayaranPerTanggalPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateDistribusiPembayaranPerTanggalHtml,
   type DistribusiPembayaranPerTanggalRowData,
@@ -76,13 +77,25 @@ export default function DistribusiPembayaranPerTanggalPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("distribusi-channel-preview-section")
-        ?.scrollIntoView({
-          behavior: "smooth",
-        });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: DistribusiPembayaranPerTanggalRowData[]) =>
+    generateDistribusiPembayaranPerTanggalHtml({
+      useKop,
+      unitKerja,
+      metodePembayaran,
+      tglAwal,
+      tglAkhir,
+      data,
+      formatRupiah,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -107,15 +120,7 @@ export default function DistribusiPembayaranPerTanggalPage() {
       return;
     }
 
-    const reportHtml = generateDistribusiPembayaranPerTanggalHtml({
-      useKop,
-      unitKerja,
-      metodePembayaran,
-      tglAwal,
-      tglAkhir,
-      data,
-      formatRupiah,
-    });
+    const reportHtml = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -126,6 +131,7 @@ export default function DistribusiPembayaranPerTanggalPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -134,7 +140,7 @@ export default function DistribusiPembayaranPerTanggalPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Unit Kerja */}
           <FormFieldRow id="unit-kerja-select" label="Unit Kerja">
@@ -274,6 +280,8 @@ export default function DistribusiPembayaranPerTanggalPage() {
           </button>
         </div>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -285,8 +293,9 @@ export default function DistribusiPembayaranPerTanggalPage() {
           selectedFormat={selectedFormat}
           data={reportData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

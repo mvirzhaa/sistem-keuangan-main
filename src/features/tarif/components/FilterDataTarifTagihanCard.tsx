@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
-import { IoFilter } from "react-icons/io5";
 
 export interface FilterValues {
   periodeMasuk: string;
@@ -108,14 +107,24 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`border-t-4 border-t-amber-500 bg-white rounded-md shadow-md p-5 text-xs ${className}`}
+      className={`border-t-2 border-t-green-800 bg-white rounded-md shadow-md p-5 text-xs ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
         {/* Periode Masuk */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Periode Masuk
           </label>
           <Dropdown
@@ -128,7 +137,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Gelombang */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Gelombang
           </label>
           <Dropdown
@@ -141,7 +150,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Jalur Pendaftaran */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Jalur Pendaftaran
           </label>
           <Dropdown
@@ -154,7 +163,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Sistem Kuliah */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Sistem Kuliah
           </label>
           <Dropdown
@@ -167,7 +176,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Program Studi */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Program Studi
           </label>
           <Dropdown
@@ -180,7 +189,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Jenis Akun */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
             Jenis Akun
           </label>
           <Dropdown
@@ -190,18 +199,6 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
             className="w-full"
           />
         </div>
-      </div>
-
-      {/* Button Simpan Filter */}
-      <div className="flex justify-end mt-4">
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="bg-amber-500 text-white px-4 py-2 rounded-md flex items-center hover:bg-amber-600 transition-colors shadow-sm font-medium cursor-pointer"
-        >
-          <IoFilter className="mr-2" />
-          Simpan Filter
-        </button>
       </div>
     </div>
   );

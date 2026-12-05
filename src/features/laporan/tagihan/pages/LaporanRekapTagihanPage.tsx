@@ -23,6 +23,10 @@ import {
   exportRekapToPdf,
   exportRekapToExcel,
 } from "../utils/exportLaporan";
+import {
+  formatRupiahSheet,
+  printReportHtml,
+} from "../utils/reportPrintHelper";
 import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanRekapTagihanPage() {
@@ -51,13 +55,9 @@ export default function LaporanRekapTagihanPage() {
   const [showPreview, setShowPreview] = useState(false);
   const [rekapData, setRekapData] = useState<RekapRowData[]>([]);
 
-  // Format currency helper
+  // Format currency helper (Rp. 2.200.000,00 sesuai image-3 & image-4)
   const formatRupiah = (num: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(num);
+    return formatRupiahSheet(num);
   };
 
   // Ambil data rekap tagihan terfilter dari service layer
@@ -153,17 +153,74 @@ export default function LaporanRekapTagihanPage() {
     }
   };
 
+  // Handler Cetak dari Preview
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    const formattedTahun = tahunAkademik === "-- Semua --" ? "" : tahunAkademik;
+    const formattedJenis =
+      selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
+        ? ""
+        : selectedJenisTagihan;
+    const formattedPenerima =
+      selectedPenerima === "-- Pilih Semua Penerima --" ? "" : selectedPenerima;
+
+    const reportHtml = generateLaporanRekapHtml({
+      useKop,
+      tahunAkademik: formattedTahun,
+      selectedProdi,
+      selectedJenisTagihan: formattedJenis,
+      tglCutOff,
+      periodeMasuk:
+        periodeMasuk === "-- Pilih Periode Masuk --" ? "" : periodeMasuk,
+      jalurPendaftaran:
+        jalurPendaftaran === "-- Pilih Jalur Pendaftaran --"
+          ? ""
+          : jalurPendaftaran,
+      gelombang: gelombang === "-- Pilih Gelombang --" ? "" : gelombang,
+      sistemKuliah:
+        sistemKuliah === "-- Pilih Sistem Kuliah --" ? "" : sistemKuliah,
+      selectedPenerima: formattedPenerima,
+      rekapData,
+      formatRupiah,
+    });
+    printReportHtml(reportHtml);
+  };
+
+  if (showPreview) {
+    return (
+      <div className="w-full">
+        <LaporanRekapTagihanPreview
+          useKop={useKop}
+          tahunAkademik={tahunAkademik === "-- Semua --" ? "" : tahunAkademik}
+          selectedProdi={selectedProdi}
+          selectedJenisTagihan={selectedJenisTagihan}
+          selectedPenerima={selectedPenerima}
+          selectedFormat={selectedFormat}
+          rekapData={rekapData}
+          formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
+          onLihatTabBaru={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
-      {/* Title */}
-      <div className="mb-4">
-        <h1 className="text-2xl font-medium text-gray-800">
-          Laporan Rekap Tagihan
-        </h1>
-      </div>
+      <div className="w-full max-w-3xl mx-auto">
+        {/* Title */}
+        <div className="mb-4">
+          <h1 className="text-2xl font-medium text-gray-800">
+            Laporan Rekap Tagihan
+          </h1>
+        </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Tahun Akademik */}
           <FormFieldRow id="tahun-akademik-select" label="Tahun Akademik">
@@ -306,20 +363,7 @@ export default function LaporanRekapTagihanPage() {
           </button>
         </div>
       </div>
-
-      {/* Preview Section */}
-      {showPreview && (
-        <LaporanRekapTagihanPreview
-          useKop={useKop}
-          tahunAkademik={tahunAkademik === "-- Semua --" ? "" : tahunAkademik}
-          selectedProdi={selectedProdi}
-          selectedFormat={selectedFormat}
-          rekapData={rekapData}
-          formatRupiah={formatRupiah}
-          onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
-        />
-      )}
+      </div>
     </div>
   );
 }

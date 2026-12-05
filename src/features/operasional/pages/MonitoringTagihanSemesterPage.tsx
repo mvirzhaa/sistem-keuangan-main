@@ -175,7 +175,9 @@ export default function MonitoringTagihanSemesterPage() {
           !activeFilters.statusKuliah.startsWith("-- Semua")
         ) {
           const filterStatus = activeFilters.statusKuliah.trim().toLowerCase();
-          const itemStatus = item.statusKuliah.trim().toLowerCase();
+          const itemStatus = (item.statusKuliah || "Tidak Memiliki AKM")
+            .trim()
+            .toLowerCase();
           if (filterStatus === "cuti") {
             if (!itemStatus.includes("cuti")) return false;
           } else if (itemStatus !== filterStatus) {
@@ -339,7 +341,7 @@ export default function MonitoringTagihanSemesterPage() {
         </div>
 
         {/* Card Tabel & Controls dengan Border Top Hijau */}
-        <div className="bg-white rounded-md shadow-md border-t-4 border-t-emerald-600 p-4 mb-6">
+        <div className="bg-white rounded-md shadow-md border-t-2 border-t-green-800 p-4 mb-6">
           {/* Action & Search Bar */}
           <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 mb-4">
             {/* Sisi Kiri: Search Dropdown, Input, Tombol Cari & Refresh (disamakan dengan Monitoring UKT) */}
@@ -351,25 +353,28 @@ export default function MonitoringTagihanSemesterPage() {
                 className="w-full sm:w-44 mb-2 sm:mb-0 text-xs"
               />
 
-              <div className="flex space-x-1 items-center w-full sm:w-auto">
+              <div className="flex items-center w-full sm:w-auto">
                 <TextField
                   placeholder="Cari Mahasiswa"
                   value={searchInput}
                   onChange={(val) => setSearchInput(val)}
                   onEnter={handleSearch}
                   className="w-full sm:w-80"
+                  inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
                 />
 
                 <IconButton
                   icon={<IoMdSearch size={18} />}
                   variant="success"
+                  className="rounded-none"
                   onClick={handleSearch}
                   title="Cari"
                 />
 
                 <IconButton
                   icon={<IoMdRefresh size={18} />}
-                  variant="info"
+                  variant="primary"
+                  className="rounded-l-none rounded-r"
                   onClick={handleRefresh}
                   title="Reset"
                 />

@@ -7,6 +7,7 @@ import ListTable, {
 } from "../../../../components/tables/ListTable";
 import TextField from "../../../../components/inputs/TextField";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../../components/modal/InformasiModal";
 
 export interface KelompokItem {
   id: string;
@@ -105,8 +106,11 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
   });
   const [editError, setEditError] = useState(false);
 
-  // Delete confirmation modal state
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  // Confirmation & info modal states
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    "add" | "edit" | "delete" | null
+  >(null);
   const [itemToDeleteId, setItemToDeleteId] = useState<string | null>(null);
 
   const handleAddClick = () => {
@@ -124,24 +128,12 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
   const handleSaveNew = () => {
     if (!newItem.kode.trim() || !newItem.nama.trim()) {
       setAddError(true);
+      setIsInfoModalOpen(true);
       return;
     }
 
-    const created: KelompokItem = {
-      id: `item-${Date.now()}`,
-      kode: newItem.kode.trim(),
-      nama: newItem.nama.trim(),
-      jenisUser: newItem.jenisUser,
-      jenisTransaksi:
-        filterJenisTransaksi &&
-        filterJenisTransaksi !== "-- Semua Jenis Transaksi --"
-          ? filterJenisTransaksi
-          : "INV - Tagihan",
-    };
-
-    setItems((prev) => [created, ...prev]);
-    setIsAdding(false);
     setAddError(false);
+    setConfirmAction("add");
   };
 
   const handleCancelNew = () => {
@@ -165,23 +157,12 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
     if (!editingId) return;
     if (!editItem.kode.trim() || !editItem.nama.trim()) {
       setEditError(true);
+      setIsInfoModalOpen(true);
       return;
     }
 
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === editingId
-          ? {
-              ...item,
-              kode: editItem.kode.trim(),
-              nama: editItem.nama.trim(),
-              jenisUser: editItem.jenisUser,
-            }
-          : item,
-      ),
-    );
-    setEditingId(null);
     setEditError(false);
+    setConfirmAction("edit");
   };
 
   const handleCancelEdit = () => {
@@ -191,18 +172,48 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
 
   const handleDeleteClick = (id: string) => {
     setItemToDeleteId(id);
-    setIsDeleteModalOpen(true);
+    setConfirmAction("delete");
   };
 
-  const handleConfirmDelete = () => {
-    if (itemToDeleteId) {
+  const handleConfirmModal = () => {
+    if (confirmAction === "add") {
+      const created: KelompokItem = {
+        id: `item-${Date.now()}`,
+        kode: newItem.kode.trim(),
+        nama: newItem.nama.trim(),
+        jenisUser: newItem.jenisUser,
+        jenisTransaksi:
+          filterJenisTransaksi &&
+          filterJenisTransaksi !== "-- Semua Jenis Transaksi --"
+            ? filterJenisTransaksi
+            : "INV - Tagihan",
+      };
+      setItems((prev) => [created, ...prev]);
+      setIsAdding(false);
+      setAddError(false);
+    } else if (confirmAction === "edit" && editingId) {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === editingId
+            ? {
+                ...item,
+                kode: editItem.kode.trim(),
+                nama: editItem.nama.trim(),
+                jenisUser: editItem.jenisUser,
+              }
+            : item,
+        ),
+      );
+      setEditingId(null);
+      setEditError(false);
+    } else if (confirmAction === "delete" && itemToDeleteId) {
       setItems((prev) => prev.filter((item) => item.id !== itemToDeleteId));
       if (editingId === itemToDeleteId) {
         setEditingId(null);
       }
       setItemToDeleteId(null);
     }
-    setIsDeleteModalOpen(false);
+    setConfirmAction(null);
   };
 
   const filteredItems = React.useMemo(() => {
@@ -411,7 +422,7 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
   ) : null;
 
   return (
-    <div className="shadow-md bg-white rounded-md overflow-hidden border-t-4 border-t-green-600 p-5 text-xs">
+    <div className="shadow-md bg-white rounded-md overflow-hidden border-t-2 border-t-green-800 p-5 text-xs">
       <div className="flex justify-end mb-4">
         <button
           type="button"
@@ -437,15 +448,27 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
         }
       />
 
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
       <KonfirmasiModal
-        isOpen={isDeleteModalOpen}
+        isOpen={confirmAction !== null}
         onClose={() => {
-          setIsDeleteModalOpen(false);
+          setConfirmAction(null);
           setItemToDeleteId(null);
         }}
-        onConfirm={handleConfirmDelete}
+        onConfirm={handleConfirmModal}
         title="Konfirmasi"
-        message="Apakah anda yakin akan menghapus data ini?"
+        message={
+          confirmAction === "delete"
+            ? "Apakah anda yakin akan menghapus data ini?"
+            : "Apakah anda yakin akan menyimpan data ini?"
+        }
         cancelText="Batalkan"
         confirmText="Ya, Yakin"
       />

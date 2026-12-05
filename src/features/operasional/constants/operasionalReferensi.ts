@@ -135,8 +135,11 @@ export const OPERASIONAL_REFERENSI: OperasionalReferensiData = {
   ],
   statusKuliah: [
     "-- Semua Status Kuliah --",
+    "Tidak Memiliki AKM",
     "Aktif",
     "Cuti",
+    "Sedang Double Degree",
+    "Kampus Merdeka",
     "Non Aktif",
     "Lulus",
     "Keluar",

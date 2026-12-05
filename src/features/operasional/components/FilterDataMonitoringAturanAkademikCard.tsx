@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 import { OPERASIONAL_REFERENSI as referensi } from "../constants/operasionalReferensi";
 
 export interface FilterValues {
@@ -115,14 +114,24 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`border-t-4 border-t-amber-500 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
+      className={`border-t-2 border-t-green-800 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Baris 1: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Unit Kerja
           </label>
           <SearchableDropdown
@@ -136,7 +145,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
 
         {/* Baris 1: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Aturan Akademik
           </label>
           <SearchableDropdown
@@ -150,7 +159,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
 
         {/* Baris 2: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Periode Akademik
           </label>
           <SearchableDropdown
@@ -164,7 +173,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
 
         {/* Baris 2: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Angkatan
           </label>
           <SearchableDropdown
@@ -178,7 +187,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
 
         {/* Baris 3: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Status Semester
           </label>
           <SearchableDropdown
@@ -188,18 +197,6 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
             onChange={(value) => handleFilterChange("statusSemester", value)}
             className="w-full"
           />
-        </div>
-
-        {/* Baris 3: Kolom Kanan - Tombol Simpan Filter */}
-        <div className="flex justify-end items-center">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="bg-amber-500 hover:bg-amber-600 text-white font-medium px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm text-xs"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

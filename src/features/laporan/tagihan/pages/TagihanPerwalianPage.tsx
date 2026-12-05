@@ -26,6 +26,10 @@ import {
   exportPerwalianToPdf,
   exportPerwalianToExcel,
 } from "../utils/exportLaporan";
+import {
+  formatRupiahSheet,
+  printReportHtml,
+} from "../utils/reportPrintHelper";
 import { laporanApi } from "../../services/laporan.api";
 
 export default function TagihanPerwalianPage() {
@@ -63,13 +67,9 @@ export default function TagihanPerwalianPage() {
   const [showPreview, setShowPreview] = useState(false);
   const [reportData, setReportData] = useState<PerwalianRowData[]>([]);
 
-  // Currency helper
+  // Currency helper (Rp. X.XXX,00)
   const formatRupiah = (num: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(num);
+    return formatRupiahSheet(num);
   };
 
   // Ambil data tagihan perwalian terfilter dari service layer
@@ -163,6 +163,8 @@ export default function TagihanPerwalianPage() {
       statusSemester: formattedStatusSmt,
       statusTagihan: formattedStatusTagihan,
       jenisTagihan: formattedJenisTagihan,
+      tahunTagihan: tahunAwalTagihan,
+      bulanTagihan: bulanAwalTagihan,
       tampilkanKontak,
       tampilkanDenda,
       reportData: rows,
@@ -176,17 +178,73 @@ export default function TagihanPerwalianPage() {
     }
   };
 
+  // Handler Cetak dari Preview
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    const reportHtml = generateTagihanPerwalianHtml({
+      useKop,
+      periodePerwalian:
+        periodePerwalian === "-- Semua --" ? "" : periodePerwalian,
+      selectedProdi,
+      angkatan: angkatan === "-- Pilih Angkatan --" ? "" : angkatan,
+      statusSemester:
+        statusSemester === "-- Pilih Status Semester --" ? "" : statusSemester,
+      statusTagihan: statusTagihan === "-- Semua --" ? "" : statusTagihan,
+      jenisTagihan:
+        selectedJenisTagihan === "-- Pilih Jenis Tagihan --"
+          ? ""
+          : selectedJenisTagihan,
+      tahunTagihan: tahunAwalTagihan,
+      bulanTagihan: bulanAwalTagihan,
+      tampilkanKontak,
+      tampilkanDenda,
+      reportData,
+      formatRupiah,
+    });
+    printReportHtml(reportHtml);
+  };
+
+  if (showPreview) {
+    return (
+      <div className="w-full">
+        <TagihanPerwalianPreview
+          useKop={useKop}
+          periodePerwalian={
+            periodePerwalian === "-- Semua --" ? "" : periodePerwalian
+          }
+          selectedProdi={selectedProdi}
+          statusSemester={statusSemester}
+          jenisTagihan={selectedJenisTagihan}
+          tahunTagihan={tahunAwalTagihan}
+          bulanTagihan={bulanAwalTagihan}
+          selectedFormat={selectedFormat}
+          tampilkanKontak={tampilkanKontak}
+          tampilkanDenda={tampilkanDenda}
+          reportData={reportData}
+          formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
+          onLihatTabBaru={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
-      {/* Title */}
-      <div className="mb-4">
-        <h1 className="text-2xl font-medium text-gray-800">
-          Perwalian Tagihan
-        </h1>
-      </div>
+      <div className="w-full max-w-3xl mx-auto">
+        {/* Title */}
+        <div className="mb-4">
+          <h1 className="text-2xl font-medium text-gray-800">
+            Perwalian Tagihan
+          </h1>
+        </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Mahasiswa */}
           <FormFieldRow id="mahasiswa-input" label="Mahasiswa">
@@ -402,24 +460,7 @@ export default function TagihanPerwalianPage() {
           </button>
         </div>
       </div>
-
-      {/* Preview Section */}
-      {showPreview && (
-        <TagihanPerwalianPreview
-          useKop={useKop}
-          periodePerwalian={
-            periodePerwalian === "-- Semua --" ? "" : periodePerwalian
-          }
-          selectedProdi={selectedProdi}
-          selectedFormat={selectedFormat}
-          tampilkanKontak={tampilkanKontak}
-          tampilkanDenda={tampilkanDenda}
-          reportData={reportData}
-          formatRupiah={formatRupiah}
-          onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
-        />
-      )}
+      </div>
     </div>
   );
 }

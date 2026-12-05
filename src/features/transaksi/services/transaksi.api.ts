@@ -592,6 +592,7 @@ export interface PotonganDanBeasiswaData {
   beasiswa: string;
   periode: string;
   nominal: number;
+  persentase?: number | null;
   digunakan: number;
   jenisPotongan?: string;
   penerima?: string;

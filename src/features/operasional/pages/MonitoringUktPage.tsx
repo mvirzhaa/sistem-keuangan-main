@@ -219,7 +219,7 @@ export default function MonitoringUktPage() {
         />
       </div>
 
-      <div className="container shadow-lg rounded border-t-emerald-600 border-t-4 p-4 bg-white">
+      <div className="container shadow-lg rounded border-t-2 border-t-green-800 p-4 bg-white">
         <div className="flex flex-col sm:flex-row space-x-0 sm:space-x-4 mb-4">
           <Dropdown
             options={["-- Semua --", "Program Studi", "Kelompok UKT", "Kuota"]}
@@ -227,23 +227,26 @@ export default function MonitoringUktPage() {
             onChange={(val) => setSearchCategory(val)}
             className="w-full sm:w-44 mb-2 sm:mb-0 text-xs"
           />
-          <div className="flex space-x-1 items-center w-full sm:w-auto">
+          <div className="flex items-center w-full sm:w-auto">
             <TextField
               placeholder="Cari Monitoring UKT"
               value={searchQuery}
               onChange={(val) => setSearchQuery(val)}
               onEnter={handleSearch}
               className="w-full sm:w-80"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
             />
             <IconButton
               icon={<IoMdSearch size={18} />}
               variant="success"
+              className="rounded-none"
               onClick={handleSearch}
               title="Cari"
             />
             <IconButton
               icon={<IoMdRefresh size={18} />}
-              variant="info"
+              variant="primary"
+              className="rounded-l-none rounded-r"
               onClick={handleRefresh}
               title="Reset"
             />

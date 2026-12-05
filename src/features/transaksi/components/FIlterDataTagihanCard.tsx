@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 export interface FilterValues {
@@ -141,15 +140,25 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit({ preventDefault() {} } as any);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <form
       onSubmit={handleSubmit}
-      className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 text-sm ${className}`}
+      className={`bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-5 text-sm ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
         {/* Kolom Kiri 1: Penerima */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Penerima
           </label>
           <SearchableDropdown
@@ -163,7 +172,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 1: Periode Tagihan */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Periode Tagihan
           </label>
           <SearchableDropdown
@@ -177,7 +186,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 2: Kelompok */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Kelompok
           </label>
           <SearchableDropdown
@@ -191,7 +200,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 2: Jenis Tagihan */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Jenis Tagihan
           </label>
           <SearchableDropdown
@@ -205,7 +214,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 3: Cicilan Ke- */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Cicilan Ke-
           </label>
           <SearchableDropdown
@@ -219,7 +228,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 3: Status Tagihan */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Status Tagihan
           </label>
           <SearchableDropdown
@@ -233,7 +242,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 4: Angkatan */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Angkatan
           </label>
           <SearchableDropdown
@@ -247,7 +256,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 4: Program Studi */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Program Studi
           </label>
           <SearchableDropdown
@@ -261,7 +270,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 5: Gelombang */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Gelombang
           </label>
           <SearchableDropdown
@@ -275,7 +284,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 5: Jalur Pendaftaran */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Jalur Pendaftaran
           </label>
           <SearchableDropdown
@@ -289,7 +298,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 6: Sistem Kuliah */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-medium text-amber-600 text-sm">
+          <label className="w-36 font-semibold text-label text-sm">
             Sistem Kuliah
           </label>
           <SearchableDropdown
@@ -299,17 +308,6 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
             onChange={(value) => handleFilterChange("sistemKuliah", value)}
             className="w-full text-sm"
           />
-        </div>
-
-        {/* Kolom Kanan 6: Tombol Simpan Filter */}
-        <div className="flex justify-end items-center pt-1">
-          <button
-            type="submit"
-            className="bg-amber-500 hover:bg-amber-600 text-white font-medium px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer text-xs shadow-sm whitespace-nowrap"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </form>

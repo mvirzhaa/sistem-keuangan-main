@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
-import { IoFilter } from "react-icons/io5";
 import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 export interface FilterVoucherValues {
@@ -84,14 +83,24 @@ const FilterDataVoucherCard: React.FC<FilterDataVoucherProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 text-sm ${className}`}
+      className={`bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-5 text-sm ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Baris 1: Voucher & Penerima */}
         <div className="flex items-center">
-          <label className="w-40 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-40 font-semibold text-label text-sm shrink-0">
             Voucher
           </label>
           <div className="flex-1">
@@ -106,7 +115,7 @@ const FilterDataVoucherCard: React.FC<FilterDataVoucherProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-40 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-40 font-semibold text-label text-sm shrink-0">
             Penerima
           </label>
           <div className="flex-1">
@@ -119,10 +128,8 @@ const FilterDataVoucherCard: React.FC<FilterDataVoucherProps> = ({
             />
           </div>
         </div>
-
-        {/* Baris 2: Periode Akademik & Button Simpan Filter */}
         <div className="flex items-center">
-          <label className="w-40 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-40 font-semibold text-label text-sm shrink-0">
             Periode Akademik
           </label>
           <div className="flex-1">
@@ -136,18 +143,6 @@ const FilterDataVoucherCard: React.FC<FilterDataVoucherProps> = ({
               className="w-full text-sm"
             />
           </div>
-        </div>
-
-        {/* Tombol Simpan Filter: tetap text-xs font-semibold */}
-        <div className="flex justify-end items-center">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md flex items-center text-xs font-semibold cursor-pointer shadow-xs transition-colors"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

@@ -9,6 +9,7 @@ interface AutoCompleteProps<T> {
   renderOption?: (item: T, inputValue: string) => React.ReactNode;
   placeholder?: string;
   className?: string;
+  inputClassName?: string;
   highlightStyle?: string;
   autoFocus?: boolean;
 }
@@ -22,6 +23,7 @@ function AutoComplete<T>({
   renderOption,
   placeholder = "Masukkan NIM / Nama Mahasiswa",
   className = "",
+  inputClassName = "",
   highlightStyle = "font-bold",
   autoFocus = false,
 }: AutoCompleteProps<T>) {
@@ -111,6 +113,8 @@ function AutoComplete<T>({
     return highlightMatch(label, inputValue);
   };
 
+  const hasCustomRounded = /\brounded(?:-[^\s]+)?\b/.test(inputClassName);
+
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <input
@@ -120,7 +124,9 @@ function AutoComplete<T>({
         onChange={handleChange}
         onFocus={() => inputValue && setIsOpen(true)}
         placeholder={placeholder}
-        className="w-full px-3 py-1.5 border border-gray-300 rounded focus:outline-none focus:border-blue-500 text-sm"
+        className={`w-full h-[34px] px-3 py-1.5 border border-gray-300 ${
+          hasCustomRounded ? "" : "rounded"
+        } focus:outline-none focus:border-blue-500 text-sm ${inputClassName}`}
         autoFocus={autoFocus}
       />
 

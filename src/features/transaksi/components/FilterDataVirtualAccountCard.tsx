@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
-import { IoFilter } from "react-icons/io5";
 import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 export interface FilterValues {
@@ -52,8 +51,16 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
   // Options diambil dari constants referensi
   const penerimaTagihanOptions = referensi.penerima || ["Mahasiswa", "Pendaftar"];
 
-  const statusVAOptions =
-    referensi.statusVA || ["-- Semua Status --", "Aktif", "Lunas", "Batal"];
+  const statusVAOptions = referensi.statusVA || [
+    "-- Semua Status --",
+    "Draft",
+    "Aktif",
+    "Lunas",
+    "Batal",
+    "Tidak Ditemukan",
+    "Jatuh Tempo",
+    "Gagal Dibuat",
+  ];
 
   const kelompokTagihanOptions = referensi.kelompok || [
     "-- Semua Kelompok --",
@@ -121,14 +128,24 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleApplyFilter = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleApplyFilter.current) return;
+    lastApplied_handleApplyFilter.current = next;
+    handleApplyFilter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 text-sm ${className}`}
+      className={`bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-5 text-sm ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Baris 1 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Penerima Tagihan
           </label>
           <Dropdown
@@ -141,7 +158,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Status VA
           </label>
           <Dropdown
@@ -155,7 +172,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
 
         {/* Baris 2 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Kelompok Tagihan
           </label>
           <Dropdown
@@ -168,7 +185,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Metode Pembayaran
           </label>
           <Dropdown
@@ -181,11 +198,10 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         {/* Divider */}
-        <div className="md:col-span-2 border-b border-orange-200 my-1"></div>
 
         {/* Baris 3 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Angkatan
           </label>
           <Dropdown
@@ -198,7 +214,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Unit Kerja
           </label>
           <Dropdown
@@ -212,7 +228,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
 
         {/* Baris 4 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Gelombang
           </label>
           <Dropdown
@@ -225,7 +241,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Jalur Pendaftaran
           </label>
           <Dropdown
@@ -239,7 +255,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
 
         {/* Baris 5 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-amber-600 text-sm shrink-0">
+          <label className="w-44 font-semibold text-label text-sm shrink-0">
             Sistem Kuliah
           </label>
           <Dropdown
@@ -249,17 +265,6 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
             onChange={(value) => handleFilterChange("sistemKuliah", value)}
             className="w-full text-sm"
           />
-        </div>
-
-        <div className="flex justify-end items-center">
-          <button
-            type="button"
-            onClick={handleApplyFilter}
-            className="bg-amber-500 text-white px-4 py-2 rounded-md flex items-center hover:bg-amber-600 transition-colors text-xs font-semibold cursor-pointer shadow-xs"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

@@ -35,7 +35,7 @@ export default function PengaturanTagihanPage() {
         </div>
       )}
 
-      <div className="container bg-white shadow-lg rounded border-t-green-800 border-t-4 p-4 mt-2">
+      <div className="container bg-white shadow-lg rounded border-t-2 border-t-green-800 p-4 mt-2">
         <InformationCard />
 
         <div>

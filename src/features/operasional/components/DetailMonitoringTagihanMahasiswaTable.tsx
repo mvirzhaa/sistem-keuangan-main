@@ -28,7 +28,7 @@ const DetailMonitoringTagihanMahasiswaTable: React.FC<
       )}
       <table className="w-full border-collapse border border-gray-200 text-[13px] text-left">
         <thead>
-          <tr className="bg-[#004e82] text-white">
+          <tr className="bg-navy text-white">
             <th
               rowSpan={2}
               className="py-2.5 px-3 border border-[#14568e] text-center w-12 font-bold"
@@ -66,7 +66,7 @@ const DetailMonitoringTagihanMahasiswaTable: React.FC<
               Jenis Akun
             </th>
           </tr>
-          <tr className="bg-[#004e82] text-white">
+          <tr className="bg-navy text-white">
             {accountColumns.map((col) => (
               <th
                 key={col}

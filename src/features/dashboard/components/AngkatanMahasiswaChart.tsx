@@ -97,6 +97,7 @@ export default function AngkatanMahasiswaChart() {
       },
       yAxis: {
         min: 0,
+        maxPadding: 0.18,
         title: {
           text: undefined,
         },
@@ -165,7 +166,9 @@ export default function AngkatanMahasiswaChart() {
           dataLabels: {
             enabled: true,
             inside: false,
-            align: "right",
+            align: "left",
+            x: 4,
+            padding: 1,
             crop: false,
             overflow: "allow",
             style: {

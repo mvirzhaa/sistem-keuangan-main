@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { IoPencil, IoTrash } from "react-icons/io5";
-import { IoMdSave, IoMdClose } from "react-icons/io";
+import { IoMdSave, IoMdRefresh } from "react-icons/io";
 import ListTable, {
   type Column,
 } from "../../../../components/tables/ListTable";
 import TextField from "../../../../components/inputs/TextField";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../../components/modal/InformasiModal";
 
 interface Rekanan {
   id: string;
@@ -102,13 +103,18 @@ const RekananTable: React.FC<RekananTableProps> = ({
     telepon: "",
     alamatEmail: "",
   });
+  const [addError, setAddError] = useState(false);
 
   // For editing existing rows
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [editFormData, setEditFormData] = useState<Partial<Rekanan>>({});
+  const [editError, setEditError] = useState(false);
 
-  // Delete confirmation modal state
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  // Info & confirmation modal states
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    "add" | "edit" | "delete" | null
+  >(null);
   const [itemToDeleteId, setItemToDeleteId] = useState<string | null>(null);
 
   // Handle input changes for new rekanan
@@ -117,6 +123,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
       ...prev,
       [field]: value,
     }));
+    if (addError) setAddError(false);
   };
 
   // Handle input changes for editing rekanan
@@ -125,40 +132,19 @@ const RekananTable: React.FC<RekananTableProps> = ({
       ...prev,
       [field]: value,
     }));
+    if (editError) setEditError(false);
   };
 
   // Handle save for new rekanan
   const handleSaveNew = () => {
-    if (newRekanan.nama && newRekanan.kota) {
-      const nextNo =
-        rekananData.length > 0
-          ? Math.max(...rekananData.map((item) => item.no)) + 1
-          : 1;
-
-      // Add new rekanan
-      setRekananData((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}`,
-          no: nextNo,
-          nama: newRekanan.nama || "",
-          kota: newRekanan.kota || "",
-          telepon: newRekanan.telepon || "",
-          alamatEmail: newRekanan.alamatEmail || "",
-        },
-      ]);
-
-      // Reset form
-      setNewRekanan({
-        nama: "",
-        kota: "",
-        telepon: "",
-        alamatEmail: "",
-      });
-
-      // Close form
-      if (onAddClose) onAddClose();
+    if (!newRekanan.nama?.trim() || !newRekanan.kota?.trim()) {
+      setAddError(true);
+      setIsInfoModalOpen(true);
+      return;
     }
+
+    setAddError(false);
+    setConfirmAction("add");
   };
 
   // Handle cancel for new rekanan
@@ -169,6 +155,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
       telepon: "",
       alamatEmail: "",
     });
+    setAddError(false);
 
     if (onAddClose) onAddClose();
   };
@@ -176,6 +163,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
   // Start editing a row
   const handleStartEdit = (item: Rekanan) => {
     setEditingRowId(item.id);
+    setEditError(false);
     setEditFormData({
       nama: item.nama,
       kota: item.kota,
@@ -186,46 +174,82 @@ const RekananTable: React.FC<RekananTableProps> = ({
 
   // Save edited data
   const handleSaveEdit = () => {
-    if (editingRowId) {
-      setRekananData((prev) =>
-        prev.map((item) =>
-          item.id === editingRowId
-            ? {
-                ...item,
-                nama: editFormData.nama || item.nama,
-                kota: editFormData.kota || item.kota,
-                telepon: editFormData.telepon || item.telepon,
-                alamatEmail: editFormData.alamatEmail || item.alamatEmail,
-              }
-            : item,
-        ),
-      );
-      setEditingRowId(null);
-      setEditFormData({});
+    if (!editingRowId) return;
+    if (!editFormData.nama?.trim() || !editFormData.kota?.trim()) {
+      setEditError(true);
+      setIsInfoModalOpen(true);
+      return;
     }
+
+    setEditError(false);
+    setConfirmAction("edit");
   };
 
   // Cancel editing
   const handleCancelEdit = () => {
     setEditingRowId(null);
     setEditFormData({});
+    setEditError(false);
   };
 
   // Handle delete - open confirmation modal
   const handleDelete = (id: string) => {
     setItemToDeleteId(id);
-    setIsDeleteModalOpen(true);
+    setConfirmAction("delete");
   };
 
-  // Confirm delete
-  const handleConfirmDelete = () => {
-    if (itemToDeleteId) {
+  // Handle confirmation modal
+  const handleConfirmModal = () => {
+    if (confirmAction === "add") {
+      const nextNo =
+        rekananData.length > 0
+          ? Math.max(...rekananData.map((item) => item.no)) + 1
+          : 1;
+
+      setRekananData((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}`,
+          no: nextNo,
+          nama: newRekanan.nama?.trim() || "",
+          kota: newRekanan.kota?.trim() || "",
+          telepon: newRekanan.telepon?.trim() || "",
+          alamatEmail: newRekanan.alamatEmail?.trim() || "",
+        },
+      ]);
+
+      setNewRekanan({
+        nama: "",
+        kota: "",
+        telepon: "",
+        alamatEmail: "",
+      });
+      setAddError(false);
+      if (onAddClose) onAddClose();
+    } else if (confirmAction === "edit" && editingRowId) {
+      setRekananData((prev) =>
+        prev.map((item) =>
+          item.id === editingRowId
+            ? {
+                ...item,
+                nama: editFormData.nama?.trim() || item.nama,
+                kota: editFormData.kota?.trim() || item.kota,
+                telepon: editFormData.telepon ?? item.telepon,
+                alamatEmail: editFormData.alamatEmail ?? item.alamatEmail,
+              }
+            : item,
+        ),
+      );
+      setEditingRowId(null);
+      setEditFormData({});
+      setEditError(false);
+    } else if (confirmAction === "delete" && itemToDeleteId) {
       setRekananData((prev) =>
         prev.filter((item) => item.id !== itemToDeleteId),
       );
+      setItemToDeleteId(null);
     }
-    setIsDeleteModalOpen(false);
-    setItemToDeleteId(null);
+    setConfirmAction(null);
   };
 
   // Prepare data for ListTable
@@ -271,6 +295,11 @@ const RekananTable: React.FC<RekananTableProps> = ({
               onChange={(e) => handleNewInputChange("nama", e)}
               placeholder="Nama Rekanan"
               className="w-full text-xs"
+              inputClassName={
+                addError && !newRekanan.nama?.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -281,6 +310,11 @@ const RekananTable: React.FC<RekananTableProps> = ({
               value={editFormData.nama || ""}
               onChange={(e) => handleEditInputChange("nama", e)}
               className="w-full text-xs"
+              inputClassName={
+                editError && !editFormData.nama?.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -300,6 +334,11 @@ const RekananTable: React.FC<RekananTableProps> = ({
               onChange={(e) => handleNewInputChange("kota", e)}
               placeholder="Kota"
               className="w-full text-xs"
+              inputClassName={
+                addError && !newRekanan.kota?.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -310,6 +349,11 @@ const RekananTable: React.FC<RekananTableProps> = ({
               value={editFormData.kota || ""}
               onChange={(e) => handleEditInputChange("kota", e)}
               className="w-full text-xs"
+              inputClassName={
+                editError && !editFormData.kota?.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -385,18 +429,20 @@ const RekananTable: React.FC<RekananTableProps> = ({
           return (
             <div className="flex justify-center space-x-1">
               <button
-                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer"
+                type="button"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer transition-colors"
                 title="Simpan"
                 onClick={handleSaveNew}
               >
                 <IoMdSave size={16} />
               </button>
               <button
-                className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+                type="button"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelNew}
               >
-                <IoMdClose size={16} />
+                <IoMdRefresh size={16} />
               </button>
             </div>
           );
@@ -406,18 +452,20 @@ const RekananTable: React.FC<RekananTableProps> = ({
           return (
             <div className="flex justify-center space-x-1">
               <button
-                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer"
+                type="button"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer transition-colors"
                 title="Simpan"
                 onClick={handleSaveEdit}
               >
                 <IoMdSave size={16} />
               </button>
               <button
-                className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+                type="button"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelEdit}
               >
-                <IoMdClose size={16} />
+                <IoMdRefresh size={16} />
               </button>
             </div>
           );
@@ -426,14 +474,16 @@ const RekananTable: React.FC<RekananTableProps> = ({
         return (
           <div className="flex justify-center space-x-1">
             <button
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+              type="button"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
               title="Edit"
               onClick={() => handleStartEdit(item)}
             >
               <IoPencil size={16} />
             </button>
             <button
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+              type="button"
+              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
               title="Hapus"
               onClick={() => handleDelete(item.id)}
             >
@@ -463,16 +513,29 @@ const RekananTable: React.FC<RekananTableProps> = ({
         />
       </div>
 
-      {/* Modal Konfirmasi Hapus */}
+      {/* Modal Informasi Validasi */}
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
+      {/* Modal Konfirmasi Simpan / Hapus */}
       <KonfirmasiModal
-        isOpen={isDeleteModalOpen}
+        isOpen={confirmAction !== null}
         onClose={() => {
-          setIsDeleteModalOpen(false);
+          setConfirmAction(null);
           setItemToDeleteId(null);
         }}
-        onConfirm={handleConfirmDelete}
+        onConfirm={handleConfirmModal}
         title="Konfirmasi"
-        message="Apakah anda yakin akan menghapus data ini?"
+        message={
+          confirmAction === "delete"
+            ? "Apakah anda yakin akan menghapus data ini?"
+            : "Apakah anda yakin akan menyimpan data ini?"
+        }
         cancelText="Batalkan"
         confirmText="Ya, Yakin"
       />

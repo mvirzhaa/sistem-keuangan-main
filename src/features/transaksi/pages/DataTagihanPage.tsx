@@ -15,6 +15,10 @@ import { MOCK_MAHASISWA_TRANSAKSI } from "../constants/mockTransaksi";
 import { MOCK_PENDAFTAR } from "../../operasional/constants/mockOperasional";
 import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import {
+  formatLiveIntegerInput,
+  parseIntegerInput,
+} from "../../../common/helpers/currencyInput";
 
 // Opsi Mahasiswa untuk auto-suggest (15 items dari constants)
 const defaultStudentList = MOCK_MAHASISWA_TRANSAKSI;
@@ -177,16 +181,18 @@ export default function DataTagihanPage() {
     if (e) e.preventDefault();
     setSuccessMsg("");
 
-    const nominalNum = parseFloat(nominal.replace(/\D/g, ""));
+    const nominalNum = parseIntegerInput(nominal);
+    const dendaNum = parseIntegerInput(denda);
+    const potonganNum = parseIntegerInput(potonganLangsung);
     const errors: Record<string, boolean> = {
       penerima: !penerima.trim(),
       mahasiswa: !mahasiswaInput.trim(),
       periode: !periode.trim(),
       jenisTagihan: !jenisTagihan || jenisTagihan === "-- Pilih Jenis Tagihan --",
       cicilan: !cicilan.trim(),
-      nominal: isNaN(nominalNum) || nominalNum <= 0,
-      denda: denda.trim() === "" || isNaN(Number(denda)),
-      potonganLangsung: potonganLangsung.trim() === "" || isNaN(Number(potonganLangsung)),
+      nominal: nominal.trim() === "" || nominalNum <= 0,
+      denda: denda.trim() === "" || isNaN(dendaNum),
+      potonganLangsung: potonganLangsung.trim() === "" || isNaN(potonganNum),
     };
 
     const hasError = Object.values(errors).some(Boolean);
@@ -206,7 +212,9 @@ export default function DataTagihanPage() {
     setIsConfirmModalOpen(false);
     setSaving(true);
     try {
-      const nominalNum = parseFloat(nominal.replace(/\D/g, ""));
+      const nominalNum = parseIntegerInput(nominal);
+      const dendaNum = parseIntegerInput(denda);
+      const potonganNum = parseIntegerInput(potonganLangsung);
       const nim = selectedMahasiswa?.nim || mahasiswaInput.split(" - ")[0] || "261107010099";
       const nama =
         selectedMahasiswa?.nama ||
@@ -230,9 +238,9 @@ export default function DataTagihanPage() {
         tglTerbit: tglTerbit || "-",
         tglJatuhTempo: tglJatuhTempo || "-",
         nominal: nominalNum,
-        denda: parseFloat(denda) || 0,
-        potonganLangsung: parseFloat(potonganLangsung) || 0,
-        potongan: parseFloat(potonganLangsung) || 0,
+        denda: dendaNum,
+        potonganLangsung: potonganNum,
+        potongan: potonganNum,
         keterangan: keterangan || "-",
         tglAkhirDispensasi: tglAkhirDispensasi || "-",
         lunas: false,
@@ -264,7 +272,7 @@ export default function DataTagihanPage() {
       </div>
 
       {/* Main Container Card */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-[#10ac84] border-t-4 p-4">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-4">
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-gray-100">
           {/* Left Search & Toggle Sidebar Controls */}
@@ -272,7 +280,7 @@ export default function DataTagihanPage() {
             <button
               type="button"
               onClick={() => setIsSidebarOpen((prev) => !prev)}
-              className="bg-amber-500 hover:bg-amber-600 text-white p-2 rounded-l-md transition-colors cursor-pointer flex items-center justify-center font-bold"
+              className="h-[34px] w-[34px] bg-amber-500 hover:bg-amber-600 text-white rounded-l transition-colors cursor-pointer flex items-center justify-center font-bold shrink-0"
               title={isSidebarOpen ? "Sembunyikan Menu" : "Tampilkan Menu"}
             >
               {isSidebarOpen ? (
@@ -286,15 +294,15 @@ export default function DataTagihanPage() {
               placeholder="Cari Transaksi"
               value={searchKode}
               onChange={(e) => setSearchKode(e.target.value)}
-              className="border-y border-gray-300 py-1.5 px-3 text-xs sm:text-sm focus:outline-none w-48 sm:w-64"
+              className="h-[34px] border-y border-gray-300 px-3 text-xs sm:text-sm focus:outline-none w-48 sm:w-64"
             />
             <button
               type="button"
               onClick={() => {}}
-              className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-r-md transition-colors cursor-pointer flex items-center justify-center"
+              className="h-[34px] w-[34px] bg-green-600 hover:bg-green-700 text-white rounded-r transition-colors cursor-pointer flex items-center justify-center shrink-0"
               title="Cari"
             >
-              <IoMdSearch className="text-base" />
+              <IoMdSearch size={18} />
             </button>
           </div>
 
@@ -365,7 +373,7 @@ export default function DataTagihanPage() {
               <div className="space-y-3.5">
                 {/* 1. Kode Tagihan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Kode Tagihan
                   </label>
                   <div className="flex-1 py-1 text-gray-600 italic">
@@ -375,7 +383,7 @@ export default function DataTagihanPage() {
 
                 {/* 2. Penerima* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Penerima<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -399,7 +407,7 @@ export default function DataTagihanPage() {
 
                 {/* 3. Mahasiswa* / Pendaftar* (Cari Mahasiswa / Cari Pendaftar) */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 relative">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     {isPendaftar ? "Pendaftar" : "Mahasiswa"}
                     <span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
@@ -450,7 +458,7 @@ export default function DataTagihanPage() {
 
                 {/* 4. Tgl. Tagihan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Tgl. Tagihan
                   </label>
                   <div className="flex-1">
@@ -463,7 +471,7 @@ export default function DataTagihanPage() {
 
                 {/* 5. Periode* (Default: 2026 Ganjil sesuai gambar) */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Periode<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1 relative">
@@ -486,7 +494,7 @@ export default function DataTagihanPage() {
 
                 {/* 6. Bulan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Bulan
                   </label>
                   <div className="flex-1">
@@ -506,7 +514,7 @@ export default function DataTagihanPage() {
 
                 {/* 7. Tahun */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Tahun
                   </label>
                   <div className="flex-1">
@@ -526,7 +534,7 @@ export default function DataTagihanPage() {
 
                 {/* 8. Jenis Tagihan* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Jenis Tagihan<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -551,7 +559,7 @@ export default function DataTagihanPage() {
 
                 {/* 9. Cicilan Ke-* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Cicilan Ke-<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -574,7 +582,7 @@ export default function DataTagihanPage() {
               <div className="space-y-3.5">
                 {/* 1. Tgl. Terbit Tagihan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Tgl. Terbit Tagihan
                   </label>
                   <div className="flex-1">
@@ -587,7 +595,7 @@ export default function DataTagihanPage() {
 
                 {/* 2. Tgl. Jatuh Tempo */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Tgl. Jatuh Tempo
                   </label>
                   <div className="flex-1">
@@ -600,36 +608,44 @@ export default function DataTagihanPage() {
 
                 {/* 3. Nominal* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Nominal<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
                       placeholder="0"
                       value={nominal}
                       onChange={(e) => {
-                        setNominal(e.target.value);
+                        const { formatted } = formatLiveIntegerInput(e.target.value, {
+                          allowEmpty: true,
+                        });
+                        setNominal(formatted);
                         setFieldErrors((prev) => ({ ...prev, nominal: false }));
                       }}
                       className={`w-full border ${
                         fieldErrors.nominal ? "border-red-500" : "border-gray-300"
-                      } rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500`}
+                      } rounded px-3 py-1.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-right`}
                     />
                   </div>
                 </div>
 
                 {/* 4. Denda* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Denda<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
                       value={denda}
                       onChange={(e) => {
-                        setDenda(e.target.value);
+                        const { formatted } = formatLiveIntegerInput(e.target.value, {
+                          allowEmpty: false,
+                        });
+                        setDenda(formatted);
                         setFieldErrors((prev) => ({ ...prev, denda: false }));
                       }}
                       className={`w-full border ${
@@ -641,15 +657,19 @@ export default function DataTagihanPage() {
 
                 {/* 5. Potongan Langsung* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Potongan Langsung<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
                       value={potonganLangsung}
                       onChange={(e) => {
-                        setPotonganLangsung(e.target.value);
+                        const { formatted } = formatLiveIntegerInput(e.target.value, {
+                          allowEmpty: false,
+                        });
+                        setPotonganLangsung(formatted);
                         setFieldErrors((prev) => ({ ...prev, potonganLangsung: false }));
                       }}
                       className={`w-full border ${
@@ -661,7 +681,7 @@ export default function DataTagihanPage() {
 
                 {/* 6. Keterangan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Keterangan
                   </label>
                   <div className="flex-1">
@@ -676,7 +696,7 @@ export default function DataTagihanPage() {
 
                 {/* 7. Lunas? */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Lunas?
                   </label>
                   <div className="flex-1 py-1">
@@ -686,7 +706,7 @@ export default function DataTagihanPage() {
 
                 {/* 8. Tgl. Akhir Dispensasi */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-[#337ab7] font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
                     Tgl. Akhir Dispensasi
                   </label>
                   <div className="flex-1">

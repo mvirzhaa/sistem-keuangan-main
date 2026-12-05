@@ -301,7 +301,7 @@ export default function DepositPage() {
       </div>
 
       {/* Wrapper Tabel dengan background putih */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-green-800 border-t-4 p-5 mt-4">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-5 mt-4">
         {/* Controls Bar: Search & Action Buttons */}
         <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 justify-between items-stretch sm:items-center mb-4 gap-2">
           {/* Sisi Kiri: Dropdown Kategori & Search Field & Reset */}
@@ -313,27 +313,28 @@ export default function DepositPage() {
               onChange={(val) => setSearchCategory(val)}
               className="w-full sm:w-40 text-xs"
             />
-            <div className="flex space-x-1 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Transaksi"
                 value={searchInput}
                 onChange={(val) => setSearchInput(val)}
                 onEnter={handleSearch}
                 className="w-full sm:w-80 text-xs"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
-                icon={<IoMdSearch />}
+                icon={<IoMdSearch size={18} />}
                 variant="success"
                 onClick={handleSearch}
                 title="Cari"
-                className="text-xs shrink-0 cursor-pointer"
+                className="rounded-none"
               />
               <IconButton
-                icon={<IoMdRefresh />}
-                variant="info"
+                icon={<IoMdRefresh size={18} />}
+                variant="primary"
                 onClick={handleReset}
                 title="Refresh / Reset"
-                className="text-xs shrink-0 cursor-pointer"
+                className="rounded-l-none rounded-r"
               />
             </div>
           </div>

@@ -247,7 +247,7 @@ export default function PembayaranPage() {
       </div>
 
       {/* Main Container Card */}
-      <div className="container shadow-lg rounded border-t-emerald-600 border-t-4 p-4 min-h-96 bg-white">
+      <div className="container shadow-lg rounded border-t-2 border-t-green-800 p-4 min-h-96 bg-white">
         {/* Filter / Search Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-start space-y-2 sm:space-y-0 sm:space-x-3 mb-5">
           {/* User Type Dropdown */}
@@ -260,7 +260,7 @@ export default function PembayaranPage() {
           />
 
           {/* Search Input AutoComplete + Buttons Group */}
-          <div className="flex items-center space-x-1.5 w-full sm:w-auto">
+          <div className="flex items-center w-full sm:w-auto">
             <AutoComplete
               data={searchResults}
               value={searchValue}
@@ -279,6 +279,7 @@ export default function PembayaranPage() {
                   : "Masukkan NIM / Nama Mahasiswa"
               }
               className="w-full sm:w-[420px]"
+              inputClassName="rounded-l rounded-r-none border-r-0"
             />
 
             {/* Button 1: Inquiry */}
@@ -286,6 +287,7 @@ export default function PembayaranPage() {
               icon={<IoMdSearch size={18} />}
               text="Inquiry"
               variant="primary"
+              className="rounded-none"
               onClick={handleInquiry}
             />
 
@@ -293,6 +295,7 @@ export default function PembayaranPage() {
             <IconButton
               icon={<IoMdRefresh size={18} />}
               variant="warning"
+              className="rounded-none"
               onClick={handleReset}
             />
 
@@ -300,6 +303,7 @@ export default function PembayaranPage() {
             <IconButton
               icon={<IoList size={18} />}
               variant="info"
+              className="rounded-l-none rounded-r"
               onClick={handleNavigateToList}
             />
           </div>

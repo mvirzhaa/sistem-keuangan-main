@@ -559,7 +559,7 @@ export default function TagihanPage() {
       </div>
 
       {/* Table Card (bg-white, green border, search bar & action buttons) */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-[#10ac84] border-t-4 p-4 mt-4">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-4 mt-4">
         <div className="flex flex-col lg:flex-row space-y-3 lg:space-y-0 justify-between items-start lg:items-center mb-4">
           {/* Search Controls */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
@@ -570,7 +570,7 @@ export default function TagihanPage() {
               onChange={(val) => setSearchCategory(val)}
               className="w-full sm:w-44 text-xs sm:text-sm"
             />
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari Transaksi"
                 value={searchInput}
@@ -580,20 +580,24 @@ export default function TagihanPage() {
                 }}
                 onEnter={handleSearch}
                 className="w-full sm:w-80 text-xs"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
-                icon={<IoMdSearch className="text-base" />}
+                icon={<IoMdSearch size={18} />}
                 variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
                 title="Cari"
               />
               <IconButton
                 icon={
                   <IoMdRefresh
-                    className={`text-base ${loading ? "animate-spin" : ""}`}
+                    size={18}
+                    className={loading ? "animate-spin" : ""}
                   />
                 }
-                variant="info"
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleRefresh}
                 title="Reset & Refresh Data"
               />

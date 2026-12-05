@@ -65,7 +65,7 @@ export default function JenisTransaksiPage() {
         <h1 className="text-2xl font-medium">Jenis Transaksi</h1>
       </div>
 
-      <div className="shadow-md rounded-md overflow-hidden bg-white border-t-4 border-t-green-600 px-4 sm:px-32 py-4">
+      <div className="shadow-md rounded-md overflow-hidden bg-white border-t-2 border-t-green-800 px-4 sm:px-32 py-4">
         {/* Table using ListTable */}
         <div className="overflow-x-auto text-sm">
           <ListTable

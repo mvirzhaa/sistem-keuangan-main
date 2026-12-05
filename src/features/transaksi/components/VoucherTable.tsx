@@ -3,6 +3,12 @@ import ListTable, { type Column } from "../../../components/tables/ListTable";
 import { IoMdCheckmark, IoMdClose } from "react-icons/io";
 import { MdEdit } from "react-icons/md";
 import { type VoucherData } from "../services/transaksi.api";
+import {
+  formatCurrencyID,
+  formatLiveCurrencyWithDecimal,
+  parseCurrencyInput,
+  placeCaretBeforeDecimal,
+} from "../../../common/helpers/currencyInput";
 
 export type { VoucherData };
 
@@ -32,24 +38,26 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
     }
   };
 
-  // Format number to currency
+  // Format number to currency with ",00"
   const formatCurrency = (value: number) => {
-    return value.toLocaleString("id-ID");
+    return formatCurrencyID(value);
   };
 
   const handleEditClick = (item: VoucherData) => {
     setEditingItemId(item.id);
-    setEditingValue(String(item.nominal));
+    setEditingValue(item.nominal > 0 ? formatCurrencyID(item.nominal) : "");
   };
 
-  const handleInputChange = (value: string) => {
-    // Only allow numbers and separators
-    const cleanValue = value.replace(/[^\d]/g, "");
-    setEditingValue(cleanValue);
+  const handleInputChange = (value: string, inputEl: HTMLInputElement) => {
+    const { formatted } = formatLiveCurrencyWithDecimal(value, editingValue, {
+      allowEmpty: true,
+    });
+    setEditingValue(formatted);
+    placeCaretBeforeDecimal(inputEl, formatted);
   };
 
   const handleSaveEdit = (item: VoucherData) => {
-    const numericValue = parseFloat(editingValue);
+    const numericValue = parseCurrencyInput(editingValue);
 
     if (!isNaN(numericValue) && onEdit) {
       onEdit(item, numericValue);
@@ -109,15 +117,20 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
         if (editingItemId === item.id) {
           return (
             <div
-              className="flex justify-start items-center"
+              className="flex justify-end items-center"
               onClick={(e) => e.stopPropagation()}
             >
               <input
                 type="text"
+                inputMode="numeric"
                 value={editingValue}
-                onChange={(e) => handleInputChange(e.target.value)}
+                onChange={(e) => handleInputChange(e.target.value, e.currentTarget)}
+                onFocus={(e) =>
+                  placeCaretBeforeDecimal(e.currentTarget, editingValue)
+                }
+                placeholder="0,00"
                 autoFocus
-                className="w-full max-w-[140px] px-3 py-1.5 text-left border-2 border-[#00c05b] rounded-lg text-sm text-gray-800 bg-white focus:outline-none shadow-xs font-normal"
+                className="w-full max-w-[150px] px-3 py-1.5 text-right border-2 border-green-600 rounded-lg text-sm text-gray-800 bg-white focus:outline-none shadow-xs font-normal"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     handleSaveEdit(item);

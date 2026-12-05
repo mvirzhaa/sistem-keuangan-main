@@ -12,10 +12,14 @@ export type { ChannelPembayaranSiakad };
 interface ChannelPembayaranSiakadTableProps {
   data: ChannelPembayaranSiakad[];
   isAdding?: boolean;
+  editingId?: string | null;
+  onStartEdit?: (id: string) => void;
+  onCancelEdit?: () => void;
   onSaveAdd?: (newItem: ChannelPembayaranSiakad) => void;
   onCancelAdd?: () => void;
   onUpdateItem?: (updatedItem: ChannelPembayaranSiakad) => void;
   onDeleteItem?: (item: ChannelPembayaranSiakad) => void;
+  onValidationError?: () => void;
 }
 
 const ChannelPembayaranSiakadTable: React.FC<
@@ -23,13 +27,30 @@ const ChannelPembayaranSiakadTable: React.FC<
 > = ({
   data,
   isAdding = false,
+  editingId: controlledEditingId,
+  onStartEdit,
+  onCancelEdit,
   onSaveAdd,
   onCancelAdd,
   onUpdateItem,
   onDeleteItem,
+  onValidationError,
 }) => {
-  // State for which row is currently being edited in-place
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // Fallback internal editingId when uncontrolled
+  const [internalEditingId, setInternalEditingId] = useState<string | null>(
+    null,
+  );
+  const editingId =
+    controlledEditingId !== undefined ? controlledEditingId : internalEditingId;
+  const setEditing = (id: string | null) => {
+    if (controlledEditingId === undefined) {
+      setInternalEditingId(id);
+    } else if (id === null) {
+      onCancelEdit?.();
+    } else {
+      onStartEdit?.(id);
+    }
+  };
 
   // Define columns matching Image 1
   const columns: Column<ChannelPembayaranSiakad>[] = [
@@ -74,7 +95,7 @@ const ChannelPembayaranSiakadTable: React.FC<
         <div className="flex justify-center space-x-1">
           <button
             type="button"
-            onClick={() => setEditingId(item.id)}
+            onClick={() => setEditing(item.id)}
             className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
             title="Edit"
           >
@@ -103,9 +124,12 @@ const ChannelPembayaranSiakadTable: React.FC<
           isEdit={true}
           onSave={(updated) => {
             onUpdateItem?.(updated);
-            setEditingId(null);
+            if (controlledEditingId === undefined) {
+              setInternalEditingId(null);
+            }
           }}
-          onCancel={() => setEditingId(null)}
+          onCancel={() => setEditing(null)}
+          onValidationError={onValidationError}
         />
       );
     }
@@ -130,6 +154,7 @@ const ChannelPembayaranSiakadTable: React.FC<
               isEdit={false}
               onSave={(newItem) => onSaveAdd?.(newItem)}
               onCancel={() => onCancelAdd?.()}
+              onValidationError={onValidationError}
             />
           ) : undefined
         }

@@ -23,12 +23,20 @@ export interface MonitoringTarifData {
 interface MonitoringTarifTableProps {
   data: MonitoringTarifData[];
   loading?: boolean;
+  penerima?: string;
   onView?: (item: MonitoringTarifData) => void;
   onSelectionChange?: (selectedItems: MonitoringTarifData[]) => void;
 }
 
-const MonitoringTarifTable: React.FC<MonitoringTarifTableProps> = ({ data, loading = false, onView, onSelectionChange }) => {
+const MonitoringTarifTable: React.FC<MonitoringTarifTableProps> = ({
+  data,
+  loading = false,
+  penerima = "Mahasiswa",
+  onView,
+  onSelectionChange,
+}) => {
   const [selectedItems, setSelectedItems] = useState<MonitoringTarifData[]>([]);
+  const isPendaftar = penerima.toLowerCase() === "pendaftar";
 
   const handleSelectionChange = (items: MonitoringTarifData[]) => {
     setSelectedItems(items);
@@ -63,12 +71,17 @@ const MonitoringTarifTable: React.FC<MonitoringTarifTableProps> = ({ data, loadi
       header: "Gelombang",
       sortable: true,
     },
-    {
-      key: "jenisPilihan",
-      header: "Jenis Pilihan",
-      sortable: true,
-      render: (item) => item.jenisPilihan || "Sarjana",
-    },
+    ...(isPendaftar
+      ? [
+          {
+            key: "jenisPilihan",
+            header: "Jenis Pilihan",
+            sortable: true,
+            render: (item: MonitoringTarifData) =>
+              item.jenisPilihan || "Sarjana",
+          },
+        ]
+      : []),
     {
       key: "totalAkun",
       header: "Total Akun",

@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import Dropdown from "../../../components/inputs/Dropdown";
 import TextField from "../../../components/inputs/TextField";
+import { formatLiveIntegerInput } from "../../../common/helpers/currencyInput";
 import {
   TARIF_FREKUENSI_DENDA_OPTIONS,
   TARIF_GELOMBANG_OPTIONS,
@@ -41,17 +42,17 @@ interface DetailTarifUktFormProps {
   className?: string;
 }
 
-const formatDisplayCurrency = (raw: string | number | undefined) => {
-  if (raw === undefined || raw === null || raw === "") return "";
+const formatDisplayCurrency = (
+  raw: string | number | undefined,
+  defaultZero = false,
+) => {
+  if (raw === undefined || raw === null || raw === "") {
+    return defaultZero ? "0,00" : "";
+  }
   const cleaned = String(raw).replace(/[^\d]/g, "");
-  if (!cleaned) return "";
+  if (!cleaned) return defaultZero ? "0,00" : "";
   const num = Number(cleaned);
   return `${num.toLocaleString("id-ID")},00`;
-};
-
-const formatEditableCurrency = (raw: string | undefined) => {
-  if (!raw) return "";
-  return raw;
 };
 
 const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
@@ -133,7 +134,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
         {/* Kolom Kiri */}
         <div className="space-y-3">
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-medium text-blue-800">
+            <label className="col-span-4 text-sm font-semibold text-label">
               Periode Masuk<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -154,7 +155,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           </div>
 
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-medium text-blue-800">
+            <label className="col-span-4 text-sm font-semibold text-label">
               Gelombang<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -175,7 +176,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           </div>
 
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-medium text-blue-800">
+            <label className="col-span-4 text-sm font-semibold text-label">
               Sistem Kuliah<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -199,7 +200,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
         {/* Kolom Kanan */}
         <div className="space-y-3">
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-medium text-blue-800">
+            <label className="col-span-4 text-sm font-semibold text-label">
               Jalur Pendaftaran<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -220,7 +221,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           </div>
 
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-medium text-blue-800">
+            <label className="col-span-4 text-sm font-semibold text-label">
               Program Studi<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -244,7 +245,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
 
       {/* Section: Tarif dan Kuota Penerima UKT */}
       <div className="space-y-4 pt-2">
-        <h3 className="text-sm font-semibold text-green-800 border-b-2 border-[#0e9f6e] pb-1.5 w-full">
+        <h3 className="text-sm font-semibold text-green-800 border-b-2 border-emerald-600 pb-1.5 w-full">
           Tarif dan Kuota Penerima UKT
         </h3>
 
@@ -252,7 +253,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           {/* Kolom Kiri */}
           <div className="space-y-3">
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-medium text-blue-800">
+              <label className="col-span-4 text-sm font-semibold text-label">
                 Kelompok UKT<span className="text-red-500 ml-0.5">*</span>
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -273,7 +274,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
             </div>
 
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-medium text-blue-800">
+              <label className="col-span-4 text-sm font-semibold text-label">
                 Kuota Penerima UKT
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -294,7 +295,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           {/* Kolom Kanan */}
           <div className="space-y-3">
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-medium text-blue-800">
+              <label className="col-span-4 text-sm font-semibold text-label">
                 Nominal Tarif (Rp.)
                 <span className="text-red-500 ml-0.5">*</span>
               </label>
@@ -305,16 +306,22 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
                   </span>
                 ) : (
                   <TextField
-                    type="number"
+                    type="text"
                     placeholder="Nominal Tarif (Rp.)"
-                    value={formatEditableCurrency(formData.nominalTarif)}
-                    onChange={(val) => onChange("nominalTarif", val)}
+                    value={formData.nominalTarif}
+                    onChange={(val) =>
+                      onChange(
+                        "nominalTarif",
+                        formatLiveIntegerInput(val, { allowEmpty: true })
+                          .formatted,
+                      )
+                    }
                     error={errors.nominalTarif ? "true" : undefined}
-                    inputClassName={
+                    inputClassName={`text-right ${
                       errors.nominalTarif
                         ? "!border-red-500 ring-1 ring-red-500"
                         : ""
-                    }
+                    }`}
                     className="w-full"
                   />
                 )}
@@ -322,7 +329,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
             </div>
 
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-medium text-blue-800">
+              <label className="col-span-4 text-sm font-semibold text-label">
                 Jml. Cicilan<span className="text-red-500 ml-0.5">*</span>
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -343,78 +350,90 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
         </div>
       </div>
 
-      {/* Section: Skema Cicilan Tagihan UKT */}
-      <div className="space-y-4 pt-2">
-        <h3 className="text-sm font-semibold text-green-800 border-b-2 border-[#0e9f6e] pb-1.5 w-full">
-          Skema Cicilan Tagihan UKT
-        </h3>
+      {/* Section: Skema Cicilan Tagihan UKT (hanya tampil pada detail / edit, tidak saat tambah) */}
+      {mode !== "create" && (
+        <div className="space-y-4 pt-2">
+          <h3 className="text-sm font-semibold text-green-800 border-b-2 border-emerald-600 pb-1.5 w-full">
+            Skema Cicilan Tagihan UKT
+          </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
-          <div className="space-y-3">
-            {leftCicilan.map((item) => (
-              <div
-                key={item.index}
-                className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100"
-              >
-                <label className="col-span-4 text-sm font-medium text-blue-800">
-                  Nominal Cicilan Ke-{item.labelNo}
-                </label>
-                <div className="col-span-8 text-sm text-gray-800">
-                  {isView ? (
-                    <span className="block py-1">
-                      {formatDisplayCurrency(item.value)}
-                    </span>
-                  ) : (
-                    <TextField
-                      type="number"
-                      placeholder={`Nominal Cicilan Ke-${item.labelNo}`}
-                      value={item.value}
-                      onChange={(val) =>
-                        handleCicilanItemChange(item.index, val)
-                      }
-                      className="w-full"
-                    />
-                  )}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
+            <div className="space-y-3">
+              {leftCicilan.map((item) => (
+                <div
+                  key={item.index}
+                  className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100"
+                >
+                  <label className="col-span-4 text-sm font-semibold text-label">
+                    Nominal Cicilan Ke-{item.labelNo}
+                  </label>
+                  <div className="col-span-8 text-sm text-gray-800">
+                    {isView ? (
+                      <span className="block py-1">
+                        {formatDisplayCurrency(item.value)}
+                      </span>
+                    ) : (
+                      <TextField
+                        type="text"
+                        placeholder={`Nominal Cicilan Ke-${item.labelNo}`}
+                        value={item.value}
+                        onChange={(val) =>
+                          handleCicilanItemChange(
+                            item.index,
+                            formatLiveIntegerInput(val, { allowEmpty: true })
+                              .formatted,
+                          )
+                        }
+                        inputClassName="text-right"
+                        className="w-full"
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          <div className="space-y-3">
-            {rightCicilan.map((item) => (
-              <div
-                key={item.index}
-                className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100"
-              >
-                <label className="col-span-4 text-sm font-medium text-blue-800">
-                  Nominal Cicilan Ke-{item.labelNo}
-                </label>
-                <div className="col-span-8 text-sm text-gray-800">
-                  {isView ? (
-                    <span className="block py-1">
-                      {formatDisplayCurrency(item.value)}
-                    </span>
-                  ) : (
-                    <TextField
-                      type="number"
-                      placeholder={`Nominal Cicilan Ke-${item.labelNo}`}
-                      value={item.value}
-                      onChange={(val) =>
-                        handleCicilanItemChange(item.index, val)
-                      }
-                      className="w-full"
-                    />
-                  )}
+            <div className="space-y-3">
+              {rightCicilan.map((item) => (
+                <div
+                  key={item.index}
+                  className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100"
+                >
+                  <label className="col-span-4 text-sm font-semibold text-label">
+                    Nominal Cicilan Ke-{item.labelNo}
+                  </label>
+                  <div className="col-span-8 text-sm text-gray-800">
+                    {isView ? (
+                      <span className="block py-1">
+                        {formatDisplayCurrency(item.value)}
+                      </span>
+                    ) : (
+                      <TextField
+                        type="text"
+                        placeholder={`Nominal Cicilan Ke-${item.labelNo}`}
+                        value={item.value}
+                        onChange={(val) =>
+                          handleCicilanItemChange(
+                            item.index,
+                            formatLiveIntegerInput(val, { allowEmpty: true })
+                              .formatted,
+                          )
+                        }
+                        inputClassName="text-right"
+                        className="w-full"
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Section: Aturan Denda Keterlambatan Pembayaran */}
       <div className="space-y-4 pt-2">
-        <h3 className="text-sm font-semibold text-green-800 border-b-2 border-[#0e9f6e] pb-1.5 w-full">
+        <h3 className="text-sm font-semibold text-green-800 border-b-2 border-emerald-600 pb-1.5 w-full">
           Aturan Denda Keterlambatan Pembayaran
         </h3>
 
@@ -422,7 +441,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           {/* Kolom Kiri */}
           <div className="space-y-3">
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-medium text-blue-800">
+              <label className="col-span-4 text-sm font-semibold text-label">
                 Frekuensi Denda
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -442,19 +461,26 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
             </div>
 
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-medium text-blue-800">
+              <label className="col-span-4 text-sm font-semibold text-label">
                 Nominal Denda (Rp.)
               </label>
               <div className="col-span-8 text-sm text-gray-800">
                 {isView ? (
                   <span className="block py-1">
-                    {formatDisplayCurrency(formData.nominalDenda)}
+                    {formatDisplayCurrency(formData.nominalDenda, true)}
                   </span>
                 ) : (
                   <TextField
-                    type="number"
+                    type="text"
                     value={formData.nominalDenda}
-                    onChange={(val) => onChange("nominalDenda", val)}
+                    onChange={(val) =>
+                      onChange(
+                        "nominalDenda",
+                        formatLiveIntegerInput(val, { allowEmpty: true })
+                          .formatted,
+                      )
+                    }
+                    inputClassName="text-right"
                     className="w-full"
                   />
                 )}
@@ -465,19 +491,26 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           {/* Kolom Kanan */}
           <div className="space-y-3">
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-medium text-blue-800">
+              <label className="col-span-4 text-sm font-semibold text-label">
                 Max. Denda (Rp.)
               </label>
               <div className="col-span-8 text-sm text-gray-800">
                 {isView ? (
                   <span className="block py-1">
-                    {formatDisplayCurrency(formData.maxDenda)}
+                    {formatDisplayCurrency(formData.maxDenda, true)}
                   </span>
                 ) : (
                   <TextField
-                    type="number"
+                    type="text"
                     value={formData.maxDenda}
-                    onChange={(val) => onChange("maxDenda", val)}
+                    onChange={(val) =>
+                      onChange(
+                        "maxDenda",
+                        formatLiveIntegerInput(val, { allowEmpty: true })
+                          .formatted,
+                      )
+                    }
+                    inputClassName="text-right"
                     className="w-full"
                   />
                 )}

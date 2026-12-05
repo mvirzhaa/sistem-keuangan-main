@@ -1,18 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  IoMailOutline,
-  IoLockClosedOutline,
-  IoEyeOutline,
-  IoEyeOffOutline,
-  IoTrendingUp,
-  IoArrowForward,
-} from "react-icons/io5";
-import TextField from "../../../components/inputs/TextField";
+import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { useAuth } from "../hooks/useAuth";
 import { validateLoginForm } from "../utils/validation";
 import logoUika from "../../../assets/logo-uika.png";
-import bgImage from "../../../assets/background-uika.jpg";
+import bgImage from "../../../assets/campus-uika.jpg";
+import damask from "../../../assets/damask-light.png";
 
 export default function LoginPage() {
   document.title = "Login - Sistem Keuangan";
@@ -95,166 +88,115 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f6fa] flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-2 p-3 sm:p-4 lg:p-5 gap-6 lg:gap-8 items-stretch">
-          {/* Left Column: Form Section */}
-          <div className="flex flex-col justify-center px-4 py-4 sm:px-8 sm:py-6 lg:px-8 lg:py-6">
-            {/* Logo / Portal Badge */}
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-base shadow-sm shrink-0">
-                <img src={logoUika} alt="Logo Sistem Keuangan UIKA" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold tracking-wider text-[#0b5e42] uppercase">
-                  PORTAL KEUANGAN
-                </span>
-                <span className="text-base font-bold text-gray-900 leading-tight">
-                  Universitas Ibn Khaldun Bogor
-                </span>
-              </div>
+    <div
+      className="min-h-screen flex items-center justify-center p-6 bg-[#ececec] bg-repeat"
+      style={{ backgroundImage: `url(${damask})`, backgroundSize: "60px 60px" }}
+    >
+      <div className="w-full max-w-[1010px] min-h-[640px] grid grid-cols-1 lg:grid-cols-[1.37fr_1fr] bg-white rounded-[10px] overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.12)]">
+        {/* Kiri: foto kampus */}
+        <div
+          className="relative hidden lg:block bg-[#2d4a2b] bg-cover bg-top"
+          style={{ backgroundImage: `url(${bgImage})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent from-45% to-black/55" />
+          <div className="absolute left-[30px] right-5 bottom-[34px] text-white z-10">
+            <div className="inline-block text-[#d4ef4a] text-base tracking-wide pb-2 mb-3.5 border-b-2 border-[#d4ef4a]">
+              SELAMAT DATANG
             </div>
-
-            {/* Title & Subtitle */}
-            <div className="mb-7">
-              <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-                Sistem Keuangan Mahasiswa
-              </h1>
-              <p className="text-gray-500 text-sm mt-1.5">
-                Masuk ke akun Anda untuk melanjutkan
-              </p>
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="mb-5 p-3.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center space-x-2">
-                <span className="font-medium">{error}</span>
-              </div>
-            )}
-
-            {/* Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <TextField
-                id="email"
-                label="Email"
-                type="email"
-                placeholder="Masukkan email Anda"
-                value={formData.email}
-                onChange={(value) => handleInputChange("email", value)}
-                onEnter={() => handleEnter("email")}
-                leftIcon={<IoMailOutline size={19} className="text-gray-400" />}
-                error={errors.email}
-                fullWidth
-                required
-                disabled={isLoginLoading}
-                inputClassName="py-2.5 rounded-xl border-gray-200 focus:border-[#0b5e42] focus:ring-2 focus:ring-[#0b5e42]/20 text-gray-800 placeholder:text-gray-400 text-sm"
-              />
-
-              <TextField
-                id="password"
-                label="Password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Masukkan password Anda"
-                value={formData.password}
-                onChange={(value) => handleInputChange("password", value)}
-                onEnter={() => handleEnter("password")}
-                leftIcon={
-                  <IoLockClosedOutline size={19} className="text-gray-400" />
-                }
-                rightIcon={
-                  showPassword ? (
-                    <IoEyeOffOutline
-                      size={19}
-                      className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
-                    />
-                  ) : (
-                    <IoEyeOutline
-                      size={19}
-                      className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
-                    />
-                  )
-                }
-                onIconClick={() => setShowPassword(!showPassword)}
-                error={errors.password}
-                fullWidth
-                required
-                disabled={isLoginLoading}
-                inputClassName="py-2.5 rounded-xl border-gray-200 focus:border-[#0b5e42] focus:ring-2 focus:ring-[#0b5e42]/20 text-gray-800 placeholder:text-gray-400 text-sm"
-              />
-
-              {/* Remember Me & Forgot Password */}
-              <div className="flex items-center justify-between text-sm pt-1">
-                <label
-                  htmlFor="rememberMe"
-                  className="flex items-center cursor-pointer select-none group"
-                >
-                  <input
-                    id="rememberMe"
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    disabled={isLoginLoading}
-                    className="w-4 h-4 rounded border-gray-300 text-[#0b5e42] focus:ring-[#0b5e42] focus:ring-offset-0 cursor-pointer accent-[#0b5e42]"
-                  />
-                  <span className="ml-2.5 text-gray-600 group-hover:text-gray-800 transition-colors">
-                    Ingat saya
-                  </span>
-                </label>
-                <a
-                  href="#"
-                  onClick={(e) => e.preventDefault()}
-                  className="text-[#0b5e42] hover:text-[#084832] font-semibold text-sm transition-colors hover:underline"
-                >
-                  Lupa password?
-                </a>
-              </div>
-
-              {/* Submit Button */}
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={isLoginLoading}
-                  className={`w-full py-3 px-4 rounded-xl text-white font-semibold text-sm transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg shadow-[#0b5e42]/20 ${
-                    isLoginLoading
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-[#0b5e42] hover:bg-[#084832] active:scale-[0.99] cursor-pointer"
-                  }`}
-                >
-                  {isLoginLoading ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                      <span>Memproses...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Masuk</span>
-                      <IoArrowForward className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-
-            {/* Divider */}
-            <div className="relative my-7">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t-2 border-gray-200" />
-              </div>
-            </div>
-
+            <div className="text-[30px] font-light leading-tight">Sistem Informasi Keuangan</div>
+            <div className="text-[25px] font-bold">Universitas Ibn Khaldun Bogor</div>
           </div>
+        </div>
 
-          {/* Right Column: Visual Showcase Section */}
-          <div className="hidden lg:flex relative rounded-2xl overflow-hidden min-h-[540px] flex-col justify-end p-5 bg-slate-900 border border-slate-800 shadow-inner">
-            {/* Background Image */}
-            <img
-              src={bgImage}
-              alt="Sistem Keuangan UIKA"
-              className="absolute inset-0 w-full h-full object-cover object-center"
+        {/* Kanan: form login */}
+        <div className="flex flex-col px-8 pt-[30px] pb-[22px]">
+          <img src={logoUika} alt="Logo Universitas Ibn Khaldun Bogor" className="w-[100px] h-[100px] object-contain self-center mb-3.5" />
+          <h1 className="text-center text-xl font-bold text-[#222] mb-1">Masuk dan Verifikasi</h1>
+          <p className="text-center text-[13px] text-[#333] mb-[18px] leading-relaxed">
+            Silakan masuk menggunakan akun petugas keuangan yang terdaftar.
+          </p>
+
+          {error && (
+            <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded text-[13px] text-red-700">{error}</div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col" noValidate>
+            <label htmlFor="email" className="text-[13.5px] text-[#333] font-medium mt-3.5">
+              Email<span className="text-[#e74c3c]">*</span>
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="username"
+              placeholder="Masukkan email yang terdaftar"
+              value={formData.email}
+              onChange={(e) => handleInputChange("email", e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleEnter("email"))}
+              disabled={isLoginLoading}
+              className="w-full border-0 border-b border-[#d5d5d5] px-0.5 py-[9px] outline-none text-[13.5px] bg-transparent focus:border-[#2f74c0]"
             />
+            {errors.email && <span className="text-xs text-[#e74c3c] mt-1">{errors.email}</span>}
 
-            {/* Dark Gradient Overlay for bottom text legibility */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-black/5 pointer-events-none" />
+            <label htmlFor="password" className="text-[13.5px] text-[#333] font-medium mt-3.5">
+              Password<span className="text-[#e74c3c]">*</span>
+            </label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Masukkan password"
+                value={formData.password}
+                onChange={(e) => handleInputChange("password", e.target.value)}
+                disabled={isLoginLoading}
+                className="w-full border-0 border-b border-[#d5d5d5] px-0.5 py-[9px] pr-8 outline-none text-[13.5px] bg-transparent focus:border-[#2f74c0]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label="Tampilkan password"
+                className="absolute right-1.5 top-2.5 text-[#555] cursor-pointer"
+              >
+                {showPassword ? <IoEyeOutline size={17} /> : <IoEyeOffOutline size={17} />}
+              </button>
+            </div>
+            {errors.password && <span className="text-xs text-[#e74c3c] mt-1">{errors.password}</span>}
+
+            <div className="flex items-center justify-between mt-2.5 text-[12.5px]">
+              <label htmlFor="rememberMe" className="flex items-center gap-1.5 cursor-pointer select-none text-[#555]">
+                <input
+                  id="rememberMe"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  disabled={isLoginLoading}
+                  className="w-3.5 h-3.5 accent-[#3045c0]"
+                />
+                Ingat saya
+              </label>
+              <a href="#" onClick={(e) => e.preventDefault()} className="text-[#2f74c0] underline">
+                Lupa kata sandi?
+              </a>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoginLoading}
+              className="mt-[22px] h-[38px] rounded bg-[#2f6bc4] hover:bg-[#255aa8] disabled:opacity-70 text-white text-sm cursor-pointer flex items-center justify-center gap-2"
+            >
+              {isLoginLoading ? (
+                <>
+                  <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                  Memproses...
+                </>
+              ) : (
+                "Masuk"
+              )}
+            </button>
+          </form>
+
+          <div className="mt-auto pt-[18px] text-center text-xs text-[#555]">
+            Powered By <b className="text-[#12a077]">UCL</b>
           </div>
         </div>
       </div>

@@ -5,10 +5,12 @@ import DetailTarifUktForm, {
 } from "../components/DetailTarifUktForm";
 import IconButton from "../../../components/button/IconButton";
 import InformasiModal from "../../../components/modal/InformasiModal";
+import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { ROUTES } from "../../../common/routes/routes";
 import { IoArrowBack } from "react-icons/io5";
 import { IoMdSave } from "react-icons/io";
 import { upsertMockTarifUkt } from "../constants/mockTarif";
+import { parseIntegerInput } from "../../../common/helpers/currencyInput";
 
 const REQUIRED_UKT_FIELDS: (keyof FormData)[] = [
   "periodeMasuk",
@@ -30,6 +32,8 @@ export function validateUktForm(formData: FormData): {
     const raw = formData[key];
     const str = Array.isArray(raw) ? raw.join("") : String(raw || "").trim();
     if (!str || str.startsWith("-- Pilih")) {
+      errors[key] = true;
+    } else if (key === "nominalTarif" && parseIntegerInput(str) <= 0) {
       errors[key] = true;
     }
   }
@@ -66,6 +70,7 @@ export default function DetailTarifUktPage() {
     Partial<Record<keyof FormData, boolean>>
   >({});
   const [isValidationModalOpen, setIsValidationModalOpen] = useState(false);
+  const [isSaveConfirmOpen, setIsSaveConfirmOpen] = useState(false);
 
   const handleFormChange = (
     key: keyof FormData,
@@ -92,14 +97,20 @@ export default function DetailTarifUktPage() {
       return;
     }
 
-    const cicilanNumbers = (formData.cicilanList || []).map(
-      (c) => Number(c) || 0
-    );
+    setErrors({});
+    setIsSaveConfirmOpen(true);
+  };
 
-    const jmlCicilan = Number(formData.jmlCicilan) || 1;
+  const handleConfirmSave = () => {
+    const nominalTarif = parseIntegerInput(formData.nominalTarif);
+    const jmlCicilan = Math.max(1, Number(formData.jmlCicilan) || 1);
     const kuotaNum = formData.kuotaPenerima
-      ? Number(formData.kuotaPenerima)
+      ? parseIntegerInput(formData.kuotaPenerima)
       : null;
+
+    const perCicilan =
+      nominalTarif > 0 ? Math.floor(nominalTarif / jmlCicilan) : 0;
+    const cicilanNumbers = Array.from({ length: jmlCicilan }, () => perCicilan);
 
     upsertMockTarifUkt({
       periodeMasuk: formData.periodeMasuk,
@@ -108,7 +119,7 @@ export default function DetailTarifUktPage() {
       jalurPendaftaran: formData.jalurPendaftaran,
       programStudi: formData.programStudi,
       kelompokUKT: formData.kelompokUKT,
-      nominalTarif: Number(formData.nominalTarif) || 0,
+      nominalTarif,
       jmlCicilan,
       cicilan: jmlCicilan,
       kuota: kuotaNum ?? 0,
@@ -116,11 +127,12 @@ export default function DetailTarifUktPage() {
       cicilanList: cicilanNumbers,
       frekuensiDenda: formData.frekuensiDenda,
       nominalDenda: formData.nominalDenda
-        ? Number(formData.nominalDenda)
+        ? parseIntegerInput(formData.nominalDenda)
         : null,
-      maxDenda: formData.maxDenda ? Number(formData.maxDenda) : null,
+      maxDenda: formData.maxDenda ? parseIntegerInput(formData.maxDenda) : null,
     });
 
+    setIsSaveConfirmOpen(false);
     navigate(ROUTES.TARIF.UKT);
   };
 
@@ -133,7 +145,7 @@ export default function DetailTarifUktPage() {
         </span>
       </div>
 
-      <div className="bg-white rounded-md shadow-md p-6 border-t-4 border-t-emerald-600">
+      <div className="bg-white rounded-md shadow-md p-6 border-t-2 border-t-green-800">
         {/* Top Action Buttons */}
         <div className="flex justify-end items-center gap-2 mb-6 border-b border-gray-100 pb-4">
           <IconButton
@@ -168,6 +180,16 @@ export default function DetailTarifUktPage() {
         title="Informasi"
         message="Mohon mengisi isian yang bergaris merah"
         buttonText="Oke"
+      />
+
+      <KonfirmasiModal
+        isOpen={isSaveConfirmOpen}
+        onClose={() => setIsSaveConfirmOpen(false)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
       />
     </div>
   );

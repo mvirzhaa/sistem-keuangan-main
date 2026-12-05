@@ -1,3 +1,11 @@
+import {
+  COMMON_REPORT_HTML_CSS,
+  PRINT_ICON_SVG,
+  formatRupiahSheet,
+  formatTodayBogor,
+  getLogoAbsoluteUrl,
+} from "../../tagihan/utils/reportPrintHelper";
+
 export interface PembayaranRowData {
   no: number;
   kodePembayaran: string;
@@ -21,8 +29,9 @@ export interface GenerateLaporanPembayaranParams {
   tglAkhir: string;
   penerima: string;
   statusPembatalan: string;
+  kelasKuliah?: string;
   pembayaranData: PembayaranRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
 }
 
 export function generateLaporanPembayaranHtml(
@@ -33,165 +42,163 @@ export function generateLaporanPembayaranHtml(
     selectedPeriods,
     metodePembayaran,
     channel,
-    tglAwal,
-    tglAkhir,
-    penerima,
-    statusPembatalan,
+    kelasKuliah,
     pembayaranData,
-    formatRupiah,
   } = params;
 
+  const hasPeriods = selectedPeriods.length > 0;
+  const periodeLabel = hasPeriods
+    ? selectedPeriods.join(", ")
+    : "Semua Periode";
+  const barTitle = hasPeriods
+    ? `Pembayaran Per Mahasiswa dan Per Pendaftar Periode ${periodeLabel}`
+    : "Pembayaran Per Mahasiswa dan Per Pendaftar Semua Periode";
+
+  const metodeLabel =
+    !metodePembayaran || metodePembayaran.startsWith("--")
+      ? "Semua Metode Pembayaran"
+      : metodePembayaran;
+  const channelLabel =
+    !channel || channel.startsWith("--") ? "Semua Channel" : channel;
+  const kelasLabel =
+    !kelasKuliah || kelasKuliah.startsWith("--")
+      ? "Semua Kelas Perkuliahan"
+      : kelasKuliah;
+
   const totalNominal = pembayaranData.reduce(
-    (acc, curr) => acc + (curr.status === "Batal" || curr.status === "Ya" ? 0 : curr.nominal),
+    (acc, curr) =>
+      acc + (curr.status === "Batal" || curr.status === "Ya" ? 0 : curr.nominal),
     0
   );
+  const logoUrl = getLogoAbsoluteUrl();
 
   return `
     <!DOCTYPE html>
     <html lang="id">
     <head>
       <meta charset="UTF-8">
-      <title>Laporan Pembayaran - Universitas Ibn Khaldun Bogor</title>
-      <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; color: #252a38; }
-        .header { margin-bottom: 20px; }
-        .header-content { display: flex; align-items: center; justify-content: center; gap: 20px; }
-        .header-logo { width: 75px; height: 75px; object-fit: contain; }
-        .header-text { text-align: center; }
-        .header-text h2 { margin: 0; font-size: 20px; font-weight: bold; color: #111827; letter-spacing: 0.5px; }
-        .header-text p { margin: 2px 0; font-size: 12px; color: #374151; }
-        .header-line { border-bottom: 3px double #111827; margin-top: 10px; }
-        .report-title { text-align: center; margin: 15px 0 20px 0; }
-        .report-title h3 { margin: 0; font-size: 15px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #111827; }
-        .info-table { width: 100%; margin-bottom: 20px; font-size: 13px; }
-        .info-table td { padding: 4px 8px; }
-        .info-table td.label { font-weight: bold; width: 180px; color: #1e3a8a; }
-        table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
-        table.data-table th, table.data-table td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; }
-        table.data-table th { background-color: #1e3a8a; color: white; font-weight: 600; text-align: center; }
-        table.data-table tr:nth-child(even) { background-color: #f9fafb; }
-        .text-right { text-align: right; }
-        .text-center { text-align: center; }
-        .font-mono { font-family: monospace; }
-        .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
-        .badge-sukses { background: #d1fae5; color: #065f46; }
-        .badge-batal { background: #fee2e2; color: #991b1b; }
-        .footer { margin-top: 40px; text-align: right; font-size: 12px; color: #6b7280; }
-        @media print {
-          .no-print { display: none; }
-        }
-      </style>
+      <title>${barTitle}</title>
+      <style>${COMMON_REPORT_HTML_CSS}</style>
     </head>
     <body>
-      <div class="no-print" style="margin-bottom: 20px; text-align: right;">
-        <button onclick="window.print()" style="padding: 8px 16px; background: #1e3a8a; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
-          Cetak Laporan
-        </button>
+      <div class="top-bar no-print">
+        <h1 class="top-bar-title">${barTitle}</h1>
+        <div class="top-bar-actions">
+          <button type="button" class="btn-print" onclick="window.print()">
+            ${PRINT_ICON_SVG}
+            <span>Cetak</span>
+          </button>
+        </div>
       </div>
-      ${
-        useKop
-          ? `
-        <div class="header">
-          <div class="header-content">
-            <img src="/images/logo-uika.png" alt="Logo UIKA" class="header-logo" />
-            <div class="header-text">
+
+      <div class="sheet">
+        ${
+          useKop
+            ? `
+          <div class="kop-header">
+            <div class="kop-logo-wrap">
+              <img src="${logoUrl}" alt="Logo UIKA" class="kop-logo" />
+            </div>
+            <div class="kop-text">
               <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
               <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
-              <p>Website : uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+              <p>Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
             </div>
+            <div></div>
           </div>
-          <div class="header-line"></div>
-        </div>
-      `
-          : ""
-      }
-      <div class="report-title">
-        <h3>LAPORAN PEMBAYARAN ${selectedPeriods.length > 0 ? `PERIODE ${selectedPeriods.join(", ").toUpperCase()}` : "SEMUA PERIODE"}</h3>
-      </div>
+          <div class="double-line"></div>
+        `
+            : ""
+        }
 
-      <table class="info-table">
-        <tr>
-          <td class="label">Periode Pembayaran</td>
-          <td>: ${selectedPeriods.length > 0 ? selectedPeriods.join(", ") : "Semua Periode"}</td>
-          <td class="label">Penerima</td>
-          <td>: ${penerima || "Semua Penerima"}</td>
-        </tr>
-        <tr>
-          <td class="label">Metode Pembayaran</td>
-          <td>: ${metodePembayaran || "Semua Metode"}</td>
-          <td class="label">Channel</td>
-          <td>: ${channel || "Semua Channel"}</td>
-        </tr>
-        <tr>
-          <td class="label">Rentang Tanggal</td>
-          <td>: ${tglAwal ? tglAwal : "-"} s/d ${tglAkhir ? tglAkhir : "-"}</td>
-          <td class="label">Status Pembatalan</td>
-          <td>: ${statusPembatalan || "Semua Status"}</td>
-        </tr>
-      </table>
+        <div class="report-title">${barTitle.toUpperCase()}</div>
 
-      <table class="data-table">
-        <thead>
+        <table class="info-grid">
           <tr>
-            <th style="width: 40px;">No.</th>
-            <th>Kode Pembayaran</th>
-            <th>NIM / Kode Pendaftar</th>
-            <th>Nama</th>
-            <th>Program Studi</th>
-            <th>Periode</th>
-            <th>Metode Pembayaran</th>
-            <th>Channel</th>
-            <th>Tanggal</th>
-            <th class="text-right">Nominal</th>
-            <th class="text-center" style="width: 120px;">Status Pembatalan</th>
+            <td class="info-label">Unit Kerja</td>
+            <td class="info-colon">:</td>
+            <td class="info-val" style="width: 38%;">Semua</td>
+            <td class="info-label">Metode Pembayaran</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${metodeLabel}</td>
           </tr>
-        </thead>
-        <tbody>
+          <tr>
+            <td class="info-label">Channel</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${channelLabel}</td>
+            <td class="info-label">Angkatan</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">Semua Angkatan</td>
+          </tr>
+          <tr>
+            <td class="info-label">Kelas Mahasiswa</td>
+            <td class="info-colon">:</td>
+            <td class="info-val">${kelasLabel}</td>
+            <td colspan="3"></td>
+          </tr>
+        </table>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 36px;">No.</th>
+              <th>Kode Pembayaran</th>
+              <th>NIM / Kode Pendaftar</th>
+              <th>Nama</th>
+              <th>Program Studi</th>
+              <th>Periode</th>
+              <th>Metode Pembayaran</th>
+              <th>Channel</th>
+              <th>Tanggal</th>
+              <th>Nominal</th>
+              <th>Status Pembatalan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              pembayaranData.length > 0
+                ? pembayaranData
+                    .map((row) => {
+                      const statusText =
+                        row.status === "Batal" || row.status === "Ya"
+                          ? "YA"
+                          : "TIDAK";
+                      return `
+                <tr>
+                  <td class="text-center">${row.no}</td>
+                  <td class="text-center" style="white-space: nowrap;">${row.kodePembayaran}</td>
+                  <td class="text-center" style="white-space: nowrap;">${row.nim}</td>
+                  <td>${row.nama}</td>
+                  <td>${row.prodi}</td>
+                  <td class="text-center" style="white-space: nowrap;">${row.periode}</td>
+                  <td class="text-center">${row.metodePembayaran}</td>
+                  <td class="text-center">${row.channel}</td>
+                  <td class="text-center" style="white-space: nowrap;">${row.tanggalBayar}</td>
+                  <td class="text-right" style="white-space: nowrap;">${formatRupiahSheet(row.nominal)}</td>
+                  <td class="text-center" style="white-space: nowrap;">${statusText}</td>
+                </tr>
+              `;
+                    })
+                    .join("")
+                : `<tr><td colspan="11" class="text-center font-bold">Data Pembayaran tidak ditemukan</td></tr>`
+            }
+          </tbody>
           ${
             pembayaranData.length > 0
-              ? pembayaranData
-                  .map(
-                    (row) => `
+              ? `
+            <tfoot>
               <tr>
-                <td class="text-center">${row.no}</td>
-                <td><strong>${row.kodePembayaran}</strong></td>
-                <td class="text-center font-mono">${row.nim}</td>
-                <td>${row.nama}</td>
-                <td>${row.prodi}</td>
-                <td class="text-center">${row.periode}</td>
-                <td>${row.metodePembayaran}</td>
-                <td>${row.channel}</td>
-                <td class="text-center">${row.tanggalBayar}</td>
-                <td class="text-right font-mono" style="font-weight: 600;">${formatRupiah(row.nominal)}</td>
-                <td class="text-center">
-                  <span class="badge ${row.status === "Batal" || row.status === "Ya" ? "badge-batal" : "badge-sukses"}">
-                    ${row.status}
-                  </span>
-                </td>
+                <td colspan="9" class="text-center">TOTAL</td>
+                <td class="text-right" style="white-space: nowrap;">${formatRupiahSheet(totalNominal)}</td>
+                <td></td>
               </tr>
-            `
-                  )
-                  .join("")
-              : `<tr><td colspan="11" class="text-center">Tidak ada data pembayaran yang sesuai</td></tr>`
+            </tfoot>
+          `
+              : ""
           }
-        </tbody>
-        <tfoot>
-          <tr style="background-color: #f3f4f6; font-weight: bold;">
-            <td colspan="9" class="text-center">TOTAL KESELURUHAN (AKTIF)</td>
-            <td class="text-right font-mono" style="color: #1e3a8a;">${formatRupiah(totalNominal)}</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
+        </table>
 
-      <div class="footer">
-        <p>Dicetak pada: ${new Date().toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        })}</p>
+        <div class="signature-date">${formatTodayBogor()}</div>
       </div>
     </body>
     </html>

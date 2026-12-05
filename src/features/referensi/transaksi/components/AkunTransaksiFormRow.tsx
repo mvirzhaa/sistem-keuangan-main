@@ -10,6 +10,7 @@ export interface AkunTransaksiFormRowProps {
   onToggleSelect?: () => void;
   onSave: (data: AkunTransaksi) => void;
   onCancel: () => void;
+  onValidationError?: () => void;
 }
 
 const KELOMPOK_OPTIONS = [
@@ -50,6 +51,7 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
   onToggleSelect,
   onSave,
   onCancel,
+  onValidationError,
 }) => {
   const [kode, setKode] = useState(initialData?.kode ?? "");
   const [nama, setNama] = useState(initialData?.nama ?? "");
@@ -63,6 +65,12 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
     initialData?.generateKuliah ?? true,
   );
   const [sevimaPay, setSevimaPay] = useState(initialData?.sevimaPay ?? true);
+  const [errors, setErrors] = useState<{
+    kode?: boolean;
+    nama?: boolean;
+    kelompok?: boolean;
+    frekuensi?: boolean;
+  }>({});
 
   // Sync if initialData changes
   useEffect(() => {
@@ -81,13 +89,32 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
   }, [initialData]);
 
   const handleSave = () => {
+    const nextErrors: {
+      kode?: boolean;
+      nama?: boolean;
+      kelompok?: boolean;
+      frekuensi?: boolean;
+    } = {};
+
+    if (!kode.trim()) nextErrors.kode = true;
+    if (!nama.trim()) nextErrors.nama = true;
+    if (!kelompok.trim()) nextErrors.kelompok = true;
+    if (!frekuensi.trim()) nextErrors.frekuensi = true;
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      onValidationError?.();
+      return;
+    }
+
+    setErrors({});
     const updatedItem: AkunTransaksi = {
       id: initialData?.id || Date.now().toString(),
-      kode: kode.trim() || `100${Math.floor(Math.random() * 90 + 10)}`,
-      nama: nama.trim() || (isEdit ? initialData?.nama || "" : "Akun Transaksi Baru"),
-      kelompok: kelompok || "Biaya Kuliah",
-      jenisBiaya: jenisBiaya || "Biaya Semester",
-      frekuensi: frekuensi || "Semester",
+      kode: kode.trim(),
+      nama: nama.trim(),
+      kelompok,
+      jenisBiaya: jenisBiaya || "",
+      frekuensi,
       event: event || "",
       mahasiswa,
       pendaftar,
@@ -118,8 +145,13 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
         <input
           type="text"
           value={kode}
-          onChange={(e) => setKode(e.target.value)}
-          className="w-full bg-white border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500"
+          onChange={(e) => {
+            setKode(e.target.value);
+            if (errors.kode) setErrors((prev) => ({ ...prev, kode: false }));
+          }}
+          className={`w-full bg-white border rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500 ${
+            errors.kode ? "border-red-500 ring-1 ring-red-500" : "border-gray-300"
+          }`}
           placeholder=""
         />
       </td>
@@ -129,8 +161,13 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
         <input
           type="text"
           value={nama}
-          onChange={(e) => setNama(e.target.value)}
-          className="w-full bg-white border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500"
+          onChange={(e) => {
+            setNama(e.target.value);
+            if (errors.nama) setErrors((prev) => ({ ...prev, nama: false }));
+          }}
+          className={`w-full bg-white border rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500 ${
+            errors.nama ? "border-red-500 ring-1 ring-red-500" : "border-gray-300"
+          }`}
           placeholder=""
         />
       </td>
@@ -139,8 +176,16 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
       <td className="p-1.5 border border-slate-300">
         <select
           value={kelompok}
-          onChange={(e) => setKelompok(e.target.value)}
-          className="w-full bg-white border border-gray-300 rounded px-1.5 py-1 text-xs focus:outline-none focus:border-blue-500 cursor-pointer"
+          onChange={(e) => {
+            setKelompok(e.target.value);
+            if (errors.kelompok)
+              setErrors((prev) => ({ ...prev, kelompok: false }));
+          }}
+          className={`w-full bg-white border rounded px-1.5 py-1 text-xs focus:outline-none focus:border-blue-500 cursor-pointer ${
+            errors.kelompok
+              ? "border-red-500 ring-1 ring-red-500"
+              : "border-gray-300"
+          }`}
         >
           <option value="">-- Pilih --</option>
           {KELOMPOK_OPTIONS.map((opt) => (
@@ -171,8 +216,16 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
       <td className="p-1.5 border border-slate-300">
         <select
           value={frekuensi}
-          onChange={(e) => setFrekuensi(e.target.value)}
-          className="w-full bg-white border border-gray-300 rounded px-1.5 py-1 text-xs focus:outline-none focus:border-blue-500 cursor-pointer"
+          onChange={(e) => {
+            setFrekuensi(e.target.value);
+            if (errors.frekuensi)
+              setErrors((prev) => ({ ...prev, frekuensi: false }));
+          }}
+          className={`w-full bg-white border rounded px-1.5 py-1 text-xs focus:outline-none focus:border-blue-500 cursor-pointer ${
+            errors.frekuensi
+              ? "border-red-500 ring-1 ring-red-500"
+              : "border-gray-300"
+          }`}
         >
           <option value="">-- Pilih --</option>
           {FREKUENSI_OPTIONS.map((opt) => (
@@ -253,7 +306,7 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="p-1.5 bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white rounded transition-colors cursor-pointer shadow-xs"
+            className="p-1.5 bg-green-600 hover:bg-green-700 text-white rounded transition-colors cursor-pointer shadow-xs"
             title="Simpan"
           >
             <IoSave size={15} />
@@ -261,7 +314,7 @@ const AkunTransaksiFormRow: React.FC<AkunTransaksiFormRowProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 bg-[#f39c12] hover:bg-[#e08e0b] active:bg-[#d68000] text-white rounded transition-colors cursor-pointer shadow-xs"
+            className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors cursor-pointer shadow-xs"
             title="Batal"
           >
             <IoMdRefresh size={15} />

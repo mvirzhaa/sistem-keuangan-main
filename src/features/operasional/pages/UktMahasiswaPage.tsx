@@ -330,7 +330,7 @@ export default function UktMahasiswaPage() {
       </div>
 
       {/* Card Tabel UKT Mahasiswa */}
-      <div className="container shadow-lg rounded border-t-emerald-600 border-t-4 p-4 bg-white">
+      <div className="container shadow-lg rounded border-t-2 border-t-green-800 p-4 bg-white">
         {/* Bar Filter Pencarian & Tombol Aksi */}
         <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 justify-between items-stretch sm:items-center mb-4">
           {/* Sisi Kiri: Filter Dropdown + Input Search + Tombol Cari & Refresh */}
@@ -361,23 +361,26 @@ export default function UktMahasiswaPage() {
               onChange={setSearchField}
               className="w-full sm:w-44 text-xs shrink-0"
             />
-            <div className="flex space-x-1 items-center">
+            <div className="flex items-center">
               <TextField
                 placeholder="Cari UKT Mahasiswa / Pendaftar"
                 value={searchInput}
                 onChange={(val) => setSearchInput(val)}
                 onEnter={handleSearch}
                 className="w-full sm:w-80"
+                inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
               />
               <IconButton
                 icon={<IoMdSearch size={18} />}
                 variant="success"
+                className="rounded-none"
                 onClick={handleSearch}
                 title="Cari Data"
               />
               <IconButton
                 icon={<IoMdRefresh size={18} />}
-                variant="info"
+                variant="primary"
+                className="rounded-l-none rounded-r"
                 onClick={handleRefresh}
                 title="Refresh Data & Filter"
               />

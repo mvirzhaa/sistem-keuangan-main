@@ -13,6 +13,7 @@ import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormDatePicker } from "../../tagihan/components/FormDatePicker";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { PembayaranPerMahasiswaPreview } from "../components/PembayaranPerMahasiswaPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generatePembayaranPerMahasiswaHtml,
   type PembayaranPerMahasiswaRowData,
@@ -76,11 +77,36 @@ export default function PembayaranPerMahasiswaPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document.getElementById("per-mhs-preview-section")?.scrollIntoView({
-        behavior: "smooth",
-      });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: PembayaranPerMahasiswaRowData[]) => {
+    const formattedPeriode =
+      periodePembayaran === "-- Pilih Periode Pembayaran --"
+        ? ""
+        : periodePembayaran;
+
+    return generatePembayaranPerMahasiswaHtml({
+      useKop,
+      periodePembayaran: formattedPeriode,
+      metodePembayaran,
+      channel,
+      tglAwal,
+      tglAkhir,
+      jenisTagihan,
+      penerima,
+      statusPembatalan,
+      tampilkanKelompokUkt,
+      data,
+      formatRupiah,
+    });
+  };
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -111,20 +137,7 @@ export default function PembayaranPerMahasiswaPage() {
       return;
     }
 
-    const reportHtml = generatePembayaranPerMahasiswaHtml({
-      useKop,
-      periodePembayaran: formattedPeriode,
-      metodePembayaran,
-      channel,
-      tglAwal,
-      tglAkhir,
-      jenisTagihan,
-      penerima,
-      statusPembatalan,
-      tampilkanKelompokUkt,
-      data,
-      formatRupiah,
-    });
+    const reportHtml = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -135,6 +148,7 @@ export default function PembayaranPerMahasiswaPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -143,7 +157,7 @@ export default function PembayaranPerMahasiswaPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Periode Pembayaran */}
           <FormFieldRow id="periode-pembayaran-select" label="Periode Pembayaran">
@@ -312,6 +326,8 @@ export default function PembayaranPerMahasiswaPage() {
           </button>
         </div>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -326,8 +342,9 @@ export default function PembayaranPerMahasiswaPage() {
           selectedFormat={selectedFormat}
           data={reportData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

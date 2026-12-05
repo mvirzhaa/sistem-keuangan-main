@@ -37,10 +37,10 @@ const FilterDataPengaturanJenisTagihanCard: React.FC<
 
   return (
     <div
-      className={`bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-4 text-xs ${className}`}
+      className={`bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-4 text-xs ${className}`}
     >
       <div className="flex items-center gap-4 w-full sm:w-auto">
-        <label className="font-bold text-amber-600 w-36 sm:w-40 text-sm shrink-0">
+        <label className="font-bold text-label w-36 sm:w-40 text-sm shrink-0">
           Periode Akademik
         </label>
         <Dropdown

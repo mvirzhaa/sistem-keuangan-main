@@ -71,6 +71,8 @@ export default function DetailDepositPage() {
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [deleteLoading, setDeleteLoading] = useState<boolean>(false);
+  const [pendingSaveData, setPendingSaveData] =
+    useState<DetailDepositFormData | null>(null);
 
   // Load deposit data if paramId is present
   const fetchDepositDetail = useCallback(async () => {
@@ -158,24 +160,25 @@ export default function DetailDepositPage() {
     return `${val.toLocaleString("id-ID")},00`;
   };
 
-  // Handle Form Submit from Case 1 (Deposit Masuk / Input)
-  const handleFormSubmit = async (formData: DetailDepositFormData) => {
-    if (!formData.mahasiswaText.trim()) {
-      alert("Silakan cari dan pilih mahasiswa terlebih dahulu.");
+  // Buka modal konfirmasi saat form valid dan user klik Simpan
+  const handleFormSubmit = (formData: DetailDepositFormData) => {
+    if (
+      !formData.mahasiswaText.trim() ||
+      formData.periode === "-- Pilih Periode --" ||
+      formData.metodePembayaran === "-- Pilih Metode Pembayaran --" ||
+      !formData.nominal ||
+      formData.nominal <= 0
+    ) {
+      setIsValidationModalOpen(true);
       return;
     }
-    if (formData.periode === "-- Pilih Periode --") {
-      alert("Silakan pilih periode.");
-      return;
-    }
-    if (formData.metodePembayaran === "-- Pilih Metode Pembayaran --") {
-      alert("Silakan pilih metode pembayaran.");
-      return;
-    }
-    if (!formData.nominal || formData.nominal <= 0) {
-      alert("Nominal deposit harus lebih dari 0.");
-      return;
-    }
+    setPendingSaveData(formData);
+  };
+
+  // Eksekusi simpan data deposit setelah konfirmasi Ya, Yakin
+  const handleConfirmSave = async () => {
+    if (!pendingSaveData) return;
+    const formData = pendingSaveData;
 
     setSaving(true);
     try {
@@ -215,6 +218,7 @@ export default function DetailDepositPage() {
         setAllDeposits((prev) =>
           prev.map((item) => (item.id === deposit.id ? updatedRecord : item))
         );
+        setPendingSaveData(null);
         setIsEditMode(false);
         return;
       }
@@ -245,6 +249,7 @@ export default function DetailDepositPage() {
       };
 
       await transaksiApi.createDeposit(newDepositPayload);
+      setPendingSaveData(null);
       navigate(ROUTES.TRANSAKSI.DEPOSIT);
     } catch (err) {
       console.error("Gagal menyimpan data deposit:", err);
@@ -263,29 +268,26 @@ export default function DetailDepositPage() {
       </div>
 
       {/* Main Container Card dengan background putih */}
-      <div className="w-full bg-white shadow-md rounded-md border-t-green-800 border-t-4 p-5 sm:p-7">
+      <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-5 sm:p-7">
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 justify-between items-stretch sm:items-center pb-5 mb-5 border-b border-gray-100">
           {/* Sisi Kiri: Search Transaksi */}
-          <div className="flex space-x-1 items-center">
+          <div className="flex items-center">
             <TextField
               placeholder="Cari Transaksi"
               value={searchQuery}
               onChange={(val) => setSearchQuery(val)}
               onEnter={handleSearch}
               className="w-full sm:w-80 text-xs"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
             />
             <button
               type="button"
               onClick={handleSearch}
-              className={`p-2 text-white rounded cursor-pointer transition-colors shrink-0 ${
-                isDetailView
-                  ? "bg-[#3c8dbc] hover:bg-[#357ca5]"
-                  : "bg-[#00a65a] hover:bg-[#008d4c]"
-              }`}
+              className="h-[34px] w-[34px] flex items-center justify-center bg-blue-700 hover:bg-blue-800 text-white rounded-l-none rounded-r cursor-pointer transition-colors shrink-0"
               title="Cari Transaksi"
             >
-              <IoMdSearch className="text-base" />
+              <IoMdSearch size={18} />
             </button>
           </div>
 
@@ -538,6 +540,18 @@ export default function DetailDepositPage() {
         onClose={() => setIsValidationModalOpen(false)}
         title="Informasi"
         message="Mohon mengisi isian yang bergaris merah"
+      />
+
+      {/* Modal Konfirmasi Simpan Deposit */}
+      <KonfirmasiModal
+        isOpen={Boolean(pendingSaveData)}
+        onClose={() => setPendingSaveData(null)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data deposit ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
+        loading={saving}
       />
 
       {/* Modal Konfirmasi Hapus Deposit */}

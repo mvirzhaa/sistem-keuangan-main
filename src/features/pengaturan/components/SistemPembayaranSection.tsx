@@ -415,7 +415,7 @@ export default function SistemPembayaranSection() {
                 {/* Secret ID */}
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="text-xs font-semibold text-gray-700">
+                    <label className="text-xs font-semibold text-label">
                       Secret ID
                     </label>
                     <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -432,7 +432,7 @@ export default function SistemPembayaranSection() {
                 {/* Format ID */}
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="text-xs font-semibold text-gray-700">
+                    <label className="text-xs font-semibold text-label">
                       Format ID
                     </label>
                     <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -448,7 +448,7 @@ export default function SistemPembayaranSection() {
 
                 {/* URL EduFin */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-0.5">
+                  <label className="block text-xs font-semibold text-label mb-0.5">
                     URL EduFin
                   </label>
                   <p className="text-xs text-gray-400 font-normal mb-1.5">
@@ -605,7 +605,7 @@ export default function SistemPembayaranSection() {
                 {/* IP Whitelist */}
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="text-xs font-semibold text-gray-700">
+                    <label className="text-xs font-semibold text-label">
                       IP Whitelist
                     </label>
                     <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -621,7 +621,7 @@ export default function SistemPembayaranSection() {
 
                 {/* URL Development */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-0.5">
+                  <label className="block text-xs font-semibold text-label mb-0.5">
                     URL Development
                   </label>
                   <p className="text-xs text-gray-400 font-normal mb-1.5">
@@ -638,7 +638,7 @@ export default function SistemPembayaranSection() {
 
                 {/* URL Production */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-0.5">
+                  <label className="block text-xs font-semibold text-label mb-0.5">
                     URL Production
                   </label>
                   <p className="text-xs text-gray-400 font-normal mb-1.5">
@@ -658,7 +658,7 @@ export default function SistemPembayaranSection() {
                 <div className="pt-2 border-t border-dotted border-gray-300">
                   <div className="space-y-3 pt-2">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-gray-700">
+                      <label className="text-xs font-semibold text-label">
                         Kode Eselon
                       </label>
                       <input
@@ -671,7 +671,7 @@ export default function SistemPembayaranSection() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-gray-700">
+                      <label className="text-xs font-semibold text-label">
                         Kode Kabupaten/Kota
                       </label>
                       <input
@@ -684,7 +684,7 @@ export default function SistemPembayaranSection() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-gray-700">
+                      <label className="text-xs font-semibold text-label">
                         Kode Kelurahan (Kel)
                       </label>
                       <input
@@ -697,7 +697,7 @@ export default function SistemPembayaranSection() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-gray-700">
+                      <label className="text-xs font-semibold text-label">
                         Kode Lokasi
                       </label>
                       <input
@@ -710,7 +710,7 @@ export default function SistemPembayaranSection() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-gray-700">
+                      <label className="text-xs font-semibold text-label">
                         Kode PP
                       </label>
                       <input
@@ -723,7 +723,7 @@ export default function SistemPembayaranSection() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-gray-700">
+                      <label className="text-xs font-semibold text-label">
                         Kode Satuan Kerja (Satker)
                       </label>
                       <input
@@ -742,7 +742,7 @@ export default function SistemPembayaranSection() {
                   <div className="space-y-4 pt-2">
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <label className="text-xs font-semibold text-gray-700">
+                        <label className="text-xs font-semibold text-label">
                           Username
                         </label>
                         <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -758,7 +758,7 @@ export default function SistemPembayaranSection() {
 
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <label className="text-xs font-semibold text-gray-700">
+                        <label className="text-xs font-semibold text-label">
                           Password
                         </label>
                         <IoInformationCircleOutline className="text-gray-400 text-sm" />

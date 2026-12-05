@@ -1,8 +1,11 @@
 import React from "react";
-import { IoPrintOutline } from "react-icons/io5";
-import ListTable, { type Column } from "../../../../components/tables/ListTable";
 import { KopLaporan } from "../../tagihan/components/KopLaporan";
-import type { DistribusiPembayaranPerTanggalRowData } from "../utils/generatePembayaranAkhirHtml";
+import { FullScreenReportShell } from "../../tagihan/components/FullScreenReportShell";
+import { formatPlainInteger } from "../../tagihan/utils/reportPrintHelper";
+import {
+  CHANNEL_PER_TANGGAL_COLS,
+  type DistribusiPembayaranPerTanggalRowData,
+} from "../utils/generatePembayaranAkhirHtml";
 
 interface DistribusiPembayaranPerTanggalPreviewProps {
   useKop?: boolean;
@@ -11,7 +14,8 @@ interface DistribusiPembayaranPerTanggalPreviewProps {
   tglAkhir: string;
   selectedFormat: string;
   data: DistribusiPembayaranPerTanggalRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
+  onBack?: () => void;
   onLihatTabBaru: () => void;
   onCetakFormat?: () => void;
 }
@@ -23,253 +27,130 @@ export const DistribusiPembayaranPerTanggalPreview: React.FC<
   unitKerja,
   tglAwal,
   tglAkhir,
-  selectedFormat,
   data,
-  formatRupiah,
+  onBack,
   onLihatTabBaru,
   onCetakFormat,
 }) => {
-  const totalBsi = data.reduce((acc, curr) => acc + (curr.bankSyariahIndonesia || 0), 0);
-  const totalBprs = data.reduce((acc, curr) => acc + (curr.bprsAmanahUmmah || 0), 0);
-  const totalTokped = data.reduce((acc, curr) => acc + (curr.tokopedia || 0), 0);
-  const totalAmanahFormulir = data.reduce((acc, curr) => acc + (curr.bankAmanahUmmahFormulir || 0), 0);
-  const totalAceh = data.reduce((acc, curr) => acc + (curr.bankAceh || 0), 0);
-  const totalBca = data.reduce((acc, curr) => acc + (curr.bankCentralAsia || 0), 0);
-  const totalBtn = data.reduce((acc, curr) => acc + (curr.btnSyariah || 0), 0);
-  const totalKasirBask = data.reduce((acc, curr) => acc + (curr.kasirBaskUika || 0), 0);
-  const totalMuamalat = data.reduce((acc, curr) => acc + (curr.bankMuamalat || 0), 0);
-  const totalNagari = data.reduce((acc, curr) => acc + (curr.bankNagari || 0), 0);
-  const totalOvo = data.reduce((acc, curr) => acc + (curr.ovo || 0), 0);
-  const totalShopee = data.reduce((acc, curr) => acc + (curr.shopee || 0), 0);
-  const totalMpn = data.reduce((acc, curr) => acc + (curr.mpnG3 || 0), 0);
-  const grandTotal = data.reduce((acc, curr) => acc + (curr.total || curr.totalPembayaran || 0), 0);
-
-  const colCls = "text-right py-2 px-2.5 border border-slate-300 text-xs font-mono text-gray-800 whitespace-nowrap";
-  const headerCls = "text-right py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap";
-
-  const columns: Column<DistribusiPembayaranPerTanggalRowData>[] = [
-    {
-      key: "tanggal",
-      header: "Tanggal",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs font-mono font-semibold text-gray-800 whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.tanggal,
-    },
-    {
-      key: "bankSyariahIndonesia",
-      header: "Bank Syariah Indonesia",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.bankSyariahIndonesia || 0),
-    },
-    {
-      key: "bprsAmanahUmmah",
-      header: "BPRS Amanah Ummah",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.bprsAmanahUmmah || 0),
-    },
-    {
-      key: "tokopedia",
-      header: "Tokopedia",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.tokopedia || 0),
-    },
-    {
-      key: "bankAmanahUmmahFormulir",
-      header: "Bank Amanah Ummah Formulir",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.bankAmanahUmmahFormulir || 0),
-    },
-    {
-      key: "bankAceh",
-      header: "Bank Aceh",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.bankAceh || 0),
-    },
-    {
-      key: "bankCentralAsia",
-      header: "Bank Central Asia",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.bankCentralAsia || 0),
-    },
-    {
-      key: "btnSyariah",
-      header: "BTN Syariah",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.btnSyariah || 0),
-    },
-    {
-      key: "kasirBaskUika",
-      header: "Kasir BASK UIKA",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.kasirBaskUika || 0),
-    },
-    {
-      key: "bankMuamalat",
-      header: "Bank Muamalat",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.bankMuamalat || 0),
-    },
-    {
-      key: "bankNagari",
-      header: "Bank Nagari",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.bankNagari || 0),
-    },
-    {
-      key: "ovo",
-      header: "OVO",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.ovo || 0),
-    },
-    {
-      key: "shopee",
-      header: "Shopee",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.shopee || 0),
-    },
-    {
-      key: "mpnG3",
-      header: "MPN G3",
-      sortable: true,
-      className: colCls,
-      headerClassName: headerCls,
-      render: (item) => formatRupiah(item.mpnG3 || 0),
-    },
-    {
-      key: "total",
-      header: "Total",
-      sortable: true,
-      className: "text-right py-2 px-2.5 border border-slate-300 text-xs font-mono font-bold text-blue-900 whitespace-nowrap",
-      headerClassName: "text-right py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => formatRupiah(item.total || item.totalPembayaran || 0),
-    },
-  ];
-
-  const footerRow = (
-    <tr className="bg-gray-100 font-bold text-gray-900 border-t-2 border-gray-300">
-      <td className="py-2.5 px-3 text-center border border-slate-300 font-semibold whitespace-nowrap">
-        TOTAL KESELURUHAN
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalBsi)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalBprs)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalTokped)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalAmanahFormulir)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalAceh)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalBca)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalBtn)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalKasirBask)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalMuamalat)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalNagari)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalOvo)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalShopee)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono whitespace-nowrap">
-        {formatRupiah(totalMpn)}
-      </td>
-      <td className="py-2.5 px-2.5 text-right border border-slate-300 font-mono text-blue-900 font-bold whitespace-nowrap">
-        {formatRupiah(grandTotal)}
-      </td>
-    </tr>
+  const colTotals = CHANNEL_PER_TANGGAL_COLS.map((col) =>
+    data.reduce((acc, curr) => acc + (Number(curr[col.key]) || 0), 0)
+  );
+  const grandTotal = data.reduce(
+    (acc, curr) => acc + (curr.total || curr.totalPembayaran || 0),
+    0
   );
 
-  const handleAction = onCetakFormat || onLihatTabBaru;
+  const handlePrint = onCetakFormat || onLihatTabBaru;
 
   return (
-    <div
+    <FullScreenReportShell
       id="distribusi-channel-preview-section"
-      className="bg-white rounded shadow-md border-t-4 border-t-blue-600 p-6 mb-10 transition-all animate-fade-in"
+      barTitle="Distribusi Pembayaran Pembayaran Per Tanggal"
+      onBack={onBack}
+      onPrint={handlePrint}
     >
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 pb-4 border-b border-gray-200">
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">
-            Preview Laporan Distribusi Pembayaran Akun Channel Per Tanggal
-          </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Unit: {unitKerja || "Universitas Ibn Khaldun"} | Rentang: {tglAwal}{" "}
-            s.d. {tglAkhir} | Format: {selectedFormat}
-          </p>
+      {useKop ? <KopLaporan showTitle={false} /> : null}
+
+      <div className="text-center pb-3">
+        <h3 className="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wide">
+          DISTRIBUSI PEMBAYARAN PEMBAYARAN PER TANGGAL
+        </h3>
+      </div>
+
+      {/* 2-Column Info Block matching image-21 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 text-xs text-gray-900 mb-4">
+        <div className="flex">
+          <span className="w-36 font-bold shrink-0">Nama Unit</span>
+          <span className="w-4 text-center">:</span>
+          <span>{unitKerja || "Universitas Ibn Khaldun"}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleAction}
-            className="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer border border-blue-200 shadow-sm active:scale-95"
-            title={`Cetak dalam format ${selectedFormat}`}
-          >
-            <IoPrintOutline size={16} />
-            <span>Cetak ({selectedFormat})</span>
-          </button>
+        <div className="flex">
+          <span className="w-36 font-bold shrink-0">Tanggal Pembayaran</span>
+          <span className="w-4 text-center">:</span>
+          <span>
+            {tglAwal || "-"} s.d. {tglAkhir || "-"}
+          </span>
         </div>
       </div>
 
-      {useKop && (
-        <KopLaporan
-          title="LAPORAN DISTRIBUSI PEMBAYARAN AKUN CHANNEL PER TANGGAL"
-          periode={`${tglAwal} s.d. ${tglAkhir}`}
-        />
-      )}
-
-      <div className="w-full text-xs">
-        <ListTable<DistribusiPembayaranPerTanggalRowData>
-          data={data}
-          columns={columns}
-          rowKey={(row) => `${row.tanggal}`}
-          pageSize={10}
-          pageSizeOptions={[10, 25, 50, 100]}
-          emptyMessage="Tidak ada data distribusi akun channel"
-          showFooter={true}
-          footerRow={footerRow}
-        />
+      {/* Crisp Black-Bordered Table matching image-21 */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-[11px] text-gray-900 bg-white">
+          <thead>
+            <tr>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Tanggal
+              </th>
+              {CHANNEL_PER_TANGGAL_COLS.map((col) => (
+                <th
+                  key={col.key}
+                  className="border border-gray-900 px-2 py-2 text-center font-bold"
+                >
+                  {col.label}
+                </th>
+              ))}
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Total
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={CHANNEL_PER_TANGGAL_COLS.length + 2}
+                  className="border border-gray-900 px-3 py-4 text-center font-semibold text-gray-700"
+                >
+                  Data Distribusi Pembayaran Per Tanggal tidak ditemukan
+                </td>
+              </tr>
+            ) : (
+              data.map((row, idx) => (
+                <tr key={`${row.tanggal}-${idx}`} className="align-top">
+                  <td className="border border-gray-900 px-2 py-1.5 text-left whitespace-nowrap">
+                    {row.tanggal}
+                  </td>
+                  {CHANNEL_PER_TANGGAL_COLS.map((col) => {
+                    const val = Number(row[col.key]) || 0;
+                    return (
+                      <td
+                        key={col.key}
+                        className="border border-gray-900 px-2 py-1.5 text-right whitespace-nowrap"
+                      >
+                        {val > 0 ? formatPlainInteger(val) : ""}
+                      </td>
+                    );
+                  })}
+                  <td className="border border-gray-900 px-2.5 py-1.5 text-right font-bold whitespace-nowrap">
+                    {formatPlainInteger(row.total || row.totalPembayaran || 0)}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+          {data.length > 0 && (
+            <tfoot>
+              <tr className="font-bold">
+                <td className="border border-gray-900 px-2 py-2 text-center whitespace-nowrap">
+                  TOTAL
+                </td>
+                {colTotals.map((tot, idx) => (
+                  <td
+                    key={CHANNEL_PER_TANGGAL_COLS[idx].key}
+                    className="border border-gray-900 px-2 py-2 text-right whitespace-nowrap"
+                  >
+                    {formatPlainInteger(tot)}
+                  </td>
+                ))}
+                <td className="border border-gray-900 px-2.5 py-2 text-right whitespace-nowrap">
+                  {formatPlainInteger(grandTotal)}
+                </td>
+              </tr>
+            </tfoot>
+          )}
+        </table>
       </div>
-    </div>
+    </FullScreenReportShell>
   );
 };
 

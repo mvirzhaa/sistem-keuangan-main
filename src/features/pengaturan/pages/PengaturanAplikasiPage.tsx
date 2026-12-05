@@ -15,7 +15,7 @@ export default function PengaturanAplikasiPage() {
         <p className="text-sm text-gray-500 mb-1">Pengaturan Aplikasi</p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-200/80 border-t-2 border-t-amber-400 shadow-xs flex flex-col md:flex-row overflow-hidden min-h-[600px]">
+      <div className="bg-white rounded-2xl border border-gray-200/80 border-t-2 border-t-green-800 shadow-xs flex flex-col md:flex-row overflow-hidden min-h-[600px]">
         <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-gray-100 shrink-0">
           <MenuPengaturan
             activeMenu={activeMenu}

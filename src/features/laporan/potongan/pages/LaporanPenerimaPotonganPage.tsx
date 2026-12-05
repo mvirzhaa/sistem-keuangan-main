@@ -11,6 +11,7 @@ import {
 import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { LaporanPenerimaPotonganPreview } from "../components/LaporanPenerimaPotonganPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanPenerimaPotonganHtml,
   type LaporanPenerimaPotonganRowData,
@@ -69,11 +70,27 @@ export default function LaporanPenerimaPotonganPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("laporan-penerima-potongan-preview")
-        ?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: LaporanPenerimaPotonganRowData[]) =>
+    generateLaporanPenerimaPotonganHtml({
+      useKop,
+      tahunAkademik,
+      programStudi,
+      jenisPotongan,
+      namaPotongan:
+        namaPotongan === "-- Pilih Nama Potongan --" ? "" : namaPotongan,
+      penerima,
+      data,
+      formatRupiah,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -109,17 +126,7 @@ export default function LaporanPenerimaPotonganPage() {
     }
 
     // Default HTML
-    const html = generateLaporanPenerimaPotonganHtml({
-      useKop,
-      tahunAkademik,
-      programStudi,
-      jenisPotongan,
-      namaPotongan:
-        namaPotongan === "-- Pilih Nama Potongan --" ? "" : namaPotongan,
-      penerima,
-      data,
-      formatRupiah,
-    });
+    const html = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -130,6 +137,7 @@ export default function LaporanPenerimaPotonganPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -138,7 +146,7 @@ export default function LaporanPenerimaPotonganPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -270,6 +278,8 @@ export default function LaporanPenerimaPotonganPage() {
           </div>
         </form>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -283,8 +293,9 @@ export default function LaporanPenerimaPotonganPage() {
           selectedFormat={selectedFormat}
           data={reportData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

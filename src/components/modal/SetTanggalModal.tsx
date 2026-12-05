@@ -98,7 +98,7 @@ const SetTanggalModal: React.FC<SetTanggalModalProps> = ({
       <form onSubmit={handleSubmit}>
         {/* Form Body: Label di kiri, Input di kanan */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
-          <label className="text-[15px] font-semibold text-[#4e73df] sm:w-44 shrink-0">
+          <label className="text-[15px] font-semibold text-label sm:w-44 shrink-0">
             {label}
           </label>
 

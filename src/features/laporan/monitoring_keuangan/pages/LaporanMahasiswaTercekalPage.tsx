@@ -11,6 +11,7 @@ import {
 import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { LaporanMahasiswaTercekalPreview } from "../components/LaporanMahasiswaTercekalPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanMahasiswaTercekalHtml,
   type LaporanMahasiswaTercekalRowData,
@@ -67,11 +68,28 @@ export default function LaporanMahasiswaTercekalPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("laporan-mahasiswa-tercekal-preview")
-        ?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: LaporanMahasiswaTercekalRowData[]) =>
+    generateLaporanMahasiswaTercekalHtml({
+      useKop,
+      unitKerja,
+      periodeAkademik,
+      aturanAkademik,
+      periodeMasuk:
+        periodeMasuk === "--- Semua ---" ? "" : periodeMasuk,
+      statusSemester:
+        statusSemester === "--- Semua ---" ? "" : statusSemester,
+      data,
+      formatRupiah,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -108,18 +126,7 @@ export default function LaporanMahasiswaTercekalPage() {
     }
 
     // Default HTML
-    const html = generateLaporanMahasiswaTercekalHtml({
-      useKop,
-      unitKerja,
-      periodeAkademik,
-      aturanAkademik,
-      periodeMasuk:
-        periodeMasuk === "--- Semua ---" ? "" : periodeMasuk,
-      statusSemester:
-        statusSemester === "--- Semua ---" ? "" : statusSemester,
-      data,
-      formatRupiah,
-    });
+    const html = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -130,6 +137,7 @@ export default function LaporanMahasiswaTercekalPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -138,7 +146,7 @@ export default function LaporanMahasiswaTercekalPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -258,6 +266,8 @@ export default function LaporanMahasiswaTercekalPage() {
           </div>
         </form>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -271,8 +281,9 @@ export default function LaporanMahasiswaTercekalPage() {
           selectedFormat={selectedFormat}
           data={reportData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

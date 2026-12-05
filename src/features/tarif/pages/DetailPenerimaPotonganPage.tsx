@@ -82,7 +82,7 @@ export default function DetailPenerimaPotonganPage() {
         </p>
       </div>
 
-      <div className="container shadow-md rounded-md border-t-green-800 border-t-4 p-6 mt-4 bg-white">
+      <div className="container shadow-md rounded-md border-t-2 border-t-green-800 p-6 mt-4 bg-white">
         {/* Top Action Bar */}
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
           <h2 className="text-lg font-bold text-gray-800">
@@ -114,7 +114,7 @@ export default function DetailPenerimaPotonganPage() {
           <div className="space-y-4">
             {/* NIM Mahasiswa */}
             <div className="flex items-center">
-              <label className="w-36 font-medium text-blue-600 text-sm flex-shrink-0">
+              <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
                 NIM Mahasiswa<span className="text-red-500">*</span>
               </label>
               <TextField
@@ -127,7 +127,7 @@ export default function DetailPenerimaPotonganPage() {
 
             {/* Nama Mahasiswa */}
             <div className="flex items-center">
-              <label className="w-36 font-medium text-blue-600 text-sm flex-shrink-0">
+              <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
                 Nama Mahasiswa<span className="text-red-500">*</span>
               </label>
               <TextField
@@ -140,7 +140,7 @@ export default function DetailPenerimaPotonganPage() {
 
             {/* Potongan */}
             <div className="flex items-center">
-              <label className="w-36 font-medium text-blue-600 text-sm flex-shrink-0">
+              <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
                 Potongan<span className="text-red-500">*</span>
               </label>
               <Dropdown
@@ -153,7 +153,7 @@ export default function DetailPenerimaPotonganPage() {
 
             {/* Jenis Potongan */}
             <div className="flex items-center">
-              <label className="w-36 font-medium text-blue-600 text-sm flex-shrink-0">
+              <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
                 Jenis Potongan
               </label>
               <Dropdown
@@ -171,7 +171,7 @@ export default function DetailPenerimaPotonganPage() {
           <div className="space-y-4">
             {/* Penerima */}
             <div className="flex items-center">
-              <label className="w-36 font-medium text-blue-600 text-sm flex-shrink-0">
+              <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
                 Penerima
               </label>
               <Dropdown
@@ -184,7 +184,7 @@ export default function DetailPenerimaPotonganPage() {
 
             {/* Periode Mulai */}
             <div className="flex items-center">
-              <label className="w-36 font-medium text-blue-600 text-sm flex-shrink-0">
+              <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
                 Periode Mulai<span className="text-red-500">*</span>
               </label>
               <Dropdown
@@ -199,7 +199,7 @@ export default function DetailPenerimaPotonganPage() {
 
             {/* Nominal */}
             <div className="flex items-center">
-              <label className="w-36 font-medium text-blue-600 text-sm flex-shrink-0">
+              <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
                 Nominal (Rp)<span className="text-red-500">*</span>
               </label>
               <TextField
@@ -215,7 +215,7 @@ export default function DetailPenerimaPotonganPage() {
 
             {/* Status Aktif */}
             <div className="flex items-center">
-              <label className="w-36 font-medium text-blue-600 text-sm flex-shrink-0">
+              <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
                 Status Aktif
               </label>
               <Dropdown

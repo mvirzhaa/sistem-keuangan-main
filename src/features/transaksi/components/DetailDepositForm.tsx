@@ -4,6 +4,11 @@ import Dropdown from "../../../components/inputs/Dropdown";
 import { operasionalApi } from "../../operasional/services/operasional.api";
 import { MOCK_MAHASISWA_TRANSAKSI } from "../constants/mockTransaksi";
 import { MOCK_PENDAFTAR } from "../../operasional/constants/mockOperasional";
+import {
+  formatCurrencyID,
+  formatLiveCurrencyWithDecimal,
+  placeCaretBeforeDecimal,
+} from "../../../common/helpers/currencyInput";
 
 export interface DetailDepositFormData {
   kodeDeposit?: string;
@@ -111,6 +116,12 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
     dokumenPendukung: "",
     ...initialData,
   });
+
+  const [nominalDisplay, setNominalDisplay] = useState<string>(() =>
+    initialData.nominal && initialData.nominal > 0
+      ? formatCurrencyID(initialData.nominal)
+      : "",
+  );
 
   const [errors, setErrors] = useState({
     mahasiswa: false,
@@ -233,7 +244,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
       <div className="space-y-3">
         {/* Kode Deposit */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             Kode Deposit
           </label>
           <div className="flex-1">
@@ -246,7 +257,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
         {/* Penerima (hanya tampil di mode tambah baru) */}
         {!isEdit && (
           <div className="flex items-center pb-3 border-b border-gray-100">
-            <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+            <label className="w-40 text-sm font-semibold text-label shrink-0">
               Penerima<span className="text-red-500">*</span>
             </label>
             <div className="flex-1">
@@ -263,7 +274,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Mahasiswa / Pendaftar */}
         <div className="flex items-center relative pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             {formData.penerima === "Pendaftar" ? "Pendaftar" : "Mahasiswa"}
             <span className="text-red-500">*</span>
           </label>
@@ -303,7 +314,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Tgl. Deposit */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             Tgl. Deposit
           </label>
           <div className="flex-1">
@@ -334,7 +345,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Periode */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             Periode<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
@@ -351,7 +362,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Metode Pembayaran */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             Metode Pembayaran<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
@@ -368,7 +379,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Channel */}
         <div className="flex items-center pb-3 border-b border-gray-100 md:border-b-0">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             Channel
           </label>
           <div className="flex-1">
@@ -387,15 +398,28 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
       <div className="space-y-3">
         {/* Nominal */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             Nominal<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
             <input
-              type="number"
-              value={formData.nominal === 0 ? "" : formData.nominal}
-              onChange={(e) => handleChange("nominal", Number(e.target.value) || 0)}
-              placeholder="0"
+              type="text"
+              inputMode="numeric"
+              value={nominalDisplay}
+              onChange={(e) => {
+                const { formatted, numeric } = formatLiveCurrencyWithDecimal(
+                  e.target.value,
+                  nominalDisplay,
+                  { allowEmpty: true },
+                );
+                setNominalDisplay(formatted);
+                handleChange("nominal", numeric);
+                placeCaretBeforeDecimal(e.currentTarget, formatted);
+              }}
+              onFocus={(e) =>
+                placeCaretBeforeDecimal(e.currentTarget, nominalDisplay)
+              }
+              placeholder="0,00"
               className={`w-full rounded px-3 py-2 text-xs text-right focus:outline-none bg-white transition-colors ${
                 errors.nominal
                   ? "border border-red-500 ring-1 ring-red-500"
@@ -407,7 +431,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Posisi Transaksi */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             Posisi Transaksi
           </label>
           <div className="flex-1">
@@ -419,7 +443,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Eksekutor */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0">
+          <label className="w-40 text-sm font-semibold text-label shrink-0">
             Eksekutor
           </label>
           <div className="flex-1">
@@ -431,7 +455,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Uraian */}
         <div className="flex items-start pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0 pt-2">
+          <label className="w-40 text-sm font-semibold text-label shrink-0 pt-2">
             Uraian
           </label>
           <div className="flex-1">
@@ -447,7 +471,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Dokumen Pendukung (Gambar 2) */}
         <div className="flex items-start">
-          <label className="w-40 text-sm font-semibold text-blue-600 shrink-0 pt-1">
+          <label className="w-40 text-sm font-semibold text-label shrink-0 pt-1">
             Dokumen Pendukung
           </label>
           <div className="flex-1">

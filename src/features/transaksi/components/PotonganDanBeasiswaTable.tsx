@@ -94,6 +94,17 @@ const PotonganDanBeasiswaTable: React.FC<PotonganDanBeasiswaTableProps> = ({
       render: (item) => formatCurrency(item.nominal),
     },
     {
+      key: "persentase",
+      header: "Persentase",
+      sortable: true,
+      width: "100px",
+      className: "text-center",
+      render: (item) =>
+        item.persentase !== null && item.persentase !== undefined
+          ? `${item.persentase}%`
+          : "-",
+    },
+    {
       key: "digunakan",
       header: "Digunakan",
       sortable: true,
@@ -148,7 +159,7 @@ const PotonganDanBeasiswaTable: React.FC<PotonganDanBeasiswaTableProps> = ({
       initialSortDirection="asc"
       pageSize={10}
       pageSizeOptions={[10, 25, 50, 100]}
-      selectable={true}
+      selectable={false}
       onSelectionChange={handleSelectionChange}
       className="w-full text-xs"
       headerClassName="text-xs bg-[#0c4a6e] text-white"

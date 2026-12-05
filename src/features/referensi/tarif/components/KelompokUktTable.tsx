@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { IoPencil, IoTrash } from "react-icons/io5";
-import { IoMdSave, IoMdClose } from "react-icons/io";
+import { IoMdSave, IoMdRefresh } from "react-icons/io";
 import ListTable, {
   type Column,
 } from "../../../../components/tables/ListTable";
 import TextField from "../../../../components/inputs/TextField";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../../components/modal/InformasiModal";
 
 interface KelompokUkt {
   id: string;
@@ -51,13 +52,18 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
     nama: "",
     kipKuliah: false,
   });
+  const [addError, setAddError] = useState(false);
 
   // For editing existing rows
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [editFormData, setEditFormData] = useState<Partial<KelompokUkt>>({});
+  const [editError, setEditError] = useState(false);
 
-  // For delete confirmation modal
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  // Info & confirmation modal states
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    "add" | "edit" | "delete" | null
+  >(null);
   const [itemToDelete, setItemToDelete] = useState<KelompokUkt | null>(null);
 
   // Handle input changes for new kelompok UKT
@@ -66,6 +72,7 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
       ...prev,
       [field]: value,
     }));
+    if (addError) setAddError(false);
   };
 
   // Handle input changes for editing kelompok UKT
@@ -74,32 +81,19 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
       ...prev,
       [field]: value,
     }));
+    if (editError) setEditError(false);
   };
 
   // Handle save for new kelompok UKT
   const handleSaveNew = () => {
-    if (newKelompokUkt.kode && newKelompokUkt.nama) {
-      // Add new kelompok UKT
-      setKelompokUktData((prev) => [
-        ...prev,
-        {
-          id: `${prev.length + 1}`,
-          kode: newKelompokUkt.kode || "",
-          nama: newKelompokUkt.nama || "",
-          kipKuliah: newKelompokUkt.kipKuliah || false,
-        },
-      ]);
-
-      // Reset form
-      setNewKelompokUkt({
-        kode: "",
-        nama: "",
-        kipKuliah: false,
-      });
-
-      // Close form
-      if (onAddClose) onAddClose();
+    if (!newKelompokUkt.kode?.trim() || !newKelompokUkt.nama?.trim()) {
+      setAddError(true);
+      setIsInfoModalOpen(true);
+      return;
     }
+
+    setAddError(false);
+    setConfirmAction("add");
   };
 
   // Handle cancel for new kelompok UKT
@@ -109,6 +103,7 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
       nama: "",
       kipKuliah: false,
     });
+    setAddError(false);
 
     if (onAddClose) onAddClose();
   };
@@ -116,6 +111,7 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
   // Start editing a row
   const handleStartEdit = (item: KelompokUkt) => {
     setEditingRowId(item.id);
+    setEditError(false);
     setEditFormData({
       kode: item.kode,
       nama: item.nama,
@@ -125,14 +121,51 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
 
   // Save edited data
   const handleSaveEdit = () => {
-    if (editingRowId) {
+    if (!editingRowId) return;
+    if (!editFormData.kode?.trim() || !editFormData.nama?.trim()) {
+      setEditError(true);
+      setIsInfoModalOpen(true);
+      return;
+    }
+
+    setEditError(false);
+    setConfirmAction("edit");
+  };
+
+  // Cancel editing
+  const handleCancelEdit = () => {
+    setEditingRowId(null);
+    setEditFormData({});
+    setEditError(false);
+  };
+
+  // Handle confirmation modal
+  const handleConfirmModal = () => {
+    if (confirmAction === "add") {
+      setKelompokUktData((prev) => [
+        {
+          id: `${Date.now()}`,
+          kode: newKelompokUkt.kode?.trim() || "",
+          nama: newKelompokUkt.nama?.trim() || "",
+          kipKuliah: newKelompokUkt.kipKuliah || false,
+        },
+        ...prev,
+      ]);
+      setNewKelompokUkt({
+        kode: "",
+        nama: "",
+        kipKuliah: false,
+      });
+      setAddError(false);
+      if (onAddClose) onAddClose();
+    } else if (confirmAction === "edit" && editingRowId) {
       setKelompokUktData((prev) =>
         prev.map((item) =>
           item.id === editingRowId
             ? {
                 ...item,
-                kode: editFormData.kode || item.kode,
-                nama: editFormData.nama || item.nama,
+                kode: editFormData.kode?.trim() || item.kode,
+                nama: editFormData.nama?.trim() || item.nama,
                 kipKuliah:
                   editFormData.kipKuliah !== undefined
                     ? editFormData.kipKuliah
@@ -143,24 +176,14 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
       );
       setEditingRowId(null);
       setEditFormData({});
-    }
-  };
-
-  // Cancel editing
-  const handleCancelEdit = () => {
-    setEditingRowId(null);
-    setEditFormData({});
-  };
-
-  // Handle delete confirmation
-  const handleConfirmDelete = () => {
-    if (itemToDelete) {
+      setEditError(false);
+    } else if (confirmAction === "delete" && itemToDelete) {
       setKelompokUktData((prev) =>
         prev.filter((item) => item.id !== itemToDelete.id),
       );
+      setItemToDelete(null);
     }
-    setIsDeleteModalOpen(false);
-    setItemToDelete(null);
+    setConfirmAction(null);
   };
 
   // Prepare data for ListTable
@@ -194,6 +217,11 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
               onChange={(e) => handleNewInputChange("kode", e)}
               placeholder="Kode"
               className="w-full text-xs"
+              inputClassName={
+                addError && !newKelompokUkt.kode?.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -204,6 +232,11 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
               value={editFormData.kode || ""}
               onChange={(e) => handleEditInputChange("kode", e)}
               className="w-full text-xs"
+              inputClassName={
+                editError && !editFormData.kode?.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -223,6 +256,11 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
               onChange={(e) => handleNewInputChange("nama", e)}
               placeholder="Nama"
               className="w-full text-xs"
+              inputClassName={
+                addError && !newKelompokUkt.nama?.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -233,6 +271,11 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
               value={editFormData.nama || ""}
               onChange={(e) => handleEditInputChange("nama", e)}
               className="w-full text-xs"
+              inputClassName={
+                editError && !editFormData.nama?.trim()
+                  ? "!border-red-500 ring-1 ring-red-500"
+                  : ""
+              }
             />
           );
         }
@@ -293,18 +336,20 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
           return (
             <div className="flex justify-center space-x-1">
               <button
-                className="p-1.5 bg-green-500 text-white rounded hover:bg-green-600"
+                type="button"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer transition-colors"
                 title="Simpan"
                 onClick={handleSaveNew}
               >
                 <IoMdSave size={16} />
               </button>
               <button
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+                type="button"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelNew}
               >
-                <IoMdClose size={16} />
+                <IoMdRefresh size={16} />
               </button>
             </div>
           );
@@ -314,18 +359,20 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
           return (
             <div className="flex justify-center space-x-1">
               <button
-                className="p-1.5 bg-green-500 text-white rounded hover:bg-green-600"
+                type="button"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer transition-colors"
                 title="Simpan"
                 onClick={handleSaveEdit}
               >
                 <IoMdSave size={16} />
               </button>
               <button
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+                type="button"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelEdit}
               >
-                <IoMdClose size={16} />
+                <IoMdRefresh size={16} />
               </button>
             </div>
           );
@@ -334,18 +381,20 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
         return (
           <div className="flex justify-center space-x-1 ">
             <button
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+              type="button"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
               title="Edit"
               onClick={() => handleStartEdit(item)}
             >
               <IoPencil size={16} />
             </button>
             <button
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+              type="button"
+              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
               title="Hapus"
               onClick={() => {
                 setItemToDelete(item);
-                setIsDeleteModalOpen(true);
+                setConfirmAction("delete");
               }}
             >
               <IoTrash size={16} />
@@ -374,15 +423,27 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
         />
       </div>
 
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
       <KonfirmasiModal
-        isOpen={isDeleteModalOpen}
+        isOpen={confirmAction !== null}
         onClose={() => {
-          setIsDeleteModalOpen(false);
+          setConfirmAction(null);
           setItemToDelete(null);
         }}
-        onConfirm={handleConfirmDelete}
+        onConfirm={handleConfirmModal}
         title="Konfirmasi"
-        message="Apakah anda yakin akan menghapus data ini?"
+        message={
+          confirmAction === "delete"
+            ? "Apakah anda yakin akan menghapus data ini?"
+            : "Apakah anda yakin akan menyimpan data ini?"
+        }
         cancelText="Batalkan"
         confirmText="Ya, Yakin"
       />

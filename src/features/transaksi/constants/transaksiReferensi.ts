@@ -394,7 +394,16 @@ export const TRANSAKSI_REFERENSI: TransaksiReferensiData = {
     "QRIS",
     "Virtual Account",
   ],
-  statusVA: ["-- Semua Status --", "Aktif", "Lunas", "Batal"],
+  statusVA: [
+    "-- Semua Status --",
+    "Draft",
+    "Aktif",
+    "Lunas",
+    "Batal",
+    "Tidak Ditemukan",
+    "Jatuh Tempo",
+    "Gagal Dibuat",
+  ],
   jenisTagihanDetails: TRANSAKSI_JENIS_TAGIHAN_DETAILS,
 };
 

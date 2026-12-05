@@ -12,6 +12,7 @@ import {
 import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { LaporanTarifTagihanPreview } from "../components/LaporanTarifTagihanPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanTarifTagihanHtml,
   type LaporanTarifTagihanRowData,
@@ -71,11 +72,32 @@ export default function LaporanTarifTagihanPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("laporan-tarif-tagihan-preview")
-        ?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: LaporanTarifTagihanRowData[]) =>
+    generateLaporanTarifTagihanHtml({
+      useKop,
+      tahunAkademik,
+      programStudi,
+      sistemKuliah:
+        sistemKuliah === "-- Pilih Sistem Kuliah --" ? "" : sistemKuliah,
+      jalurPendaftaran:
+        jalurPendaftaran === "-- Pilih Jalur Pendaftaran --"
+          ? ""
+          : jalurPendaftaran,
+      gelombang: gelombang === "-- Pilih Gelombang --" ? "" : gelombang,
+      jenisTagihan:
+        jenisTagihan === "-- Pilih Jenis Tagihan --" ? "" : jenisTagihan,
+      data,
+      formatRupiah,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -121,22 +143,7 @@ export default function LaporanTarifTagihanPage() {
     }
 
     // HTML Preview in new tab
-    const html = generateLaporanTarifTagihanHtml({
-      useKop,
-      tahunAkademik,
-      programStudi,
-      sistemKuliah:
-        sistemKuliah === "-- Pilih Sistem Kuliah --" ? "" : sistemKuliah,
-      jalurPendaftaran:
-        jalurPendaftaran === "-- Pilih Jalur Pendaftaran --"
-          ? ""
-          : jalurPendaftaran,
-      gelombang: gelombang === "-- Pilih Gelombang --" ? "" : gelombang,
-      jenisTagihan:
-        jenisTagihan === "-- Pilih Jenis Tagihan --" ? "" : jenisTagihan,
-      data,
-      formatRupiah,
-    });
+    const html = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -147,6 +154,7 @@ export default function LaporanTarifTagihanPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -155,7 +163,7 @@ export default function LaporanTarifTagihanPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -285,6 +293,8 @@ export default function LaporanTarifTagihanPage() {
           </div>
         </form>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -299,8 +309,9 @@ export default function LaporanTarifTagihanPage() {
           selectedFormat={selectedFormat}
           data={reportData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

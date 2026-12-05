@@ -7,6 +7,7 @@ import ChannelPembayaranSiakadTable, {
   type ChannelPembayaranSiakad,
 } from "./ChannelPembayaranSiakadTable";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import InformasiModal from "../../../../components/modal/InformasiModal";
 
 const initialSiakadData: ChannelPembayaranSiakad[] = [
   {
@@ -92,8 +93,13 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Add & Delete states
+  // Add, Edit & Modal states
   const [isAdding, setIsAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [pendingSave, setPendingSave] = useState<
+    { type: "add" | "edit"; item: ChannelPembayaranSiakad } | null
+  >(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] =
     useState<ChannelPembayaranSiakad | null>(null);
@@ -111,8 +117,7 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
 
   // Add, Edit, Delete handlers
   const handleSaveAdd = (newItem: ChannelPembayaranSiakad) => {
-    setChannelData((prev) => [newItem, ...prev]);
-    setIsAdding(false);
+    setPendingSave({ type: "add", item: newItem });
   };
 
   const handleCancelAdd = () => {
@@ -120,9 +125,23 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
   };
 
   const handleUpdateItem = (updatedItem: ChannelPembayaranSiakad) => {
-    setChannelData((prev) =>
-      prev.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
-    );
+    setPendingSave({ type: "edit", item: updatedItem });
+  };
+
+  const handleConfirmSave = () => {
+    if (!pendingSave) return;
+    if (pendingSave.type === "add") {
+      setChannelData((prev) => [pendingSave.item, ...prev]);
+      setIsAdding(false);
+    } else {
+      setChannelData((prev) =>
+        prev.map((item) =>
+          item.id === pendingSave.item.id ? pendingSave.item : item,
+        ),
+      );
+      setEditingId(null);
+    }
+    setPendingSave(null);
   };
 
   const handleDeleteItem = (item: ChannelPembayaranSiakad) => {
@@ -174,23 +193,26 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
             onChange={(value) => setSearchCategory(value)}
             className="w-40 text-xs"
           />
-          <div className="flex space-x-0.5 items-center">
+          <div className="flex items-center">
             <TextField
               placeholder="Cari Channel Pembayaran"
               value={searchInput}
               onChange={(value) => setSearchInput(value)}
               onEnter={handleSearch}
               className="w-full sm:w-80 text-xs"
+              inputClassName="h-[34px] rounded-l rounded-r-none border-r-0"
             />
             <IconButton
-              icon={<IoMdSearch />}
+              icon={<IoMdSearch size={18} />}
               variant="success"
+              className="rounded-none"
               onClick={handleSearch}
               title="Cari"
             />
             <IconButton
-              icon={<IoMdRefresh />}
-              variant="info"
+              icon={<IoMdRefresh size={18} />}
+              variant="primary"
+              className="rounded-l-none rounded-r"
               onClick={handleReset}
               title="Reset Pencarian"
             />
@@ -204,7 +226,10 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
             text="Tambah"
             variant="success"
             className="text-sm"
-            onClick={() => setIsAdding((prev) => !prev)}
+            onClick={() => {
+              setEditingId(null);
+              setIsAdding(true);
+            }}
           />
         </div>
       </div>
@@ -213,10 +238,37 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
       <ChannelPembayaranSiakadTable
         data={filteredData}
         isAdding={isAdding}
+        editingId={editingId}
+        onStartEdit={(id) => {
+          setIsAdding(false);
+          setEditingId(id);
+        }}
+        onCancelEdit={() => setEditingId(null)}
         onSaveAdd={handleSaveAdd}
         onCancelAdd={handleCancelAdd}
         onUpdateItem={handleUpdateItem}
         onDeleteItem={handleDeleteItem}
+        onValidationError={() => setIsInfoModalOpen(true)}
+      />
+
+      {/* Validation Modal */}
+      <InformasiModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="Informasi"
+        message="Mohon mengisi isian yang bergaris merah"
+        buttonText="Oke"
+      />
+
+      {/* Save Confirmation Modal */}
+      <KonfirmasiModal
+        isOpen={pendingSave !== null}
+        onClose={() => setPendingSave(null)}
+        onConfirm={handleConfirmSave}
+        title="Konfirmasi"
+        message="Apakah anda yakin akan menyimpan data ini?"
+        cancelText="Batalkan"
+        confirmText="Ya, Yakin"
       />
 
       {/* Delete Confirmation Modal (Image 3) */}

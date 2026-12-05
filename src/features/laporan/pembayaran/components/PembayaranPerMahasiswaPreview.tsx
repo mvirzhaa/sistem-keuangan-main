@@ -1,7 +1,10 @@
 import React from "react";
-import { IoPrintOutline } from "react-icons/io5";
-import ListTable, { type Column } from "../../../../components/tables/ListTable";
 import { KopLaporan } from "../../tagihan/components/KopLaporan";
+import { FullScreenReportShell } from "../../tagihan/components/FullScreenReportShell";
+import {
+  formatDecimalNumber,
+  formatTodayBogor,
+} from "../../tagihan/utils/reportPrintHelper";
 import type { PembayaranPerMahasiswaRowData } from "../utils/generatePembayaranLanjutanHtml";
 
 interface PembayaranPerMahasiswaPreviewProps {
@@ -14,7 +17,8 @@ interface PembayaranPerMahasiswaPreviewProps {
   tampilkanKelompokUkt: boolean;
   selectedFormat: string;
   data: PembayaranPerMahasiswaRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
+  onBack?: () => void;
   onLihatTabBaru: () => void;
   onCetakFormat?: () => void;
 }
@@ -26,267 +30,269 @@ export const PembayaranPerMahasiswaPreview: React.FC<
   periodePembayaran,
   metodePembayaran,
   channel,
-  jenisTagihan,
-  penerima,
-  tampilkanKelompokUkt,
-  selectedFormat,
   data,
-  formatRupiah,
+  onBack,
   onLihatTabBaru,
   onCetakFormat,
 }) => {
-  const totalNominalTrx = data.reduce(
-    (acc, curr) => acc + (curr.batal === "Ya" || curr.status === "Batal" ? 0 : (curr.nominalTransaksi || curr.nominal || 0)),
-    0
-  );
-  const totalNomDetail = data.reduce(
-    (acc, curr) => acc + (curr.batal === "Ya" || curr.status === "Batal" ? 0 : (curr.nominalDetail || curr.nominal || 0)),
-    0
-  );
+  const cleanPeriode =
+    !periodePembayaran || periodePembayaran.startsWith("--")
+      ? ""
+      : periodePembayaran;
+  const periodeTitle = cleanPeriode
+    ? `Periode ${cleanPeriode}`
+    : "Semua Periode";
+  const barTitle = `Rekap Pembayaran Per Mahasiswa dan Per Pendaftar ${periodeTitle}`;
+
+  const metodeLabel =
+    !metodePembayaran || metodePembayaran.startsWith("--")
+      ? "Semua Metode Pembayaran"
+      : metodePembayaran;
+  const channelLabel =
+    !channel || channel.startsWith("--") ? "Semua Channel" : channel;
+
   const totalTagihanSemua = data.reduce(
     (acc, curr) => acc + (curr.totalTagihan || curr.nominal || 0),
     0
   );
   const totalPembayaranSemua = data.reduce(
-    (acc, curr) => acc + (curr.batal === "Ya" || curr.status === "Batal" ? 0 : (curr.totalPembayaran || curr.nominal || 0)),
+    (acc, curr) =>
+      acc +
+      (curr.batal === "Ya" || curr.status === "Batal"
+        ? 0
+        : curr.totalPembayaran || curr.nominal || 0),
     0
   );
 
-  const columns: Column<PembayaranPerMahasiswaRowData>[] = [
-    {
-      key: "no",
-      header: "No.",
-      sortable: true,
-      className: "text-center py-2 px-2 border border-slate-300 text-xs",
-      headerClassName: "text-center py-2 px-2 border border-slate-300 font-semibold whitespace-nowrap",
-      width: "40px",
-      render: (item) => <span>{item.no}</span>,
-    },
-    {
-      key: "nim",
-      header: "NIM",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs font-mono text-gray-800 whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.nim,
-    },
-    {
-      key: "idPendaftar",
-      header: "ID Pendaftar",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs font-mono text-gray-700 whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.idPendaftar || "-",
-    },
-    {
-      key: "nama",
-      header: "Nama",
-      sortable: true,
-      className: "py-2 px-3 border border-slate-300 text-xs font-medium text-gray-900 whitespace-nowrap",
-      headerClassName: "text-left py-2 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.nama,
-    },
-    {
-      key: "semesterAktif",
-      header: "Semester Aktif",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs text-gray-700 whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.semesterAktif || "-",
-    },
-    {
-      key: "prodi",
-      header: "Prodi",
-      sortable: true,
-      className: "py-2 px-2.5 border border-slate-300 text-xs text-gray-700 whitespace-nowrap",
-      headerClassName: "text-left py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.prodi,
-    },
-    {
-      key: "pembayaran",
-      header: "Pembayaran",
-      sortable: true,
-      className: "py-2 px-2.5 border border-slate-300 text-xs text-gray-700 whitespace-nowrap",
-      headerClassName: "text-left py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.pembayaran || item.metodePembayaran || "-",
-    },
-    {
-      key: "tanggal",
-      header: "Tanggal",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs text-gray-600 whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.tanggal || item.tanggalBayar || "-",
-    },
-    {
-      key: "nominalTransaksi",
-      header: "Nominal Transaksi",
-      sortable: true,
-      className: "text-right py-2 px-2.5 border border-slate-300 text-xs font-mono font-semibold text-emerald-700 whitespace-nowrap",
-      headerClassName: "text-right py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => formatRupiah(item.nominalTransaksi || item.nominal || 0),
-    },
-    {
-      key: "kodeTagihan",
-      header: "Kode Tagihan",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs font-mono text-blue-900 whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.kodeTagihan || "-",
-    },
-    {
-      key: "jenisTagihan",
-      header: "Jenis Tagihan",
-      sortable: true,
-      className: "py-2 px-2.5 border border-slate-300 text-xs text-gray-800 whitespace-nowrap",
-      headerClassName: "text-left py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.jenisTagihan || "-",
-    },
-    {
-      key: "cicilanKe",
-      header: "Cicilan Ke-",
-      sortable: true,
-      className: "text-center py-2 px-2 border border-slate-300 text-xs whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.cicilanKe ?? "-",
-    },
-    {
-      key: "bulan",
-      header: "Bulan",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs text-gray-700 whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.bulan || "-",
-    },
-    {
-      key: "nominalDetail",
-      header: "Nominal Detail",
-      sortable: true,
-      className: "text-right py-2 px-2.5 border border-slate-300 text-xs font-mono font-semibold text-gray-800 whitespace-nowrap",
-      headerClassName: "text-right py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => formatRupiah(item.nominalDetail || item.nominal || 0),
-    },
-    {
-      key: "batal",
-      header: "Batal",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => {
-        const isBatal = item.batal === "Ya" || item.status === "Batal";
-        return (
-          <span
-            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-              isBatal ? "bg-rose-100 text-rose-800" : "bg-emerald-100 text-emerald-800"
-            }`}
-          >
-            {item.batal || (isBatal ? "Ya" : "Tidak")}
-          </span>
-        );
-      },
-    },
-    {
-      key: "semesterTa",
-      header: "Semester / TA",
-      sortable: true,
-      className: "text-center py-2 px-2.5 border border-slate-300 text-xs text-gray-700 whitespace-nowrap",
-      headerClassName: "text-center py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.semesterTa || "-",
-    },
-    {
-      key: "totalTagihan",
-      header: "Total Tagihan",
-      sortable: true,
-      className: "text-right py-2 px-2.5 border border-slate-300 text-xs font-mono text-gray-800 whitespace-nowrap",
-      headerClassName: "text-right py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => formatRupiah(item.totalTagihan || item.nominal || 0),
-    },
-    {
-      key: "totalPembayaran",
-      header: "Total Pembayaran",
-      sortable: true,
-      className: "text-right py-2 px-2.5 border border-slate-300 text-xs font-mono font-bold text-blue-900 whitespace-nowrap",
-      headerClassName: "text-right py-2 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => formatRupiah(item.totalPembayaran || item.nominal || 0),
-    },
-  ];
-
-  const footerRow = (
-    <tr className="bg-gray-100 font-bold text-gray-900 border-t-2 border-gray-300">
-      <td
-        colSpan={8}
-        className="py-2.5 px-3 text-center border border-slate-300 font-semibold"
-      >
-        TOTAL KESELURUHAN (AKTIF)
-      </td>
-      <td className="py-2.5 px-3 text-right border border-slate-300 font-mono text-emerald-700 font-bold">
-        {formatRupiah(totalNominalTrx)}
-      </td>
-      <td colSpan={4} className="border border-slate-300"></td>
-      <td className="py-2.5 px-3 text-right border border-slate-300 font-mono font-semibold">
-        {formatRupiah(totalNomDetail)}
-      </td>
-      <td colSpan={2} className="border border-slate-300"></td>
-      <td className="py-2.5 px-3 text-right border border-slate-300 font-mono">
-        {formatRupiah(totalTagihanSemua)}
-      </td>
-      <td className="py-2.5 px-3 text-right border border-slate-300 font-mono text-blue-900 font-bold">
-        {formatRupiah(totalPembayaranSemua)}
-      </td>
-    </tr>
-  );
-
-  const handleAction = onCetakFormat || onLihatTabBaru;
+  const handlePrint = onCetakFormat || onLihatTabBaru;
 
   return (
-    <div
+    <FullScreenReportShell
       id="per-mhs-preview-section"
-      className="bg-white rounded shadow-md border-t-4 border-t-blue-600 p-6 mb-10 transition-all animate-fade-in"
+      barTitle={barTitle}
+      onBack={onBack}
+      onPrint={handlePrint}
     >
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 pb-4 border-b border-gray-200">
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">
-            Preview Laporan Pembayaran Per Mahasiswa
-          </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Periode: {periodePembayaran || "Semua"} | Tagihan:{" "}
-            {jenisTagihan || "Semua"} | Metode: {metodePembayaran || "Semua"} |
-            Channel: {channel || "Semua"} | Format: {selectedFormat}
-          </p>
+      {useKop ? <KopLaporan showTitle={false} /> : null}
+
+      <div className="text-center pb-3">
+        <h3 className="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wide">
+          {barTitle.toUpperCase()}
+        </h3>
+      </div>
+
+      {/* 2-Column Info Block matching image-13 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 text-xs text-gray-900 mb-4">
+        <div className="space-y-1">
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Metode Pembayaran</span>
+            <span className="w-4 text-center">:</span>
+            <span>{metodeLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Angkatan</span>
+            <span className="w-4 text-center">:</span>
+            <span>Semua Angkatan</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleAction}
-            className="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer border border-blue-200 shadow-sm active:scale-95"
-            title={`Cetak dalam format ${selectedFormat}`}
-          >
-            <IoPrintOutline size={16} />
-            <span>Cetak ({selectedFormat})</span>
-          </button>
+        <div className="space-y-1">
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Channel</span>
+            <span className="w-4 text-center">:</span>
+            <span>{channelLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Kelas Mahasiswa</span>
+            <span className="w-4 text-center">:</span>
+            <span>Semua Kelas Perkuliahan</span>
+          </div>
         </div>
       </div>
 
-      {useKop && (
-        <KopLaporan
-          title="LAPORAN PEMBAYARAN PER MAHASISWA"
-          periode={periodePembayaran || ""}
-        />
-      )}
-
-      <div className="w-full text-xs">
-        <ListTable<PembayaranPerMahasiswaRowData>
-          data={data}
-          columns={columns}
-          rowKey={(row) => `${row.no}-${row.kodePembayaran}`}
-          pageSize={10}
-          pageSizeOptions={[10, 25, 50, 100]}
-          emptyMessage="Tidak ada data pembayaran mahasiswa"
-          showFooter={true}
-          footerRow={footerRow}
-        />
+      {/* Crisp Black-Bordered Table matching image-13 & image-14 */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-[11px] text-gray-900 bg-white">
+          <thead>
+            <tr>
+              <th className="border border-gray-900 px-1.5 py-2 text-center font-bold w-8">
+                No.
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                NIM
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                ID Pendaftar
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Nama
+              </th>
+              <th className="border border-gray-900 px-1.5 py-2 text-center font-bold">
+                Semester Aktif
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Prodi
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Pembayaran
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Tanggal
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Nominal Transaksi
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Kode Tagihan
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Jenis Tagihan
+              </th>
+              <th className="border border-gray-900 px-1.5 py-2 text-center font-bold">
+                Cicilan Ke-
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold">
+                Bulan
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Nominal Detail
+              </th>
+              <th className="border border-gray-900 px-1.5 py-2 text-center font-bold">
+                Batal
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Semester / TA
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Total Tagihan
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Total Pembayaran
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={18}
+                  className="border border-gray-900 px-3 py-4 text-center font-semibold text-gray-700"
+                >
+                  Data Pembayaran Per Mahasiswa tidak ditemukan
+                </td>
+              </tr>
+            ) : (
+              data.map((row) => {
+                const isBatal =
+                  row.batal === "Ya" || row.status === "Batal";
+                return (
+                  <tr
+                    key={`${row.no}-${row.kodeTagihan || row.kodePembayaran}`}
+                    className="align-top"
+                  >
+                    <td className="border border-gray-900 px-1.5 py-1.5 text-center">
+                      {row.no}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-center whitespace-nowrap">
+                      {row.nim || "-"}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-center whitespace-nowrap">
+                      {row.idPendaftar && row.idPendaftar !== "-"
+                        ? row.idPendaftar
+                        : ""}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-left">
+                      {row.nama}
+                    </td>
+                    <td className="border border-gray-900 px-1.5 py-1.5 text-center">
+                      {row.semesterAktif && row.semesterAktif !== "-"
+                        ? row.semesterAktif
+                        : ""}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-left">
+                      {row.prodi}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-left whitespace-nowrap">
+                      {row.pembayaran || row.metodePembayaran || "-"}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-center whitespace-nowrap">
+                      {row.tanggal || row.tanggalBayar || "-"}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-right whitespace-nowrap">
+                      {formatDecimalNumber(
+                        row.nominalTransaksi || row.nominal || 0
+                      )}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-center whitespace-nowrap">
+                      {row.kodeTagihan || "-"}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-left">
+                      {row.jenisTagihan || "-"}
+                    </td>
+                    <td className="border border-gray-900 px-1.5 py-1.5 text-center">
+                      {row.cicilanKe ?? ""}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-center">
+                      {row.bulan && row.bulan !== "-" ? row.bulan : ""}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-right whitespace-nowrap">
+                      {formatDecimalNumber(
+                        row.nominalDetail || row.nominal || 0
+                      )}
+                    </td>
+                    <td className="border border-gray-900 px-1.5 py-1.5 text-center">
+                      {isBatal ? (
+                        <span className="text-green-700 font-bold">✔</span>
+                      ) : (
+                        <span className="text-red-500 font-bold">✖</span>
+                      )}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-center whitespace-nowrap">
+                      {row.semesterTa || "-"}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-right whitespace-nowrap">
+                      {formatDecimalNumber(
+                        row.totalTagihan || row.nominal || 0
+                      )}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-1.5 text-right whitespace-nowrap">
+                      {formatDecimalNumber(
+                        row.totalPembayaran || row.nominal || 0
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+          {data.length > 0 && (
+            <tfoot>
+              <tr className="font-bold">
+                <td
+                  colSpan={16}
+                  className="border border-gray-900 px-3 py-2 text-right"
+                >
+                  TOTAL
+                </td>
+                <td className="border border-gray-900 px-2 py-2 text-right whitespace-nowrap">
+                  {formatDecimalNumber(totalTagihanSemua)}
+                </td>
+                <td className="border border-gray-900 px-2 py-2 text-right whitespace-nowrap">
+                  {formatDecimalNumber(totalPembayaranSemua)}
+                </td>
+              </tr>
+            </tfoot>
+          )}
+        </table>
       </div>
-    </div>
+
+      {/* Bottom-right signature matching image-14 */}
+      <div className="mt-8 flex justify-end pr-8">
+        <div className="text-center text-xs text-gray-900 space-y-1">
+          <p>{formatTodayBogor()}</p>
+          <p>Universitas Ibn Khaldun</p>
+        </div>
+      </div>
+    </FullScreenReportShell>
   );
 };
 

@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 import { OPERASIONAL_REFERENSI as referensi } from "../constants/operasionalReferensi";
 
 interface FilterDataMonitoringUktProps {
@@ -86,14 +85,24 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSubmit = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSubmit.current) return;
+    lastApplied_handleSubmit.current = next;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`border-t-4 border-t-amber-500 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
+      className={`border-t-2 border-t-green-800 shadow-md rounded-md p-4 text-xs sm:text-sm bg-white ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Baris 1: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Penerima
           </label>
           <SearchableDropdown
@@ -107,7 +116,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 1: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Periode Masuk
           </label>
           <SearchableDropdown
@@ -121,7 +130,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 2: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Gelombang
           </label>
           <SearchableDropdown
@@ -135,7 +144,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 2: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Jalur Pendaftaran
           </label>
           <SearchableDropdown
@@ -149,7 +158,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 3: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Sistem Kuliah
           </label>
           <SearchableDropdown
@@ -163,7 +172,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 3: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Program Studi
           </label>
           <SearchableDropdown
@@ -177,7 +186,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 4: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-medium text-amber-600 shrink-0">
+          <label className="w-36 font-semibold text-label shrink-0">
             Kelompok UKT
           </label>
           <SearchableDropdown
@@ -187,18 +196,6 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
             onChange={(value) => handleFilterChange("kelompokUkt", value)}
             className="w-full"
           />
-        </div>
-
-        {/* Baris 4: Kolom Kanan - Tombol Simpan Filter */}
-        <div className="flex justify-end items-center">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="bg-amber-500 hover:bg-amber-600 text-white font-medium px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm text-xs"
-          >
-            <IoFilter className="mr-2 text-sm" />
-            Simpan Filter
-          </button>
         </div>
       </div>
     </div>

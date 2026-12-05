@@ -29,6 +29,7 @@ import {
   exportPivotToPdf,
   exportPivotToExcel,
 } from "../utils/exportLaporan";
+import { printReportHtml } from "../utils/reportPrintHelper";
 import { laporanApi } from "../../services/laporan.api";
 
 export default function LaporanPivotTagihanPage() {
@@ -188,17 +189,64 @@ export default function LaporanPivotTagihanPage() {
     }
   };
 
+  // Handler Cetak dari Preview
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    const formattedJenis =
+      selectedJenisTagihan === "-- Pilih Jenis tagihan --"
+        ? ""
+        : selectedJenisTagihan;
+    const formattedPenerima =
+      selectedPenerima === "-- Pilih Penerima --" ? "" : selectedPenerima;
+
+    const reportHtml = generateLaporanPivotHtml({
+      useKop,
+      periodeTagihan: selectedPeriods,
+      unitKerja,
+      jenisTagihan: formattedJenis,
+      tglCutOff,
+      penerima: formattedPenerima,
+      kolomPivot: kolomPivot || "Angkatan",
+      pivotData,
+      formatRupiah,
+    });
+    printReportHtml(reportHtml);
+  };
+
+  if (showPreview) {
+    return (
+      <div className="w-full">
+        <LaporanPivotPreview
+          useKop={useKop}
+          periodeTagihan={selectedPeriods}
+          unitKerja={unitKerja}
+          selectedFormat={selectedFormat}
+          kolomPivot={kolomPivot || "Angkatan"}
+          pivotData={pivotData}
+          formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
+          onLihatTabBaru={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
-      {/* Title */}
-      <div className="mb-4">
-        <h1 className="text-2xl font-medium text-gray-800">
-          Laporan Pivot Tagihan
-        </h1>
-      </div>
+      <div className="w-full max-w-3xl mx-auto">
+        {/* Title */}
+        <div className="mb-4">
+          <h1 className="text-2xl font-medium text-gray-800">
+            Laporan Pivot Tagihan
+          </h1>
+        </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <div className="space-y-4">
           {/* Row 1: Periode Tagihan* (Required) */}
           <FormFieldRow
@@ -343,21 +391,7 @@ export default function LaporanPivotTagihanPage() {
         isOpen={showValidationModal}
         onClose={() => setShowValidationModal(false)}
       />
-
-      {/* Preview Section */}
-      {showPreview && (
-        <LaporanPivotPreview
-          useKop={useKop}
-          periodeTagihan={selectedPeriods}
-          unitKerja={unitKerja}
-          selectedFormat={selectedFormat}
-          kolomPivot={kolomPivot || "Program Studi"}
-          pivotData={pivotData}
-          formatRupiah={formatRupiah}
-          onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
-        />
-      )}
+      </div>
     </div>
   );
 }

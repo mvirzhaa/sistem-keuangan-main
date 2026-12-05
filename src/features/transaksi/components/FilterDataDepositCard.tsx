@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SearchableDropdown from "../../../components/inputs/SearchableDropdown";
-import { IoFilter } from "react-icons/io5";
 import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 export interface FilterDepositValues {
@@ -148,14 +147,24 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
     }
   };
 
+  // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
+  const lastApplied_handleSaveFilter = useRef(JSON.stringify(filters));
+  useEffect(() => {
+    const next = JSON.stringify(filters);
+    if (next === lastApplied_handleSaveFilter.current) return;
+    lastApplied_handleSaveFilter.current = next;
+    handleSaveFilter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
   return (
     <div
-      className={`w-full bg-white border-t-4 border-t-amber-500 rounded-md shadow-md p-5 ${className}`}
+      className={`w-full bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-5 ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Baris 1: Penerima & Periode Deposit */}
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Penerima
           </label>
           <SearchableDropdown
@@ -168,7 +177,7 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Periode Deposit
           </label>
           <SearchableDropdown
@@ -182,7 +191,7 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
 
         {/* Baris 2: Metode Pembayaran & Channel */}
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Metode Pembayaran
           </label>
           <SearchableDropdown
@@ -195,7 +204,7 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Channel
           </label>
           <SearchableDropdown
@@ -208,11 +217,10 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
         </div>
 
         {/* Divider */}
-        <div className="md:col-span-2 border-b border-orange-200 my-1"></div>
 
         {/* Baris 3: Angkatan & Program Studi */}
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Angkatan
           </label>
           <SearchableDropdown
@@ -225,7 +233,7 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Program Studi
           </label>
           <SearchableDropdown
@@ -239,7 +247,7 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
 
         {/* Baris 4: Gelombang & Jalur Pendaftaran */}
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Gelombang
           </label>
           <SearchableDropdown
@@ -252,7 +260,7 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Jalur Pendaftaran
           </label>
           <SearchableDropdown
@@ -263,10 +271,8 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
             className="w-full text-xs"
           />
         </div>
-
-        {/* Baris 5: Sistem Kuliah & Tombol Simpan Filter */}
         <div className="flex items-center">
-          <label className="w-44 text-sm font-semibold text-amber-600 shrink-0">
+          <label className="w-44 text-sm font-semibold text-label shrink-0">
             Sistem Kuliah
           </label>
           <SearchableDropdown
@@ -276,17 +282,6 @@ const FilterDataDepositCard: React.FC<FilterDataDepositProps> = ({
             onChange={(value) => handleFilterChange("sistemKuliah", value)}
             className="w-full text-xs"
           />
-        </div>
-
-        <div className="flex justify-end items-center">
-          <button
-            type="button"
-            onClick={handleSaveFilter}
-            className="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white px-5 py-2.5 rounded-lg flex items-center space-x-1.5 transition-colors cursor-pointer text-xs font-medium shadow-xs"
-          >
-            <IoFilter className="text-base" />
-            <span>Simpan Filter</span>
-          </button>
         </div>
       </div>
     </div>

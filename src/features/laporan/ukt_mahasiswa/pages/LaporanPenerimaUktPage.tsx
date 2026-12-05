@@ -13,6 +13,7 @@ import {
 import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { LaporanPenerimaUktPreview } from "../components/LaporanPenerimaUktPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanPenerimaUktHtml,
   type LaporanPenerimaUktRowData,
@@ -74,11 +75,33 @@ export default function LaporanPenerimaUktPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("laporan-penerima-ukt-preview")
-        ?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: LaporanPenerimaUktRowData[]) =>
+    generateLaporanPenerimaUktHtml({
+      useKop,
+      tahunAkademik,
+      programStudi,
+      kelompokUkt:
+        kelompokUkt === "-- Pilih Kelompok UKT --" ? "" : kelompokUkt,
+      sistemKuliah:
+        sistemKuliah === "-- Pilih Sistem Kuliah --" ? "" : sistemKuliah,
+      jalurPendaftaran:
+        jalurPendaftaran === "-- Pilih Jalur Pendaftaran --"
+          ? ""
+          : jalurPendaftaran,
+      gelombang: gelombang === "-- Pilih Gelombang --" ? "" : gelombang,
+      penerima,
+      data,
+      formatRupiah,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -126,23 +149,7 @@ export default function LaporanPenerimaUktPage() {
     }
 
     // Default HTML
-    const html = generateLaporanPenerimaUktHtml({
-      useKop,
-      tahunAkademik,
-      programStudi,
-      kelompokUkt:
-        kelompokUkt === "-- Pilih Kelompok UKT --" ? "" : kelompokUkt,
-      sistemKuliah:
-        sistemKuliah === "-- Pilih Sistem Kuliah --" ? "" : sistemKuliah,
-      jalurPendaftaran:
-        jalurPendaftaran === "-- Pilih Jalur Pendaftaran --"
-          ? ""
-          : jalurPendaftaran,
-      gelombang: gelombang === "-- Pilih Gelombang --" ? "" : gelombang,
-      penerima,
-      data,
-      formatRupiah,
-    });
+    const html = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -153,6 +160,7 @@ export default function LaporanPenerimaUktPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -161,7 +169,7 @@ export default function LaporanPenerimaUktPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -313,6 +321,8 @@ export default function LaporanPenerimaUktPage() {
           </div>
         </form>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -328,8 +338,9 @@ export default function LaporanPenerimaUktPage() {
           selectedFormat={selectedFormat}
           data={reportData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>

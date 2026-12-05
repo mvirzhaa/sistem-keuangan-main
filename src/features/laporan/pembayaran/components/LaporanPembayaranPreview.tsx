@@ -1,7 +1,10 @@
 import React from "react";
-import { IoPrintOutline } from "react-icons/io5";
-import ListTable, { type Column } from "../../../../components/tables/ListTable";
 import { KopLaporan } from "../../tagihan/components/KopLaporan";
+import { FullScreenReportShell } from "../../tagihan/components/FullScreenReportShell";
+import {
+  formatRupiahSheet,
+  formatTodayBogor,
+} from "../../tagihan/utils/reportPrintHelper";
 import type { PembayaranRowData } from "../utils/generateLaporanPembayaranHtml";
 
 interface LaporanPembayaranPreviewProps {
@@ -10,210 +13,229 @@ interface LaporanPembayaranPreviewProps {
   metodePembayaran: string;
   channel: string;
   penerima: string;
+  kelasKuliah?: string;
   selectedFormat: string;
   data: PembayaranRowData[];
-  formatRupiah: (num: number) => string;
+  formatRupiah?: (num: number) => string;
+  onBack?: () => void;
   onLihatTabBaru: () => void;
   onCetakFormat?: () => void;
 }
 
-export const LaporanPembayaranPreview: React.FC<LaporanPembayaranPreviewProps> = ({
+export const LaporanPembayaranPreview: React.FC<
+  LaporanPembayaranPreviewProps
+> = ({
   useKop = true,
   periodePembayaran,
   metodePembayaran,
   channel,
-  penerima,
-  selectedFormat,
+  kelasKuliah,
   data,
-  formatRupiah,
+  onBack,
   onLihatTabBaru,
   onCetakFormat,
 }) => {
+  const hasPeriods = periodePembayaran.length > 0;
+  const periodeLabel = hasPeriods
+    ? periodePembayaran.join(", ")
+    : "Semua Periode";
+  const barTitle = hasPeriods
+    ? `Pembayaran Per Mahasiswa dan Per Pendaftar Periode ${periodeLabel}`
+    : "Pembayaran Per Mahasiswa dan Per Pendaftar Semua Periode";
+
+  const metodeLabel =
+    !metodePembayaran || metodePembayaran.startsWith("--")
+      ? "Semua Metode Pembayaran"
+      : metodePembayaran;
+  const channelLabel =
+    !channel || channel.startsWith("--") ? "Semua Channel" : channel;
+  const kelasLabel =
+    !kelasKuliah || kelasKuliah.startsWith("--")
+      ? "Semua Kelas Perkuliahan"
+      : kelasKuliah;
+
   const totalNominal = data.reduce(
-    (acc, curr) => acc + (curr.status === "Batal" || curr.status === "Ya" ? 0 : curr.nominal),
+    (acc, curr) =>
+      acc + (curr.status === "Batal" || curr.status === "Ya" ? 0 : curr.nominal),
     0
   );
 
-  // Definisi Kolom ListTable (11 kolom sesuai Gambar 1)
-  const columns: Column<PembayaranRowData>[] = [
-    {
-      key: "no",
-      header: "No.",
-      sortable: true,
-      className: "text-center py-2.5 px-2.5 border border-slate-300 text-xs",
-      headerClassName: "text-center py-2.5 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      width: "45px",
-      render: (item) => <span>{item.no}</span>,
-    },
-    {
-      key: "kodePembayaran",
-      header: "Kode Pembayaran",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs font-semibold text-blue-900 whitespace-nowrap font-mono",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.kodePembayaran,
-    },
-    {
-      key: "nim",
-      header: "NIM / Kode Pendaftar",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs font-mono text-gray-800 whitespace-nowrap",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.nim,
-    },
-    {
-      key: "nama",
-      header: "Nama",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs font-medium text-gray-900 whitespace-nowrap",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.nama,
-    },
-    {
-      key: "prodi",
-      header: "Program Studi",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs text-gray-700 whitespace-nowrap",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.prodi,
-    },
-    {
-      key: "periode",
-      header: "Periode",
-      sortable: true,
-      className: "text-center py-2.5 px-2.5 border border-slate-300 text-xs whitespace-nowrap",
-      headerClassName: "text-center py-2.5 px-2.5 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.periode,
-    },
-    {
-      key: "metodePembayaran",
-      header: "Metode Pembayaran",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs text-gray-800 whitespace-nowrap",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.metodePembayaran,
-    },
-    {
-      key: "channel",
-      header: "Channel",
-      sortable: true,
-      className: "py-2.5 px-3 border border-slate-300 text-xs text-gray-700 whitespace-nowrap",
-      headerClassName: "text-left py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.channel,
-    },
-    {
-      key: "tanggalBayar",
-      header: "Tanggal",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs text-gray-600 whitespace-nowrap",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => item.tanggalBayar,
-    },
-    {
-      key: "nominal",
-      header: "Nominal",
-      sortable: true,
-      className: "text-right py-2.5 px-3 border border-slate-300 text-xs font-mono font-semibold text-emerald-700 whitespace-nowrap",
-      headerClassName: "text-right py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => formatRupiah(item.nominal),
-    },
-    {
-      key: "status",
-      header: "Status Pembatalan",
-      sortable: true,
-      className: "text-center py-2.5 px-3 border border-slate-300 text-xs whitespace-nowrap",
-      headerClassName: "text-center py-2.5 px-3 border border-slate-300 font-semibold whitespace-nowrap",
-      render: (item) => (
-        <span
-          className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
-            item.status === "Batal" || item.status === "Ya"
-              ? "bg-rose-100 text-rose-800"
-              : "bg-emerald-100 text-emerald-800"
-          }`}
-        >
-          {item.status}
-        </span>
-      ),
-    },
-  ];
-
-  const footerRow = (
-    <tr className="bg-gray-100 font-bold text-gray-900 border-t-2 border-gray-300">
-      <td
-        colSpan={9}
-        className="py-2.5 px-3 text-center border border-slate-300 font-semibold"
-      >
-        TOTAL KESELURUHAN (AKTIF)
-      </td>
-      <td className="py-2.5 px-3 text-right border border-slate-300 font-mono text-emerald-700 font-bold">
-        {formatRupiah(totalNominal)}
-      </td>
-      <td className="py-2.5 px-3 text-center border border-slate-300"></td>
-    </tr>
-  );
-
-  const handleAction = onCetakFormat || onLihatTabBaru;
+  const handlePrint = onCetakFormat || onLihatTabBaru;
 
   return (
-    <div
+    <FullScreenReportShell
       id="pembayaran-preview-section"
-      className="bg-white rounded shadow-md border-t-4 border-t-blue-600 p-6 mb-10 transition-all animate-fade-in"
+      barTitle={barTitle}
+      onBack={onBack}
+      onPrint={handlePrint}
     >
-      {/* Header Preview & Action Button */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 pb-4 border-b border-gray-200">
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">
-            Preview Laporan Pembayaran
-          </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Periode:{" "}
-            {periodePembayaran.length > 0
-              ? periodePembayaran.join(", ")
-              : "Semua Periode"}{" "}
-            | Penerima: {penerima || "Semua"} | Metode:{" "}
-            {metodePembayaran || "Semua"} | Channel: {channel || "Semua"} |
-            Format: {selectedFormat}
-          </p>
-        </div>
-
-        {/* Tombol Cetak ({selectedFormat}) */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleAction}
-            className="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer border border-blue-200 shadow-sm active:scale-95"
-            title={`Cetak dalam format ${selectedFormat}`}
-          >
-            <IoPrintOutline size={16} />
-            <span>Cetak ({selectedFormat})</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Kop Laporan Resmi UIKA jika opsi Gunakan KOP aktif */}
-      {useKop && (
+      {useKop ? (
         <KopLaporan
-          title="LAPORAN PEMBAYARAN"
-          periode={
-            periodePembayaran.length > 0 ? periodePembayaran.join(", ") : ""
-          }
+          title="PEMBAYARAN PER MAHASISWA DAN PER PENDAFTAR"
+          periode={hasPeriods ? periodeLabel : ""}
+          showTitle={false}
         />
-      )}
+      ) : null}
 
-      {/* Tabel Data Menggunakan ListTable Reusable Component */}
-      <div className="w-full text-xs">
-        <ListTable<PembayaranRowData>
-          data={data}
-          columns={columns}
-          rowKey={(row) => `${row.no}-${row.kodePembayaran}`}
-          pageSize={10}
-          pageSizeOptions={[10, 25, 50, 100]}
-          emptyMessage="Tidak ada data pembayaran"
-          showFooter={true}
-          footerRow={footerRow}
-        />
+      <div className="text-center pb-3">
+        <h3 className="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wide">
+          {barTitle.toUpperCase()}
+        </h3>
       </div>
-    </div>
+
+      {/* 2-Column Info Block matching image-9 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 text-xs text-gray-900 mb-4">
+        <div className="space-y-1">
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Unit Kerja</span>
+            <span className="w-4 text-center">:</span>
+            <span>Semua</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Channel</span>
+            <span className="w-4 text-center">:</span>
+            <span>{channelLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Kelas Mahasiswa</span>
+            <span className="w-4 text-center">:</span>
+            <span>{kelasLabel}</span>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Metode Pembayaran</span>
+            <span className="w-4 text-center">:</span>
+            <span>{metodeLabel}</span>
+          </div>
+          <div className="flex">
+            <span className="w-36 font-bold shrink-0">Angkatan</span>
+            <span className="w-4 text-center">:</span>
+            <span>Semua Angkatan</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Crisp Black-Bordered Table matching image-9 & image-10 */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-xs text-gray-900 bg-white">
+          <thead>
+            <tr>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold w-10">
+                No.
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Kode Pembayaran
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                NIM / Kode Pendaftar
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold">
+                Nama
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold">
+                Program Studi
+              </th>
+              <th className="border border-gray-900 px-2 py-2 text-center font-bold whitespace-nowrap">
+                Periode
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Metode Pembayaran
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Channel
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Tanggal
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Nominal
+              </th>
+              <th className="border border-gray-900 px-2.5 py-2 text-center font-bold whitespace-nowrap">
+                Status Pembatalan
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={11}
+                  className="border border-gray-900 px-3 py-4 text-center font-semibold text-gray-700"
+                >
+                  Data Pembayaran tidak ditemukan
+                </td>
+              </tr>
+            ) : (
+              data.map((row) => {
+                const statusText =
+                  row.status === "Batal" || row.status === "Ya"
+                    ? "YA"
+                    : "TIDAK";
+                return (
+                  <tr key={`${row.no}-${row.kodePembayaran}`} className="align-top">
+                    <td className="border border-gray-900 px-2 py-2 text-center">
+                      {row.no}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-center whitespace-nowrap">
+                      {row.kodePembayaran}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-center whitespace-nowrap">
+                      {row.nim}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-left">
+                      {row.nama}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-left">
+                      {row.prodi}
+                    </td>
+                    <td className="border border-gray-900 px-2 py-2 text-center whitespace-nowrap">
+                      {row.periode}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-center">
+                      {row.metodePembayaran}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-center">
+                      {row.channel}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-center whitespace-nowrap">
+                      {row.tanggalBayar}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-right whitespace-nowrap">
+                      {formatRupiahSheet(row.nominal)}
+                    </td>
+                    <td className="border border-gray-900 px-2.5 py-2 text-center whitespace-nowrap">
+                      {statusText}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+          {data.length > 0 && (
+            <tfoot>
+              <tr className="font-bold">
+                <td
+                  colSpan={9}
+                  className="border border-gray-900 px-3 py-2.5 text-center"
+                >
+                  TOTAL
+                </td>
+                <td className="border border-gray-900 px-2.5 py-2.5 text-right whitespace-nowrap">
+                  {formatRupiahSheet(totalNominal)}
+                </td>
+                <td className="border border-gray-900 px-2.5 py-2.5" />
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+
+      {/* Bottom-right signature date matching image-10 */}
+      <div className="mt-8 text-right pr-8 text-xs text-gray-900">
+        {formatTodayBogor()}
+      </div>
+    </FullScreenReportShell>
   );
 };
 

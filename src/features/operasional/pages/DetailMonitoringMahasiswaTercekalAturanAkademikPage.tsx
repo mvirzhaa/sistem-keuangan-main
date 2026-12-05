@@ -188,7 +188,7 @@ export default function DetailMonitoringMahasiswaTercekalAturanAkademikPage() {
       </div>
 
       {/* Card Utama */}
-      <div className="bg-white rounded-md shadow-md border-t-4 border-t-emerald-600 p-4 sm:p-5 mb-8">
+      <div className="bg-white rounded-md shadow-md border-t-2 border-t-green-800 p-4 sm:p-5 mb-8">
         {/* Header Action Buttons (Kembali ke Daftar & Cetak) */}
         <div className="flex justify-end items-center gap-2 mb-4">
           <IconButton

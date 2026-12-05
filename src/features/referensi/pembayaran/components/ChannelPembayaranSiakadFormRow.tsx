@@ -15,15 +15,23 @@ export interface ChannelPembayaranSiakadFormRowProps {
   isEdit?: boolean;
   onSave: (data: ChannelPembayaranSiakad) => void;
   onCancel: () => void;
+  onValidationError?: () => void;
 }
 
 const ChannelPembayaranSiakadFormRow: React.FC<
   ChannelPembayaranSiakadFormRowProps
-> = ({ initialData, isEdit = false, onSave, onCancel }) => {
+> = ({
+  initialData,
+  isEdit = false,
+  onSave,
+  onCancel,
+  onValidationError,
+}) => {
   const [kode, setKode] = useState(initialData?.kode ?? "");
   const [nama, setNama] = useState(initialData?.nama ?? "");
   const [logo, setLogo] = useState(initialData?.logo ?? "");
   const [aktif, setAktif] = useState(initialData?.aktif ?? true);
+  const [errors, setErrors] = useState<{ kode?: boolean; nama?: boolean }>({});
 
   // Sync if initialData changes
   useEffect(() => {
@@ -36,13 +44,22 @@ const ChannelPembayaranSiakadFormRow: React.FC<
   }, [initialData]);
 
   const handleSave = () => {
+    const nextErrors: { kode?: boolean; nama?: boolean } = {};
+    if (!kode.trim()) nextErrors.kode = true;
+    if (!nama.trim()) nextErrors.nama = true;
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      onValidationError?.();
+      return;
+    }
+
+    setErrors({});
     const item: ChannelPembayaranSiakad = {
       id: initialData?.id || Date.now().toString(),
-      kode: kode.trim() || `0${Math.floor(Math.random() * 9 + 1)}`,
-      nama:
-        nama.trim() ||
-        (isEdit ? initialData?.nama || "" : "Channel Pembayaran Baru"),
-      logo: logo.trim() || "bank_default.png",
+      kode: kode.trim(),
+      nama: nama.trim(),
+      logo: logo.trim() || (isEdit ? initialData?.logo || "" : ""),
       aktif,
     };
     onSave(item);
@@ -55,8 +72,13 @@ const ChannelPembayaranSiakadFormRow: React.FC<
         <input
           type="text"
           value={kode}
-          onChange={(e) => setKode(e.target.value)}
-          className="w-full bg-white border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500"
+          onChange={(e) => {
+            setKode(e.target.value);
+            if (errors.kode) setErrors((prev) => ({ ...prev, kode: false }));
+          }}
+          className={`w-full bg-white border rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500 ${
+            errors.kode ? "border-red-500 ring-1 ring-red-500" : "border-gray-300"
+          }`}
           placeholder=""
         />
       </td>
@@ -66,8 +88,13 @@ const ChannelPembayaranSiakadFormRow: React.FC<
         <input
           type="text"
           value={nama}
-          onChange={(e) => setNama(e.target.value)}
-          className="w-full bg-white border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500"
+          onChange={(e) => {
+            setNama(e.target.value);
+            if (errors.nama) setErrors((prev) => ({ ...prev, nama: false }));
+          }}
+          className={`w-full bg-white border rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500 ${
+            errors.nama ? "border-red-500 ring-1 ring-red-500" : "border-gray-300"
+          }`}
           placeholder=""
         />
       </td>
@@ -101,7 +128,7 @@ const ChannelPembayaranSiakadFormRow: React.FC<
           <button
             type="button"
             onClick={handleSave}
-            className="p-1.5 bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white rounded transition-colors cursor-pointer shadow-xs"
+            className="p-1.5 bg-green-600 hover:bg-green-700 text-white rounded transition-colors cursor-pointer shadow-xs"
             title="Simpan"
           >
             <IoSave size={15} />
@@ -109,7 +136,7 @@ const ChannelPembayaranSiakadFormRow: React.FC<
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 bg-[#f39c12] hover:bg-[#e08e0b] active:bg-[#d68000] text-white rounded transition-colors cursor-pointer shadow-xs"
+            className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors cursor-pointer shadow-xs"
             title="Batal"
           >
             <IoMdRefresh size={15} />

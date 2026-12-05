@@ -11,6 +11,7 @@ import { FormFieldRow } from "../../tagihan/components/FormFieldRow";
 import { FormSelect } from "../../tagihan/components/FormSelect";
 import { FormDatePicker } from "../../tagihan/components/FormDatePicker";
 import { LaporanRekapDepositPreview } from "../components/LaporanRekapDepositPreview";
+import { printReportHtml } from "../../tagihan/utils/reportPrintHelper";
 import {
   generateLaporanRekapDepositHtml,
   type LaporanRekapDepositRowData,
@@ -69,11 +70,31 @@ export default function LaporanRekapDepositPage() {
   const handleTampilkan = async () => {
     await fetchReportData();
     setShowPreview(true);
-    setTimeout(() => {
-      document
-        .getElementById("laporan-rekap-deposit-preview")
-        ?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  };
+
+  const buildReportHtml = (data: LaporanRekapDepositRowData[]) =>
+    generateLaporanRekapDepositHtml({
+      useKop,
+      tahunAkademik,
+      programStudi:
+        programStudi === "Universitas Ibn Khaldun" ? "" : programStudi,
+      metodePembayaran:
+        metodePembayaran === "-- Pilih Metode Pembayaran --"
+          ? ""
+          : metodePembayaran,
+      channel: channel === "-- Pilih Channel --" ? "" : channel,
+      tglAwal,
+      tglAkhir,
+      data,
+      formatRupiah,
+    });
+
+  const handleCetakFromPreview = async () => {
+    if (selectedFormat === "PDF" || selectedFormat === "EXCEL") {
+      await handleLihatTabBaru();
+      return;
+    }
+    printReportHtml(buildReportHtml(reportData));
   };
 
   const handleLihatTabBaru = async () => {
@@ -117,21 +138,7 @@ export default function LaporanRekapDepositPage() {
     }
 
     // Default HTML Preview
-    const html = generateLaporanRekapDepositHtml({
-      useKop,
-      tahunAkademik,
-      programStudi:
-        programStudi === "Universitas Ibn Khaldun" ? "" : programStudi,
-      metodePembayaran:
-        metodePembayaran === "-- Pilih Metode Pembayaran --"
-          ? ""
-          : metodePembayaran,
-      channel: channel === "-- Pilih Channel --" ? "" : channel,
-      tglAwal,
-      tglAkhir,
-      data,
-      formatRupiah,
-    });
+    const html = buildReportHtml(data);
 
     const newWindow = window.open("", "_blank");
     if (newWindow) {
@@ -142,6 +149,7 @@ export default function LaporanRekapDepositPage() {
 
   return (
     <div className="w-full">
+      <div className="w-full max-w-3xl mx-auto">
       {/* Title */}
       <div className="mb-4">
         <h1 className="text-2xl font-medium text-gray-800">
@@ -150,7 +158,7 @@ export default function LaporanRekapDepositPage() {
       </div>
 
       {/* Main Filter Card */}
-      <div className="bg-white rounded shadow-md border-t-4 border-t-emerald-600 p-5 sm:p-6 mb-8">
+      <div className="bg-white rounded shadow-md border-t-2 border-t-green-800 p-5 sm:p-6 mb-8">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -281,6 +289,8 @@ export default function LaporanRekapDepositPage() {
           </div>
         </form>
       </div>
+      </div>
+
 
       {/* Preview Section */}
       {showPreview && (
@@ -295,8 +305,9 @@ export default function LaporanRekapDepositPage() {
           selectedFormat={selectedFormat}
           data={reportData}
           formatRupiah={formatRupiah}
+          onBack={() => setShowPreview(false)}
           onLihatTabBaru={handleLihatTabBaru}
-          onCetakFormat={handleLihatTabBaru}
+          onCetakFormat={handleCetakFromPreview}
         />
       )}
     </div>
