@@ -15,6 +15,7 @@ import DetailDepositForm, {
 } from "../components/DetailDepositForm";
 import { ROUTES } from "../../../common/routes/routes";
 import transaksiApi, { type DepositData } from "../services/transaksi.api";
+import { notifyError, notifySuccess, notifyWarning } from "../../../common/helpers/toast";
 import { ValidationModal } from "../../laporan/tagihan/components/ValidationModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 
@@ -127,9 +128,11 @@ export default function DetailDepositPage() {
     try {
       await transaksiApi.deleteDeposit(deposit.id);
       setIsDeleteModalOpen(false);
+      notifySuccess("Data deposit berhasil dihapus");
       navigate(ROUTES.TRANSAKSI.DEPOSIT);
     } catch (err) {
       console.error("Gagal menghapus data deposit:", err);
+      notifyError("Gagal menghapus data deposit");
     } finally {
       setDeleteLoading(false);
     }
@@ -150,7 +153,7 @@ export default function DetailDepositPage() {
       setDeposit(found);
       setSearchParams({ id: found.id });
     } else {
-      alert("Data transaksi deposit tidak ditemukan.");
+      notifyWarning("Data transaksi deposit tidak ditemukan");
     }
   };
 
@@ -220,6 +223,7 @@ export default function DetailDepositPage() {
         );
         setPendingSaveData(null);
         setIsEditMode(false);
+        notifySuccess("Data deposit berhasil diperbarui");
         return;
       }
 
@@ -250,10 +254,11 @@ export default function DetailDepositPage() {
 
       await transaksiApi.createDeposit(newDepositPayload);
       setPendingSaveData(null);
+      notifySuccess("Data deposit berhasil ditambahkan");
       navigate(ROUTES.TRANSAKSI.DEPOSIT);
     } catch (err) {
       console.error("Gagal menyimpan data deposit:", err);
-      alert("Gagal menyimpan data deposit. Silakan coba lagi.");
+      notifyError("Gagal menyimpan data deposit. Silakan coba lagi.");
     } finally {
       setSaving(false);
     }
@@ -284,7 +289,7 @@ export default function DetailDepositPage() {
             <button
               type="button"
               onClick={handleSearch}
-              className="h-[34px] w-[34px] flex items-center justify-center bg-blue-700 hover:bg-blue-800 text-white rounded-l-none rounded-r cursor-pointer transition-colors shrink-0"
+              className="h-[34px] w-[34px] flex items-center justify-center bg-green-600 hover:bg-green-700 text-white rounded-l-none rounded-r cursor-pointer transition-colors shrink-0"
               title="Cari Transaksi"
             >
               <IoMdSearch size={18} />
@@ -296,7 +301,7 @@ export default function DetailDepositPage() {
             <button
               type="button"
               onClick={() => navigate(ROUTES.TRANSAKSI.DEPOSIT)}
-              className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+              className="bg-cyan-500 hover:bg-cyan-500 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
             >
               <IoMdArrowBack className="text-base" />
               <span>Kembali ke Daftar</span>
@@ -309,7 +314,7 @@ export default function DetailDepositPage() {
                     type="submit"
                     form="detail-deposit-form"
                     disabled={saving}
-                    className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-50"
                   >
                     <IoMdSave className="text-base" />
                     <span>{saving ? "Menyimpan..." : "Simpan"}</span>
@@ -317,7 +322,7 @@ export default function DetailDepositPage() {
                   <button
                     type="button"
                     onClick={() => setIsEditMode(false)}
-                    className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                    className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                   >
                     <IoMdClose className="text-base" />
                     <span>Batal</span>
@@ -325,7 +330,7 @@ export default function DetailDepositPage() {
                   <button
                     type="button"
                     onClick={() => setIsDeleteModalOpen(true)}
-                    className="bg-[#f4543c] hover:bg-[#d73925] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                    className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                   >
                     <IoMdTrash className="text-base" />
                     <span>Hapus</span>
@@ -341,7 +346,7 @@ export default function DetailDepositPage() {
                       setSearchParams({});
                       setSearchQuery("");
                     }}
-                    className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                   >
                     <IoMdAdd className="text-base" />
                     <span>Tambah Baru</span>
@@ -351,7 +356,7 @@ export default function DetailDepositPage() {
                       <button
                         type="button"
                         onClick={() => setIsEditMode(true)}
-                        className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                        className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                       >
                         <IoMdCreate className="text-base" />
                         <span>Edit</span>
@@ -359,7 +364,7 @@ export default function DetailDepositPage() {
                       <button
                         type="button"
                         onClick={() => setIsDeleteModalOpen(true)}
-                        className="bg-[#f4543c] hover:bg-[#d73925] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                        className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                       >
                         <IoMdTrash className="text-base" />
                         <span>Hapus</span>
@@ -374,7 +379,7 @@ export default function DetailDepositPage() {
                 type="submit"
                 form="detail-deposit-form"
                 disabled={saving}
-                className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-50"
               >
                 <IoMdSave className="text-base" />
                 <span>{saving ? "Menyimpan..." : "Simpan"}</span>
@@ -396,16 +401,16 @@ export default function DetailDepositPage() {
             {/* Kolom Kiri */}
             <div className="space-y-3">
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Kode Deposit
                 </span>
-                <span className="text-gray-900 font-mono">
+                <span className="text-gray-900">
                   {deposit.kodeDeposit}
                 </span>
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   {deposit.penerima === "Pendaftar" ? "Pendaftar" : "Mahasiswa"}
                 </span>
                 <span className="text-gray-900 font-medium">
@@ -414,7 +419,7 @@ export default function DetailDepositPage() {
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Tgl. Deposit
                 </span>
                 <span className="text-gray-900">
@@ -423,7 +428,7 @@ export default function DetailDepositPage() {
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Periode
                 </span>
                 <span className="text-gray-900">
@@ -432,7 +437,7 @@ export default function DetailDepositPage() {
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Metode Pembayaran
                 </span>
                 <span className="text-gray-900">
@@ -441,7 +446,7 @@ export default function DetailDepositPage() {
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Channel
                 </span>
                 <span className="text-gray-900">
@@ -453,7 +458,7 @@ export default function DetailDepositPage() {
             {/* Kolom Kanan */}
             <div className="space-y-3">
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Nominal
                 </span>
                 <span className="text-gray-900 font-semibold">
@@ -462,7 +467,7 @@ export default function DetailDepositPage() {
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Posisi Transaksi
                 </span>
                 <span className="text-gray-900">
@@ -471,7 +476,7 @@ export default function DetailDepositPage() {
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Eksekutor
                 </span>
                 <span className="text-gray-900">
@@ -480,7 +485,7 @@ export default function DetailDepositPage() {
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Uraian
                 </span>
                 <span className="text-gray-900">
@@ -489,7 +494,7 @@ export default function DetailDepositPage() {
               </div>
 
               <div className="flex items-center py-1 border-b border-gray-50">
-                <span className="w-44 text-sm font-semibold text-blue-600 shrink-0">
+                <span className="w-44 text-xs font-semibold text-blue-700 shrink-0">
                   Dokumen Pendukung
                 </span>
                 <span className="text-gray-900">

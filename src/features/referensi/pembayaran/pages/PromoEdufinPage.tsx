@@ -11,6 +11,7 @@ import PromoEdufinTable, {
   type PromoEdufin,
 } from "../components/PromoEdufinTable";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 import InformasiModal from "../../../../components/modal/InformasiModal";
 
 const initialPromoData: PromoEdufin[] = [
@@ -106,6 +107,7 @@ export default function PromoEdufinPage() {
         })),
       );
       setIsAdding(false);
+      notifySuccess("Promo EduFin berhasil ditambahkan");
     } else {
       setTableData((prev) =>
         prev.map((item) =>
@@ -113,6 +115,7 @@ export default function PromoEdufinPage() {
         ),
       );
       setEditingId(null);
+      notifySuccess("Promo EduFin berhasil diperbarui");
     }
     setPendingSave(null);
   };
@@ -129,6 +132,7 @@ export default function PromoEdufinPage() {
         prev.filter((item) => item.id !== itemToDelete.id),
       );
       setItemToDelete(null);
+      notifySuccess("Promo EduFin berhasil dihapus");
     }
     setIsDeleteModalOpen(false);
   };
@@ -283,7 +287,10 @@ export default function PromoEdufinPage() {
       <KonfirmasiModal
         isOpen={isSyncModalOpen}
         onClose={() => setIsSyncModalOpen(false)}
-        onConfirm={() => setIsSyncModalOpen(false)}
+        onConfirm={() => {
+          setIsSyncModalOpen(false);
+          notifySuccess("Sync promo EduFin berhasil dijalankan");
+        }}
         title="Konfirmasi"
         message="Anda yakin akan melakukan sync promo Edufin?"
         cancelText="Batalkan"

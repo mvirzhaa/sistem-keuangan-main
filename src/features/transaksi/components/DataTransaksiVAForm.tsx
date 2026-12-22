@@ -13,6 +13,7 @@ import { operasionalApi } from "../../operasional/services/operasional.api";
 import { MOCK_MAHASISWA_TRANSAKSI } from "../constants/mockTransaksi";
 import { MOCK_PENDAFTAR } from "../../operasional/constants/mockOperasional";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 
@@ -328,10 +329,12 @@ export default function DataTransaksiVAForm() {
 
       await transaksiApi.createVirtualAccount(newVA);
       setIsConfirmModalOpen(false);
+      notifySuccess("Virtual Account berhasil dibuat");
       navigate(ROUTES.TRANSAKSI.VIRTUAL_ACCOUNT);
     } catch (err) {
       console.error("Gagal membuat Virtual Account:", err);
       setIsConfirmModalOpen(false);
+      notifyError("Gagal membuat Virtual Account");
       navigate(ROUTES.TRANSAKSI.VIRTUAL_ACCOUNT);
     } finally {
       setIsGenerating(false);
@@ -351,7 +354,7 @@ export default function DataTransaksiVAForm() {
       key: "kodeTagihan",
       header: "Kode Tagihan",
       sortable: true,
-      className: "font-mono text-xs text-gray-800 whitespace-nowrap",
+      className: "text-xs text-gray-800 whitespace-nowrap",
     },
     {
       key: "jenisTagihan",
@@ -445,7 +448,7 @@ export default function DataTransaksiVAForm() {
       <div className="max-w-3xl mx-auto space-y-4 py-2">
         {/* Penerima Tagihan */}
         <div className="flex flex-col sm:flex-row sm:items-center">
-          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-blue-700 font-semibold text-xs mb-1 sm:mb-0">
             Penerima Tagihan
           </label>
           <div className="flex-1">
@@ -473,7 +476,7 @@ export default function DataTransaksiVAForm() {
 
         {/* Mahasiswa* / Pendaftar* */}
         <div className="flex flex-col sm:flex-row sm:items-center relative">
-          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-blue-700 font-semibold text-xs mb-1 sm:mb-0">
             {isPendaftar ? "Pendaftar" : "Mahasiswa"}
             <span className="text-red-500">*</span>
           </label>
@@ -517,7 +520,7 @@ export default function DataTransaksiVAForm() {
 
         {/* Metode Pembayaran* */}
         <div className="flex flex-col sm:flex-row sm:items-center">
-          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-blue-700 font-semibold text-xs mb-1 sm:mb-0">
             Metode Pembayaran<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
@@ -539,7 +542,7 @@ export default function DataTransaksiVAForm() {
 
         {/* Kelompok Tagihan */}
         <div className="flex flex-col sm:flex-row sm:items-center">
-          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-blue-700 font-semibold text-xs mb-1 sm:mb-0">
             Kelompok Tagihan
           </label>
           <div className="flex-1">
@@ -555,7 +558,7 @@ export default function DataTransaksiVAForm() {
 
         {/* Tanggal Jatuh Tempo */}
         <div className="flex flex-col sm:flex-row sm:items-center">
-          <label className="w-52 text-label font-semibold text-sm mb-1 sm:mb-0">
+          <label className="w-52 text-blue-700 font-semibold text-xs mb-1 sm:mb-0">
             Tanggal Jatuh Tempo
           </label>
           <div className="flex-1 relative">
@@ -579,7 +582,7 @@ export default function DataTransaksiVAForm() {
           <button
             type="button"
             onClick={handleTampilkanTagihan}
-            className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+            className="bg-cyan-500 hover:bg-cyan-500 text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
           >
             <IoSearchOutline size={15} />
             Tampilkan Tagihan
@@ -588,7 +591,7 @@ export default function DataTransaksiVAForm() {
             type="button"
             onClick={handleGenerateVA}
             disabled={isGenerating}
-            className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
           >
             <IoMdSave size={15} />
             {isGenerating ? "Menyimpan..." : "Generate VA"}
@@ -611,7 +614,7 @@ export default function DataTransaksiVAForm() {
               showFooter={false}
               footerRow={footerRow}
               className="w-full text-xs"
-              headerClassName="text-xs bg-[#0c4a6e] text-white"
+              headerClassName="text-xs bg-navy text-white"
             />
           </div>
         </div>

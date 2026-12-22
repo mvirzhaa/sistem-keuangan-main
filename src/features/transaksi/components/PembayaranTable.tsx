@@ -164,7 +164,7 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({
                 e.stopPropagation();
                 onView && onView(item);
               }}
-              className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600 cursor-pointer"
+              className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500 cursor-pointer"
               title="Lihat detail"
             >
               <IoEye />
@@ -176,7 +176,7 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({
                   e.stopPropagation();
                   onCancelPayment && onCancelPayment(item);
                 }}
-                className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+                className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer"
                 title="Batalkan Pembayaran"
               >
                 <IoTrash />
@@ -188,7 +188,7 @@ const PembayaranTable: React.FC<PembayaranTableProps> = ({
                 e.stopPropagation();
                 onPrint && onPrint(item);
               }}
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer"
               title="Cetak kuitansi"
             >
               <IoPrintOutline />

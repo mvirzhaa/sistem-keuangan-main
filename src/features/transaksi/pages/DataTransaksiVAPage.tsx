@@ -23,7 +23,7 @@ export default function DataTransaksiVAPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.TRANSAKSI.VIRTUAL_ACCOUNT)}
-            className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-4 py-2 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+            className="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
           >
             <IoChevronBack size={16} />
             Kembali ke Daftar

@@ -69,7 +69,7 @@ export default function PieChartCard({
         type: "pie",
         backgroundColor: "#ffffff",
         style: {
-          fontFamily: "Inter, system-ui, sans-serif",
+          fontFamily: "Poppins, system-ui, sans-serif",
         },
         height: 380,
       },
@@ -105,7 +105,7 @@ export default function PieChartCard({
           const name = point.name || "Slice";
           const metricVal = point.metricDisplay || `${point.y}`;
           return `
-            <div style="font-size: 13px; font-family: Inter, system-ui, sans-serif; line-height: 1.4;">
+            <div style="font-size: 13px; font-family: Poppins, system-ui, sans-serif; line-height: 1.4;">
               <div style="color: #475569; margin-bottom: 2px;">${name}</div>
               <div style="color: #1e293b; font-weight: 500;">
                 <span style="color: ${pointColor}; font-size: 14px; margin-right: 4px;">■</span>${unit}: ${metricVal}

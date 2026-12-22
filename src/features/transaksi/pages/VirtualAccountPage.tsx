@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import transaksiApi, { type VirtualAccountData } from "../services/transaksi.api";
 import { ValidationModal } from "../../laporan/tagihan/components/ValidationModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 export default function VirtualAccountPage() {
   document.title = "Virtual Account - Daftar Transaksi VA";
@@ -261,10 +262,11 @@ export default function VirtualAccountPage() {
       setIsConfirmCancelModalOpen(false);
       setItemToCancel(null);
       setSelectedVAs([]);
+      notifySuccess("Virtual Account berhasil dibatalkan");
       fetchVirtualAccountData();
     } catch (err) {
       console.error("Gagal membatalkan Virtual Account:", err);
-      alert("Gagal membatalkan Virtual Account. Silakan coba lagi.");
+      notifyError("Gagal membatalkan Virtual Account. Silakan coba lagi.");
     } finally {
       setCancelLoading(false);
     }
@@ -275,8 +277,10 @@ export default function VirtualAccountPage() {
     try {
       await fetchVirtualAccountData();
       setShowAlert(true);
+      notifySuccess("Status Virtual Account berhasil diperbarui");
     } catch (err) {
       console.error("Gagal memperbarui status VA:", err);
+      notifyError("Gagal memperbarui status Virtual Account");
     }
   };
 
@@ -290,12 +294,12 @@ export default function VirtualAccountPage() {
 
       {/* Alert Banner Pengubahan data Virtual Account berhasil (Gambar 4) */}
       {showAlert && (
-        <div className="bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-3 rounded mb-4 flex justify-between items-center text-sm shadow-xs transition-all">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded mb-4 flex justify-between items-center text-sm shadow-xs transition-all">
           <span>Pengubahan data Virtual Account berhasil</span>
           <button
             type="button"
             onClick={() => setShowAlert(false)}
-            className="text-[#3c763d] hover:text-[#2b542c] font-bold text-lg cursor-pointer leading-none"
+            className="text-emerald-800 hover:text-emerald-900 font-bold text-lg cursor-pointer leading-none"
             title="Tutup"
           >
             &times;

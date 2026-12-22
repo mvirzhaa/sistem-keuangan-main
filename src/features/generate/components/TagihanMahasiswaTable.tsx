@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { IoMdArrowDropdown, IoMdArrowDropright, IoMdClose } from "react-icons/io";
-import { BiCheckCircle, BiPencil } from "react-icons/bi";
+import { IoEye } from "react-icons/io5";
+import { BiCheckCircle } from "react-icons/bi";
 
 // Tipe data untuk item kolom kode pembayaran
 interface TagihanColumn {
@@ -50,12 +51,10 @@ const TagihanMahasiswaTable: React.FC<TagihanMahasiswaTableProps> = ({
   // Format number to currency
   const formatCurrency = (value: number) => {
     if (value === 0) return "0,00";
-    return value
-      .toLocaleString("id-ID", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })
-      .replace(".", ",");
+    return value.toLocaleString("id-ID", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   };
 
   const toggleExpand = (itemId: string) => {
@@ -120,10 +119,10 @@ const TagihanMahasiswaTable: React.FC<TagihanMahasiswaTableProps> = ({
                   <button
                     type="button"
                     onClick={() => (onDetail ? onDetail(item) : onGenerate?.(item))}
-                    className="p-2 bg-cyan-500 text-white rounded-md hover:bg-cyan-600 transition-colors shadow-xs cursor-pointer"
+                    className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500 transition-colors shadow-xs cursor-pointer"
                     title="Detail Monitoring Generate Tagihan"
                   >
-                    <BiPencil size={18} />
+                    <IoEye size={18} />
                   </button>
                 )}
 
@@ -131,7 +130,7 @@ const TagihanMahasiswaTable: React.FC<TagihanMahasiswaTableProps> = ({
                   <button
                     type="button"
                     onClick={() => (onGenerate ? onGenerate(item) : onApprove?.(item))}
-                    className="p-2 bg-emerald-500 text-white rounded-md hover:bg-emerald-600 transition-colors shadow-xs cursor-pointer"
+                    className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 transition-colors shadow-xs cursor-pointer"
                     title="Generate Tagihan Mahasiswa"
                   >
                     <BiCheckCircle size={18} />
@@ -142,7 +141,7 @@ const TagihanMahasiswaTable: React.FC<TagihanMahasiswaTableProps> = ({
                   <button
                     type="button"
                     onClick={() => (onCancel ? onCancel(item) : onRemove?.(item))}
-                    className="p-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors shadow-xs cursor-pointer"
+                    className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 transition-colors shadow-xs cursor-pointer"
                     title="Batalkan Tagihan Mahasiswa"
                   >
                     <IoMdClose size={18} />

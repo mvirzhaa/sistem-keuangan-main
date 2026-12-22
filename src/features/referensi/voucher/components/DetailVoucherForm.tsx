@@ -125,7 +125,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Kode Voucher */}
           <div className="flex items-start py-2">
             <div className="w-1/3 pt-1.5">
-              <label className="text-sm font-semibold text-label select-none">
+              <label className="text-xs font-semibold text-blue-700 select-none">
                 Kode Voucher<span className="text-red-500">*</span>
               </label>
             </div>
@@ -160,7 +160,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Nama Voucher */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-semibold text-label select-none">
+              <label className="text-xs font-semibold text-blue-700 select-none">
                 Nama Voucher<span className="text-red-500">*</span>
               </label>
             </div>
@@ -179,7 +179,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Periode Awal */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-semibold text-label select-none">
+              <label className="text-xs font-semibold text-blue-700 select-none">
                 Periode Awal
               </label>
             </div>
@@ -197,7 +197,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Periode Akhir */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-semibold text-label select-none">
+              <label className="text-xs font-semibold text-blue-700 select-none">
                 Periode Akhir
               </label>
             </div>
@@ -218,7 +218,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Tgl. Expired */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-semibold text-label select-none">
+              <label className="text-xs font-semibold text-blue-700 select-none">
                 Tgl. Expired
               </label>
             </div>
@@ -236,7 +236,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Nominal */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-semibold text-label select-none">
+              <label className="text-xs font-semibold text-blue-700 select-none">
                 Nominal<span className="text-red-500">*</span>
               </label>
             </div>
@@ -257,7 +257,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Anggaran */}
           <div className="flex items-center py-2">
             <div className="w-1/3">
-              <label className="text-sm font-semibold text-label select-none">
+              <label className="text-xs font-semibold text-blue-700 select-none">
                 Anggaran<span className="text-red-500">*</span>
               </label>
             </div>
@@ -280,7 +280,7 @@ const DetailVoucherForm: React.FC<DetailVoucherFormProps> = ({
           {/* Realisasi */}
           <div className="flex items-center py-2.5">
             <div className="w-1/3">
-              <label className="text-sm font-semibold text-label select-none">
+              <label className="text-xs font-semibold text-blue-700 select-none">
                 Realisasi
               </label>
             </div>

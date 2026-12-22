@@ -333,7 +333,7 @@ const PotonganTable: React.FC<PotonganTableProps> = ({
         <div className="flex justify-center space-x-1">
           <button
             type="button"
-            className="p-1.5 bg-sky-500 text-white rounded hover:bg-sky-600 cursor-pointer shadow-xs"
+            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500 cursor-pointer shadow-xs"
             title="Lihat Detail"
             onClick={() => {
               if (onViewDetail) {
@@ -349,7 +349,7 @@ const PotonganTable: React.FC<PotonganTableProps> = ({
           </button>
           <button
             type="button"
-            className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer shadow-xs"
+            className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer shadow-xs"
             title="Hapus"
             onClick={() => {
               if (onDeleteItem) {

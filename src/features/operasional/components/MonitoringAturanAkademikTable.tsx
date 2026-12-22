@@ -79,7 +79,7 @@ const MonitoringAturanAkademikTable: React.FC<MonitoringAturanAkademikTableProps
               e.stopPropagation();
               onView && onView(item);
             }}
-            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600"
+            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500"
             title="Lihat detail"
           >
             <IoEye />

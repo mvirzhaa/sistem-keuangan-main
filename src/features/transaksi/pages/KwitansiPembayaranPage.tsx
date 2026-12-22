@@ -102,7 +102,7 @@ export default function KwitansiPembayaranPage() {
         <button
           type="button"
           onClick={handlePrint}
-          className="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-1.5 rounded flex items-center space-x-1.5 text-xs font-medium cursor-pointer transition-colors"
+          className="bg-cyan-500 hover:bg-cyan-500 text-white px-4 py-1.5 rounded flex items-center space-x-1.5 text-xs font-medium cursor-pointer transition-colors"
         >
           <IoPrintOutline className="text-sm" />
           <span>Cetak</span>
@@ -128,8 +128,8 @@ export default function KwitansiPembayaranPage() {
               Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor
             </p>
             <p className="text-xs text-gray-800">
-              Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon
-              :0251-8356884
+              Website : uika-bogor.ac.id / e-Mail : mail@uika-bogor.ac.id / Telepon
+              : 0251-8356884
             </p>
           </div>
           <div className="w-24 shrink-0"></div>
@@ -257,7 +257,7 @@ export default function KwitansiPembayaranPage() {
                   <td className="border border-black py-2 px-1 text-center">
                     {tagihan.no || idx + 1}
                   </td>
-                  <td className="border border-black py-2 px-2 text-center font-mono whitespace-nowrap">
+                  <td className="border border-black py-2 px-2 text-center whitespace-nowrap">
                     {tagihan.kodeTagihan}
                   </td>
                   <td className="border border-black py-2 px-3 text-left whitespace-nowrap">

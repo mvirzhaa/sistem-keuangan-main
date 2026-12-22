@@ -10,6 +10,7 @@ import {
   IoMdArrowBack,
 } from "react-icons/io";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifySuccess, notifyWarning } from "../../../common/helpers/toast";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import InformasiModal from "../../../components/modal/InformasiModal";
 import IconButton from "../../../components/button/IconButton";
@@ -142,6 +143,7 @@ export default function DetailPengaturanAturanAkademikPage() {
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       setShowInfoModal(true);
+      notifyWarning("Mohon lengkapi semua field yang wajib diisi");
       return;
     }
 
@@ -157,6 +159,11 @@ export default function DetailPengaturanAturanAkademikPage() {
     }
     setShowSavedAlert(true);
     setTimeout(() => setShowSavedAlert(false), 3000);
+    notifySuccess(
+      isDetailMode
+        ? "Aturan akademik berhasil diperbarui"
+        : "Aturan akademik berhasil ditambahkan",
+    );
   };
 
   const handleCancel = () => {
@@ -173,12 +180,12 @@ export default function DetailPengaturanAturanAkademikPage() {
       </div>
 
       {showSavedAlert && (
-        <div className="bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-3 rounded mb-4 text-xs sm:text-sm flex justify-between items-center transition-all">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded mb-4 text-xs sm:text-sm flex justify-between items-center transition-all">
           <span>Data pengaturan berhasil disimpan.</span>
           <button
             type="button"
             onClick={() => setShowSavedAlert(false)}
-            className="text-[#3c763d] font-bold text-lg leading-none cursor-pointer hover:opacity-75"
+            className="text-emerald-800 font-bold text-lg leading-none cursor-pointer hover:opacity-75"
           >
             &times;
           </button>
@@ -233,7 +240,7 @@ export default function DetailPengaturanAturanAkademikPage() {
               <button
                 type="button"
                 onClick={() => navigate(ROUTES.PENGATURAN.ATURAN_AKADEMIK)}
-                className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="bg-cyan-500 hover:bg-cyan-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
                 <IoChevronBack size={15} />
                 <span>Kembali ke Daftar</span>
@@ -248,7 +255,7 @@ export default function DetailPengaturanAturanAkademikPage() {
                     onClick={() =>
                       navigate(ROUTES.PENGATURAN.DETAIL_ATURAN_AKADEMIK)
                     }
-                    className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                   >
                     <IoMdAdd size={16} />
                     <span>Tambah Baru</span>
@@ -258,7 +265,7 @@ export default function DetailPengaturanAturanAkademikPage() {
                   <button
                     type="button"
                     onClick={() => setIsEdit(true)}
-                    className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                   >
                     <IoPencil size={15} />
                     <span>Edit</span>
@@ -268,7 +275,7 @@ export default function DetailPengaturanAturanAkademikPage() {
                   <button
                     type="button"
                     onClick={() => setShowDeleteModal(true)}
-                    className="bg-[#dd4b39] hover:bg-[#c9302c] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                   >
                     <IoMdTrash size={16} />
                     <span>Hapus</span>
@@ -281,7 +288,7 @@ export default function DetailPengaturanAturanAkademikPage() {
                   <button
                     type="button"
                     onClick={handleSave}
-                    className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                   >
                     <IoMdSave size={16} />
                     <span>Simpan</span>
@@ -291,7 +298,7 @@ export default function DetailPengaturanAturanAkademikPage() {
                   <button
                     type="button"
                     onClick={handleCancel}
-                    className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                   >
                     <IoMdRefresh size={16} />
                     <span>Batal</span>
@@ -301,7 +308,7 @@ export default function DetailPengaturanAturanAkademikPage() {
                   <button
                     type="button"
                     onClick={() => setShowDeleteModal(true)}
-                    className="bg-[#dd4b39] hover:bg-[#c9302c] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                   >
                     <IoMdTrash size={16} />
                     <span>Hapus</span>
@@ -350,6 +357,7 @@ export default function DetailPengaturanAturanAkademikPage() {
         onClose={() => setShowDeleteModal(false)}
         onConfirm={() => {
           setShowDeleteModal(false);
+          notifySuccess("Aturan akademik berhasil dihapus");
           navigate(ROUTES.PENGATURAN.ATURAN_AKADEMIK);
         }}
         title="Konfirmasi"

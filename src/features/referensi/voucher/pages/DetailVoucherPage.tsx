@@ -16,6 +16,7 @@ import {
   upsertMockVoucher,
 } from "../components/VoucherTable";
 import { ROUTES } from "../../../../common/routes/routes";
+import { notifySuccess } from "../../../../common/helpers/toast";
 
 const emptyCreateVoucher: DetailVoucherFormData = {
   kodeVoucher: "",
@@ -168,6 +169,7 @@ export default function DetailVoucherPage() {
 
     setIsSaveConfirmOpen(false);
     if (mode === "create") {
+      notifySuccess("Data voucher berhasil ditambahkan");
       navigate(ROUTES.REFERENSI.VOUCHER.VOUCHER);
       return;
     }
@@ -186,6 +188,7 @@ export default function DetailVoucherPage() {
     });
     setErrors({});
     setMode("view");
+    notifySuccess("Data voucher berhasil diperbarui");
   };
 
   // Cancel edit
@@ -212,6 +215,7 @@ export default function DetailVoucherPage() {
   const handleConfirmDelete = () => {
     if (currentVoucher?.id) {
       deleteMockVoucher(currentVoucher.id);
+      notifySuccess("Data voucher berhasil dihapus");
     }
     setIsDeleteModalOpen(false);
     navigate(ROUTES.REFERENSI.VOUCHER.VOUCHER);
@@ -249,7 +253,7 @@ export default function DetailVoucherPage() {
             <button
               type="button"
               onClick={handleBack}
-              className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="bg-cyan-500 hover:bg-cyan-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <IoChevronBack size={16} />
               Kembali ke Daftar
@@ -260,7 +264,7 @@ export default function DetailVoucherPage() {
                 <button
                   type="button"
                   onClick={handleTambahBaru}
-                  className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <IoMdAdd size={16} />
                   Tambah Baru
@@ -268,7 +272,7 @@ export default function DetailVoucherPage() {
                 <button
                   type="button"
                   onClick={handleEdit}
-                  className="bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <IoPencil size={15} />
                   Edit
@@ -276,7 +280,7 @@ export default function DetailVoucherPage() {
                 <button
                   type="button"
                   onClick={() => setIsDeleteModalOpen(true)}
-                  className="bg-red-500 hover:bg-red-600 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <IoTrash size={15} />
                   Hapus
@@ -288,7 +292,7 @@ export default function DetailVoucherPage() {
               <button
                 type="button"
                 onClick={handleSave}
-                className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <IoMdSave size={16} />
                 Simpan
@@ -300,7 +304,7 @@ export default function DetailVoucherPage() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <IoMdSave size={16} />
                   Simpan
@@ -308,7 +312,7 @@ export default function DetailVoucherPage() {
                 <button
                   type="button"
                   onClick={handleBatal}
-                  className="bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <IoMdRefresh size={16} />
                   Batal
@@ -316,7 +320,7 @@ export default function DetailVoucherPage() {
                 <button
                   type="button"
                   onClick={() => setIsDeleteModalOpen(true)}
-                  className="bg-red-500 hover:bg-red-600 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <IoTrash size={15} />
                   Hapus

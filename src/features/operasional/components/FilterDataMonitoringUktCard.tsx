@@ -102,7 +102,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Baris 1: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Penerima
           </label>
           <SearchableDropdown
@@ -116,7 +116,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 1: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Periode Masuk
           </label>
           <SearchableDropdown
@@ -130,7 +130,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 2: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Gelombang
           </label>
           <SearchableDropdown
@@ -144,7 +144,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 2: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Jalur Pendaftaran
           </label>
           <SearchableDropdown
@@ -158,7 +158,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 3: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Sistem Kuliah
           </label>
           <SearchableDropdown
@@ -172,7 +172,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 3: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Program Studi
           </label>
           <SearchableDropdown
@@ -186,7 +186,7 @@ const FilterDataMonitoringUktCard: React.FC<FilterDataMonitoringUktProps> = ({
 
         {/* Baris 4: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Kelompok UKT
           </label>
           <SearchableDropdown

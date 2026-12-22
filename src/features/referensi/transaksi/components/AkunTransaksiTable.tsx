@@ -176,7 +176,7 @@ const AkunTransaksiTable: React.FC<AkunTransaksiTableProps> = ({
           <button
             type="button"
             onClick={() => setEditing(item.id)}
-            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer"
             title="Edit"
           >
             <IoPencil size={16} />
@@ -184,7 +184,7 @@ const AkunTransaksiTable: React.FC<AkunTransaksiTableProps> = ({
           <button
             type="button"
             onClick={() => onDeleteItem?.(item)}
-            className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+            className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer"
             title="Hapus"
           >
             <IoTrash size={16} />

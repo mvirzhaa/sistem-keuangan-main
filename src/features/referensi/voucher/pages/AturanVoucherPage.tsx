@@ -23,6 +23,7 @@ export default function AturanVoucherPage() {
     <>
       <div className="flex items-baseline space-x-3 mb-4">
         <h1 className="text-2xl font-medium">Voucher</h1>
+        <p className="text-sm text-gray-500 mb-1">Aturan Voucher</p>
       </div>
       <div>
         <FilterDataAturanVoucherCard

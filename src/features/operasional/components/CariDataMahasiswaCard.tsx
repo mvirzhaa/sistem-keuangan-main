@@ -89,7 +89,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
         {/* Kolom Kiri */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="w-32 font-semibold text-label">Penerima</label>
+            <label className="w-32 font-semibold text-blue-700">Penerima</label>
             <SearchableDropdown
               options={penerimaOptions}
               value={internalFilters.penerima}
@@ -100,7 +100,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="w-32 font-semibold text-label">Gelombang</label>
+            <label className="w-32 font-semibold text-blue-700">Gelombang</label>
             <SearchableDropdown
               options={gelombangOptions}
               value={internalFilters.gelombang}
@@ -111,7 +111,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="w-32 font-semibold text-label">Sistem Kuliah</label>
+            <label className="w-32 font-semibold text-blue-700">Sistem Kuliah</label>
             <SearchableDropdown
               options={sistemOptions}
               value={internalFilters.sistemKuliah}
@@ -125,7 +125,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
         {/* Kolom Kanan */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="w-32 font-semibold text-label">Periode Masuk</label>
+            <label className="w-32 font-semibold text-blue-700">Periode Masuk</label>
             <SearchableDropdown
               options={periodeOptions}
               value={internalFilters.periodeMasuk}
@@ -136,7 +136,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="w-32 font-semibold text-label">
+            <label className="w-32 font-semibold text-blue-700">
               Jalur Pendaftaran
             </label>
             <SearchableDropdown
@@ -149,7 +149,7 @@ const CariDataMahasiswaCard: React.FC<CariDataMahasiswaCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="w-32 font-semibold text-label">Program Studi</label>
+            <label className="w-32 font-semibold text-blue-700">Program Studi</label>
             <SearchableDropdown
               options={programOptions}
               value={internalFilters.programStudi}

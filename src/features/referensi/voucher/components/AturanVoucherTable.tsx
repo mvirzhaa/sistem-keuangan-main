@@ -8,6 +8,7 @@ import TextField from "../../../../components/inputs/TextField";
 import Dropdown from "../../../../components/inputs/Dropdown";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 import InformasiModal from "../../../../components/modal/InformasiModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 import {
   formatIntegerID,
   parseIntegerInput,
@@ -187,6 +188,7 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
       });
       setAddError(false);
       if (onAddClose) onAddClose();
+      notifySuccess("Aturan voucher berhasil ditambahkan");
     } else if (confirmAction === "edit" && editingRowId) {
       setAturanVoucherData((prev) =>
         prev.map((item) =>
@@ -205,11 +207,13 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
       setEditingRowId(null);
       setEditFormData({});
       setEditError(false);
+      notifySuccess("Aturan voucher berhasil diperbarui");
     } else if (confirmAction === "delete" && itemToDeleteId) {
       setAturanVoucherData((prev) =>
         prev.filter((item) => item.id !== itemToDeleteId),
       );
       setItemToDeleteId(null);
+      notifySuccess("Aturan voucher berhasil dihapus");
     }
     setConfirmAction(null);
   };
@@ -344,7 +348,7 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelNew}
               >
@@ -367,7 +371,7 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelEdit}
               >
@@ -381,7 +385,7 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
           <div className="flex justify-center space-x-1">
             <button
               type="button"
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer"
               title="Edit"
               onClick={() => handleStartEdit(item)}
             >
@@ -389,7 +393,7 @@ const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
             </button>
             <button
               type="button"
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+              className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer"
               title="Hapus"
               onClick={() => handleDelete(item.id)}
             >

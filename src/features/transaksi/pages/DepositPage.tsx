@@ -20,6 +20,7 @@ import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { ROUTES } from "../../../common/routes/routes";
 import { useNavigate } from "react-router-dom";
 import transaksiApi, { type DepositData } from "../services/transaksi.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 export default function DepositPage() {
   document.title = "Transaksi - Deposit";
@@ -117,10 +118,11 @@ export default function DepositPage() {
       await transaksiApi.deleteDeposit(itemToDelete.id);
       setIsDeleteModalOpen(false);
       setItemToDelete(null);
+      notifySuccess("Data deposit berhasil dihapus");
       fetchDepositData();
     } catch (err) {
       console.error("Gagal menghapus data deposit:", err);
-      alert("Gagal menghapus data deposit. Silakan coba lagi.");
+      notifyError("Gagal menghapus data deposit. Silakan coba lagi.");
     } finally {
       setDeleteLoading(false);
     }
@@ -401,7 +403,7 @@ export default function DepositPage() {
         templateUrl="/templates/template_import_deposit.xlsx"
         templateFileName="template_import_deposit.xlsx"
         onImport={(file) => {
-          alert(`File ${file.name} berhasil diunggah.`);
+          notifySuccess(`File "${file.name}" berhasil diunggah`);
           setIsImportModalOpen(false);
         }}
       />

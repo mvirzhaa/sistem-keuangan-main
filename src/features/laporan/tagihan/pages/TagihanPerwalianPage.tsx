@@ -398,7 +398,7 @@ export default function TagihanPerwalianPage() {
               type="checkbox"
               checked={tampilkanKontak}
               onChange={(e) => setTampilkanKontak(e.target.checked)}
-              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-[#1e3a8a]"
+              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-navy"
             />
           </FormFieldRow>
 
@@ -433,7 +433,7 @@ export default function TagihanPerwalianPage() {
                 type="checkbox"
                 checked={useKop}
                 onChange={(e) => setUseKop(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-[#1e3a8a]"
+                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-navy"
               />
               <span>Gunakan KOP</span>
             </label>
@@ -445,7 +445,7 @@ export default function TagihanPerwalianPage() {
           <button
             type="button"
             onClick={handleTampilkan}
-            className="bg-[#274fb8] hover:bg-[#1e3e96] text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
+            className="bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
           >
             <IoEye size={18} />
             <span>Tampilkan</span>
@@ -453,7 +453,7 @@ export default function TagihanPerwalianPage() {
           <button
             type="button"
             onClick={handleLihatTabBaru}
-            className="bg-[#274fb8] hover:bg-[#1e3e96] text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
+            className="bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
           >
             <IoOpenOutline size={18} />
             <span>Lihat di Tab Baru</span>

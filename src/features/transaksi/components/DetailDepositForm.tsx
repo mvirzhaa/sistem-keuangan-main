@@ -244,7 +244,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
       <div className="space-y-3">
         {/* Kode Deposit */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             Kode Deposit
           </label>
           <div className="flex-1">
@@ -257,7 +257,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
         {/* Penerima (hanya tampil di mode tambah baru) */}
         {!isEdit && (
           <div className="flex items-center pb-3 border-b border-gray-100">
-            <label className="w-40 text-sm font-semibold text-label shrink-0">
+            <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
               Penerima<span className="text-red-500">*</span>
             </label>
             <div className="flex-1">
@@ -274,7 +274,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Mahasiswa / Pendaftar */}
         <div className="flex items-center relative pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             {formData.penerima === "Pendaftar" ? "Pendaftar" : "Mahasiswa"}
             <span className="text-red-500">*</span>
           </label>
@@ -304,7 +304,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
                     className="px-3 py-2 text-xs hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0 flex justify-between items-center"
                   >
                     <span className="font-semibold text-gray-800">{s.nama}</span>
-                    <span className="font-mono text-gray-500">{s.nim}</span>
+                    <span className="text-gray-500">{s.nim}</span>
                   </div>
                 ))}
               </div>
@@ -314,7 +314,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Tgl. Deposit */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             Tgl. Deposit
           </label>
           <div className="flex-1">
@@ -345,7 +345,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Periode */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             Periode<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
@@ -362,7 +362,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Metode Pembayaran */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             Metode Pembayaran<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
@@ -379,7 +379,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Channel */}
         <div className="flex items-center pb-3 border-b border-gray-100 md:border-b-0">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             Channel
           </label>
           <div className="flex-1">
@@ -398,7 +398,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
       <div className="space-y-3">
         {/* Nominal */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             Nominal<span className="text-red-500">*</span>
           </label>
           <div className="flex-1">
@@ -431,7 +431,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Posisi Transaksi */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             Posisi Transaksi
           </label>
           <div className="flex-1">
@@ -443,7 +443,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Eksekutor */}
         <div className="flex items-center pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0">
             Eksekutor
           </label>
           <div className="flex-1">
@@ -455,7 +455,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Uraian */}
         <div className="flex items-start pb-3 border-b border-gray-100">
-          <label className="w-40 text-sm font-semibold text-label shrink-0 pt-2">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0 pt-2">
             Uraian
           </label>
           <div className="flex-1">
@@ -471,7 +471,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
 
         {/* Dokumen Pendukung (Gambar 2) */}
         <div className="flex items-start">
-          <label className="w-40 text-sm font-semibold text-label shrink-0 pt-1">
+          <label className="w-40 text-xs font-semibold text-blue-700 shrink-0 pt-1">
             Dokumen Pendukung
           </label>
           <div className="flex-1">
@@ -484,7 +484,7 @@ const DetailDepositForm: React.FC<DetailDepositFormProps> = ({
               }}
               className="text-xs text-gray-700 file:mr-2.5 file:py-1 file:px-2.5 file:rounded file:border file:border-gray-300 file:text-xs file:bg-gray-100 hover:file:bg-gray-200 cursor-pointer"
             />
-            <p className="text-xs text-[#0099cc] mt-1 font-normal">
+            <p className="text-xs text-cyan-600 mt-1 font-normal">
               jpg, jpeg, pdf (maxsize: 5 MB)
             </p>
           </div>

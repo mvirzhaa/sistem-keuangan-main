@@ -123,7 +123,7 @@ const PotonganDanBeasiswaTable: React.FC<PotonganDanBeasiswaTableProps> = ({
                 e.stopPropagation();
                 onView(item);
               }}
-              className="p-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white rounded cursor-pointer transition-colors"
+              className="p-1.5 bg-cyan-500 hover:bg-cyan-500 text-white rounded cursor-pointer transition-colors"
               title="Lihat detail"
             >
               <IoEye size={15} />
@@ -137,7 +137,7 @@ const PotonganDanBeasiswaTable: React.FC<PotonganDanBeasiswaTableProps> = ({
                 e.stopPropagation();
                 onDelete(item);
               }}
-              className="p-1.5 bg-[#dd4b39] hover:bg-[#c9302c] text-white rounded cursor-pointer transition-colors"
+              className="p-1.5 bg-red-600 hover:bg-red-700 text-white rounded cursor-pointer transition-colors"
               title="Hapus data"
             >
               <IoTrash size={15} />
@@ -162,7 +162,7 @@ const PotonganDanBeasiswaTable: React.FC<PotonganDanBeasiswaTableProps> = ({
       selectable={false}
       onSelectionChange={handleSelectionChange}
       className="w-full text-xs"
-      headerClassName="text-xs bg-[#0c4a6e] text-white"
+      headerClassName="text-xs bg-navy text-white"
       loading={loading}
       emptyMessage="Tidak ada data potongan dan beasiswa"
     />

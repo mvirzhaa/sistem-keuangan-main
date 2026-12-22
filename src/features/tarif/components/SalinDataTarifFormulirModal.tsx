@@ -108,7 +108,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
           <button
             type="button"
             onClick={onClose}
-            className="text-[#1a3875] hover:text-blue-950 transition-colors p-1 cursor-pointer"
+            className="text-navy hover:text-blue-950 transition-colors p-1 cursor-pointer"
             aria-label="Tutup modal"
           >
             <IoClose size={24} />
@@ -124,7 +124,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
               <div className="space-y-4">
                 {/* Periode */}
                 <div className="flex items-center">
-                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-blue-700 font-bold text-xs flex-shrink-0">
                     Periode
                   </label>
                   <div className="flex-grow">
@@ -139,7 +139,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Gelombang */}
                 <div className="flex items-center">
-                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-blue-700 font-bold text-xs flex-shrink-0">
                     Gelombang
                   </label>
                   <div className="flex-grow">
@@ -154,7 +154,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Jalur */}
                 <div className="flex items-center">
-                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-blue-700 font-bold text-xs flex-shrink-0">
                     Jalur
                   </label>
                   <div className="flex-grow">
@@ -169,7 +169,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Sistem Kuliah */}
                 <div className="flex items-center">
-                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-blue-700 font-bold text-xs flex-shrink-0">
                     Sistem Kuliah
                   </label>
                   <div className="flex-grow">
@@ -190,7 +190,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
               <div className="space-y-4">
                 {/* Periode */}
                 <div className="flex items-center">
-                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-blue-700 font-bold text-xs flex-shrink-0">
                     Periode
                   </label>
                   <div className="flex-grow">
@@ -205,7 +205,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Gelombang */}
                 <div className="flex items-center">
-                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-blue-700 font-bold text-xs flex-shrink-0">
                     Gelombang
                   </label>
                   <div className="flex-grow">
@@ -220,7 +220,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Jalur */}
                 <div className="flex items-center">
-                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-blue-700 font-bold text-xs flex-shrink-0">
                     Jalur
                   </label>
                   <div className="flex-grow">
@@ -235,7 +235,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
 
                 {/* Sistem Kuliah */}
                 <div className="flex items-center">
-                  <label className="w-28 text-label font-bold text-sm flex-shrink-0">
+                  <label className="w-28 text-blue-700 font-bold text-xs flex-shrink-0">
                     Sistem Kuliah
                   </label>
                   <div className="flex-grow">
@@ -256,7 +256,7 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white font-medium rounded-lg text-sm flex items-center space-x-2 transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+              className="px-6 py-2.5 bg-green-600 hover:bg-green-700 active:bg-green-800 text-white font-medium rounded-lg text-sm flex items-center space-x-2 transition-colors cursor-pointer shadow-sm disabled:opacity-50"
             >
               <IoCopyOutline size={18} />
               <span>Salin</span>
@@ -265,10 +265,10 @@ const SalinDataTarifFormulirModal: React.FC<SalinDataTarifFormulirModalProps> = 
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-6 py-2.5 bg-[#2546b3] hover:bg-[#1d3a96] active:bg-[#152a6e] text-white font-medium rounded-lg text-sm flex items-center space-x-2 transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+              className="px-6 py-2.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-medium rounded-lg text-sm flex items-center space-x-2 transition-colors cursor-pointer shadow-sm disabled:opacity-50"
             >
               <IoClose size={18} />
-            <span>Batal</span>
+              <span>Batal</span>
             </button>
           </div>
         </form>

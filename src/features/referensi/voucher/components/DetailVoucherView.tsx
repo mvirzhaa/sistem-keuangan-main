@@ -44,7 +44,7 @@ const DetailVoucherView: React.FC<DetailVoucherViewProps> = ({ data }) => {
           {/* Kode Voucher */}
           <div className="border-b border-gray-200 py-2 flex items-start">
             <div className="w-1/3">
-              <span className="text-sm font-medium text-[#337ab7]">
+              <span className="text-sm font-medium text-blue-700">
                 Kode Voucher
               </span>
             </div>
@@ -61,7 +61,7 @@ const DetailVoucherView: React.FC<DetailVoucherViewProps> = ({ data }) => {
           {/* Nama Voucher */}
           <div className="border-b border-gray-200 py-2 flex items-center">
             <div className="w-1/3">
-              <span className="text-sm font-medium text-[#337ab7]">
+              <span className="text-sm font-medium text-blue-700">
                 Nama Voucher
               </span>
             </div>
@@ -75,7 +75,7 @@ const DetailVoucherView: React.FC<DetailVoucherViewProps> = ({ data }) => {
           {/* Periode Awal */}
           <div className="border-b border-gray-200 py-2 flex items-center">
             <div className="w-1/3">
-              <span className="text-sm font-medium text-[#337ab7]">
+              <span className="text-sm font-medium text-blue-700">
                 Periode Awal
               </span>
             </div>
@@ -89,7 +89,7 @@ const DetailVoucherView: React.FC<DetailVoucherViewProps> = ({ data }) => {
           {/* Periode Akhir */}
           <div className="border-b border-gray-200 py-2 flex items-center">
             <div className="w-1/3">
-              <span className="text-sm font-medium text-[#337ab7]">
+              <span className="text-sm font-medium text-blue-700">
                 Periode Akhir
               </span>
             </div>
@@ -106,7 +106,7 @@ const DetailVoucherView: React.FC<DetailVoucherViewProps> = ({ data }) => {
           {/* Tgl. Expired */}
           <div className="border-b border-gray-200 py-2 flex items-center">
             <div className="w-1/3">
-              <span className="text-sm font-medium text-[#337ab7]">
+              <span className="text-sm font-medium text-blue-700">
                 Tgl. Expired
               </span>
             </div>
@@ -120,7 +120,7 @@ const DetailVoucherView: React.FC<DetailVoucherViewProps> = ({ data }) => {
           {/* Nominal */}
           <div className="border-b border-gray-200 py-2 flex items-center">
             <div className="w-1/3">
-              <span className="text-sm font-medium text-[#337ab7]">
+              <span className="text-sm font-medium text-blue-700">
                 Nominal
               </span>
             </div>
@@ -134,7 +134,7 @@ const DetailVoucherView: React.FC<DetailVoucherViewProps> = ({ data }) => {
           {/* Anggaran */}
           <div className="border-b border-gray-200 py-2 flex items-center">
             <div className="w-1/3">
-              <span className="text-sm font-medium text-[#337ab7]">
+              <span className="text-sm font-medium text-blue-700">
                 Anggaran
               </span>
             </div>
@@ -148,7 +148,7 @@ const DetailVoucherView: React.FC<DetailVoucherViewProps> = ({ data }) => {
           {/* Realisasi */}
           <div className="border-b border-gray-200 py-2 flex items-center">
             <div className="w-1/3">
-              <span className="text-sm font-medium text-[#337ab7]">
+              <span className="text-sm font-medium text-blue-700">
                 Realisasi
               </span>
             </div>

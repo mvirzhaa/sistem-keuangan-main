@@ -136,7 +136,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
         <div className="space-y-4">
           {/* Periode Masuk */}
           <div className="flex items-center">
-            <label className="w-40 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-40 text-blue-700 font-semibold text-xs flex-shrink-0">
               Periode Masuk<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className={`flex-grow ${errors.periodeMasuk ? "rounded ring-1 ring-red-500" : ""}`}>
@@ -151,7 +151,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Gelombang */}
           <div className="flex items-center">
-            <label className="w-40 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-40 text-blue-700 font-semibold text-xs flex-shrink-0">
               Gelombang<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className={`flex-grow ${errors.gelombang ? "rounded ring-1 ring-red-500" : ""}`}>
@@ -166,7 +166,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Sistem Kuliah */}
           <div className="flex items-center">
-            <label className="w-40 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-40 text-blue-700 font-semibold text-xs flex-shrink-0">
               Sistem Kuliah<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className={`flex-grow ${errors.sistemKuliah ? "rounded ring-1 ring-red-500" : ""}`}>
@@ -181,7 +181,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Jalur Pendaftaran */}
           <div className="flex items-center">
-            <label className="w-40 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-40 text-blue-700 font-semibold text-xs flex-shrink-0">
               Jalur Pendaftaran<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className={`flex-grow ${errors.jalurPendaftaran ? "rounded ring-1 ring-red-500" : ""}`}>
@@ -196,7 +196,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Program Studi */}
           <div className="flex items-center">
-            <label className="w-40 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-40 text-blue-700 font-semibold text-xs flex-shrink-0">
               Program Studi<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className={`flex-grow ${errors.programStudi ? "rounded ring-1 ring-red-500" : ""}`}>
@@ -211,7 +211,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Jenis Akun */}
           <div className="flex items-center">
-            <label className="w-40 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-40 text-blue-700 font-semibold text-xs flex-shrink-0">
               Jenis Akun<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className={`flex-grow ${errors.jenisAkun ? "rounded ring-1 ring-red-500" : ""}`}>
@@ -226,7 +226,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Jml. Cicilan */}
           <div className="flex items-center">
-            <label className="w-40 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-40 text-blue-700 font-semibold text-xs flex-shrink-0">
               Jml. Cicilan<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className={`flex-grow ${errors.cicilan ? "rounded ring-1 ring-red-500" : ""}`}>
@@ -244,7 +244,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
         <div className="space-y-4">
           {/* SKS Semester */}
           <div className="flex items-center">
-            <label className="w-44 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-44 text-blue-700 font-semibold text-xs flex-shrink-0">
               SKS Semester (Rp.)
             </label>
             <div className="flex-grow">
@@ -260,7 +260,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Nominal Tarif */}
           <div className="flex items-center">
-            <label className="w-44 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-44 text-blue-700 font-semibold text-xs flex-shrink-0">
               Nominal Tarif (Rp.)<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="flex-grow">
@@ -289,7 +289,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Frekuensi Denda */}
           <div className="flex items-center">
-            <label className="w-44 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-44 text-blue-700 font-semibold text-xs flex-shrink-0">
               Frekuensi Denda
             </label>
             <div className="flex-grow">
@@ -304,7 +304,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Nominal Denda */}
           <div className="flex items-center">
-            <label className="w-44 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-44 text-blue-700 font-semibold text-xs flex-shrink-0">
               Nominal Denda (Rp.)
             </label>
             <div className="flex-grow">
@@ -320,7 +320,7 @@ const DetailTarifTagihanForm: React.FC<DetailTarifTagihanFormProps> = ({
 
           {/* Max Denda */}
           <div className="flex items-center">
-            <label className="w-44 text-label font-semibold text-sm flex-shrink-0">
+            <label className="w-44 text-blue-700 font-semibold text-xs flex-shrink-0">
               Max. Denda (Rp.)
             </label>
             <div className="flex-grow">

@@ -89,13 +89,13 @@ const VirtualAccountTable: React.FC<VirtualAccountTableProps> = ({
       key: "kodeVA",
       header: "Kode VA",
       sortable: true,
-      className: "font-mono text-xs",
+      className: "text-xs",
     },
     {
       key: "nim",
       header: penerima === "Pendaftar" ? "Kode Pendaftar" : "NIM",
       sortable: true,
-      className: "font-mono text-xs",
+      className: "text-xs",
     },
     {
       key: "nama",
@@ -157,7 +157,7 @@ const VirtualAccountTable: React.FC<VirtualAccountTableProps> = ({
                 e.stopPropagation();
                 onView(item);
               }}
-              className="p-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white rounded cursor-pointer transition-colors"
+              className="p-1.5 bg-cyan-500 hover:bg-cyan-500 text-white rounded cursor-pointer transition-colors"
               title="Lihat detail"
             >
               <IoEye size={13} />
@@ -171,7 +171,7 @@ const VirtualAccountTable: React.FC<VirtualAccountTableProps> = ({
                 e.stopPropagation();
                 onRefreshItem(item);
               }}
-              className="p-1.5 bg-[#f39c12] hover:bg-[#e08e0b] text-white rounded cursor-pointer transition-colors"
+              className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded cursor-pointer transition-colors"
               title="Refresh status VA"
             >
               <IoMdRefresh size={13} />
@@ -185,7 +185,7 @@ const VirtualAccountTable: React.FC<VirtualAccountTableProps> = ({
                 e.stopPropagation();
                 onCancel(item);
               }}
-              className="p-1.5 bg-[#dd4b39] hover:bg-[#c9302c] text-white rounded cursor-pointer transition-colors"
+              className="p-1.5 bg-red-600 hover:bg-red-700 text-white rounded cursor-pointer transition-colors"
               title="Batalkan virtual account"
             >
               <IoClose size={13} />

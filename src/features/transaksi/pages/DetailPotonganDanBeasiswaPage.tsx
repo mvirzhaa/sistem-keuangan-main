@@ -10,6 +10,7 @@ import {
 } from "react-icons/io";
 import { IoEye } from "react-icons/io5";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 import ListTable, { type Column } from "../../../components/tables/ListTable";
 import transaksiApi, {
   type PotonganDanBeasiswaData,
@@ -55,7 +56,7 @@ function DetailInfoRow({
 }) {
   return (
     <div className="flex items-center pb-2.5 border-b border-gray-100">
-      <span className="w-48 font-semibold text-blue-600 shrink-0">
+      <span className="w-48 font-semibold text-blue-700 shrink-0">
         {label}
         {required && <span className="text-red-500 ml-0.5">*</span>}
       </span>
@@ -196,7 +197,7 @@ export default function DetailPotonganDanBeasiswaPage() {
         key: "kodeTagihan",
         header: "Kode Tagihan",
         headerClassName: "text-center",
-        className: "text-center font-mono text-gray-800",
+        className: "text-center text-gray-800",
         render: (row) => (row.rowType === "item" ? row.item.kodeTagihan : ""),
       },
       {
@@ -292,7 +293,7 @@ export default function DetailPotonganDanBeasiswaPage() {
                   `${ROUTES.TRANSAKSI.DETAIL_TAGIHAN}?id=${row.item.tagihanId || 2}`
                 )
               }
-              className="p-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white rounded cursor-pointer transition-colors"
+              className="p-1.5 bg-cyan-500 hover:bg-cyan-500 text-white rounded cursor-pointer transition-colors"
               title="Detail Tagihan"
             >
               <IoEye size={14} />
@@ -340,8 +341,10 @@ export default function DetailPotonganDanBeasiswaPage() {
       setDetail((prev) => (prev ? { ...prev, nominal: newNominal } : prev));
       setIsSaveConfirmOpen(false);
       setIsEditMode(false);
+      notifySuccess("Data potongan & beasiswa berhasil diperbarui");
     } catch (err) {
       console.error("Gagal menyimpan perubahan potongan & beasiswa:", err);
+      notifyError("Gagal menyimpan perubahan potongan & beasiswa");
     } finally {
       setActionLoading(false);
     }
@@ -353,9 +356,11 @@ export default function DetailPotonganDanBeasiswaPage() {
     try {
       await transaksiApi.deletePotonganDanBeasiswa(detail.id);
       setIsDeleteConfirmOpen(false);
+      notifySuccess("Data potongan & beasiswa berhasil dihapus");
       navigate(ROUTES.TRANSAKSI.POTONGAN_BEASISWA);
     } catch (err) {
       console.error("Gagal menghapus data potongan & beasiswa:", err);
+      notifyError("Gagal menghapus data potongan & beasiswa");
     } finally {
       setActionLoading(false);
     }
@@ -389,7 +394,7 @@ export default function DetailPotonganDanBeasiswaPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.TRANSAKSI.POTONGAN_BEASISWA)}
-            className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+            className="bg-cyan-500 hover:bg-cyan-500 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
           >
             <IoMdArrowBack className="text-base" />
             <span>Kembali ke Daftar</span>
@@ -401,7 +406,7 @@ export default function DetailPotonganDanBeasiswaPage() {
                 <button
                   type="button"
                   onClick={handleRequestSave}
-                  className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                 >
                   <IoMdSave className="text-base" />
                   <span>Simpan</span>
@@ -409,7 +414,7 @@ export default function DetailPotonganDanBeasiswaPage() {
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                  className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                 >
                   <IoMdClose className="text-base" />
                   <span>Batal</span>
@@ -417,7 +422,7 @@ export default function DetailPotonganDanBeasiswaPage() {
                 <button
                   type="button"
                   onClick={() => setIsDeleteConfirmOpen(true)}
-                  className="bg-[#f4543c] hover:bg-[#d73925] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                 >
                   <IoMdTrash className="text-base" />
                   <span>Hapus</span>
@@ -428,7 +433,7 @@ export default function DetailPotonganDanBeasiswaPage() {
                 <button
                   type="button"
                   onClick={handleOpenEdit}
-                  className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                  className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                 >
                   <IoMdCreate className="text-base" />
                   <span>Edit</span>
@@ -436,7 +441,7 @@ export default function DetailPotonganDanBeasiswaPage() {
                 <button
                   type="button"
                   onClick={() => setIsDeleteConfirmOpen(true)}
-                  className="bg-[#f4543c] hover:bg-[#d73925] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                 >
                   <IoMdTrash className="text-base" />
                   <span>Hapus</span>
@@ -457,7 +462,7 @@ export default function DetailPotonganDanBeasiswaPage() {
           <div className="space-y-6">
             {/* Section 1: Informasi Mahasiswa / Pendaftar */}
             <div>
-              <h2 className="text-sm font-bold text-[#10ac84] pb-1.5 border-b-2 border-[#10ac84] mb-4">
+              <h2 className="text-sm font-bold text-emerald-600 pb-1.5 border-b-2 border-emerald-600 mb-4">
                 {isPendaftar ? "Informasi Pendaftar" : "Informasi Mahasiswa"}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2.5 text-xs sm:text-sm">
@@ -500,7 +505,7 @@ export default function DetailPotonganDanBeasiswaPage() {
 
             {/* Section 2: Informasi Beasiswa */}
             <div>
-              <h2 className="text-sm font-bold text-[#10ac84] pb-1.5 border-b-2 border-[#10ac84] mb-4">
+              <h2 className="text-sm font-bold text-emerald-600 pb-1.5 border-b-2 border-emerald-600 mb-4">
                 Informasi Beasiswa
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2.5 text-xs sm:text-sm">
@@ -545,7 +550,7 @@ export default function DetailPotonganDanBeasiswaPage() {
                     }
                   />
                   <DetailInfoRow
-                    label="Nominal digunakan"
+                    label="Nominal Digunakan"
                     value={formatCurrency(detail.digunakan)}
                   />
                   <DetailInfoRow
@@ -588,7 +593,7 @@ export default function DetailPotonganDanBeasiswaPage() {
 
             {/* Section 4: Monitoring Beasiswa ListTable */}
             <div>
-              <h2 className="text-sm font-bold text-[#10ac84] pb-1.5 border-b-2 border-[#10ac84] mb-4">
+              <h2 className="text-sm font-bold text-emerald-600 pb-1.5 border-b-2 border-emerald-600 mb-4">
                 Monitoring Beasiswa
               </h2>
               <ListTable

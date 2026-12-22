@@ -8,6 +8,7 @@ import {
 } from "react-icons/io5";
 import { IoMdSearch, IoMdAdd } from "react-icons/io";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifyWarning } from "../../../common/helpers/toast";
 import transaksiApi, {
   type TagihanItemData,
   type RiwayatPembayaranData,
@@ -151,7 +152,7 @@ export default function DetailTagihanPage() {
       setTagihan(found);
       setSearchParams({ id: found.id });
     } else {
-      alert("Tagihan tidak ditemukan.");
+      notifyWarning("Tagihan tidak ditemukan");
     }
   };
 
@@ -278,7 +279,7 @@ export default function DetailTagihanPage() {
         className: "text-center font-medium",
         render: (item) =>
           typeof item.nominal === "number"
-            ? item.nominal.toFixed(2)
+            ? formatRupiah(item.nominal)
             : item.nominal,
       },
       {
@@ -317,7 +318,7 @@ export default function DetailTagihanPage() {
             <button
               type="button"
               onClick={() => setIsSidebarOpen((prev) => !prev)}
-              className="bg-amber-500 hover:bg-amber-600 text-white p-2 rounded-l-md transition-colors cursor-pointer flex items-center justify-center font-bold"
+              className="bg-amber-500 hover:bg-amber-500 text-white p-2 rounded-l transition-colors cursor-pointer flex items-center justify-center font-bold"
               title={isSidebarOpen ? "Sembunyikan Menu" : "Tampilkan Menu"}
             >
               {isSidebarOpen ? (
@@ -339,7 +340,7 @@ export default function DetailTagihanPage() {
             <button
               type="button"
               onClick={handleSearchDetail}
-              className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-r-md transition-colors cursor-pointer flex items-center justify-center"
+              className="bg-green-600 hover:bg-green-700 text-white p-2 rounded-r transition-colors cursor-pointer flex items-center justify-center"
               title="Cari"
             >
               <IoMdSearch className="text-base" />
@@ -351,7 +352,7 @@ export default function DetailTagihanPage() {
             <button
               type="button"
               onClick={() => navigate(ROUTES.TRANSAKSI.TAGIHAN)}
-              className="bg-sky-500 hover:bg-sky-600 text-white font-medium text-xs px-3.5 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm"
+              className="bg-cyan-500 hover:bg-cyan-500 text-white font-medium text-xs px-3.5 py-2 rounded flex items-center transition-colors cursor-pointer shadow-sm"
             >
               <IoChevronBack className="mr-1 text-sm font-bold" />
               Kembali ke Daftar
@@ -364,7 +365,7 @@ export default function DetailTagihanPage() {
                 onClick={() => {
                   navigate(ROUTES.TRANSAKSI.DATA_TAGIHAN);
                 }}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs px-3.5 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm"
+                className="bg-green-600 hover:bg-green-700 text-white font-medium text-xs px-3.5 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm"
               >
                 <IoMdAdd className="mr-1 text-base" />
                 Tambah Baru

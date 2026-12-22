@@ -14,6 +14,7 @@ import AkunTransaksiTable, {
 import InformasiModal from "../../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 import EditJenisBiayaModal from "../components/EditJenisBiayaModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 
 const initialData: AkunTransaksi[] = [
   {
@@ -226,6 +227,7 @@ export default function AkunTransaksiPage() {
     if (pendingSave.type === "add") {
       setTableData((prev) => [pendingSave.item, ...prev]);
       setIsAddingRow(false);
+      notifySuccess("Akun transaksi berhasil ditambahkan");
     } else {
       setTableData((prev) =>
         prev.map((item) =>
@@ -233,6 +235,7 @@ export default function AkunTransaksiPage() {
         ),
       );
       setEditingId(null);
+      notifySuccess("Akun transaksi berhasil diperbarui");
     }
     setPendingSave(null);
   };
@@ -264,10 +267,13 @@ export default function AkunTransaksiPage() {
     if (itemToDelete) {
       setTableData((prev) => prev.filter((i) => i.id !== itemToDelete.id));
       setItemToDelete(null);
+      notifySuccess("Akun transaksi berhasil dihapus");
     } else {
+      const count = selectedItems.length;
       const selectedIds = new Set(selectedItems.map((item) => item.id));
       setTableData((prev) => prev.filter((item) => !selectedIds.has(item.id)));
       setSelectedItems([]);
+      notifySuccess(`${count} akun transaksi berhasil dihapus`);
     }
     setIsDeleteConfirmModalOpen(false);
   };

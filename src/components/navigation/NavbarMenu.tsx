@@ -89,7 +89,7 @@ function DropdownItem({
           } rounded transition-colors ${
             isOpen
               ? "bg-green-800 text-white"
-              : "text-[#222] hover:bg-green-800 hover:text-white"
+              : "text-gray-800 hover:bg-green-800 hover:text-white"
           } flex items-center select-none cursor-pointer`}
           type="button"
           tabIndex={-1}
@@ -139,7 +139,7 @@ function DropdownItem({
         to={item.route!}
         className={`${
           level === 0 ? "px-3 py-[7px] block" : "block px-3 py-2 w-full text-[13px] whitespace-nowrap"
-        } rounded-[3px] transition-colors text-[#222] hover:bg-green-800 hover:text-white`}
+        } rounded-[3px] transition-colors text-gray-800 hover:bg-green-800 hover:text-white`}
         onClick={() => setOpenPath([])}
       >
         {item.menu}

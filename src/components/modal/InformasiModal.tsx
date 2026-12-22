@@ -25,8 +25,8 @@ const InformasiModal: React.FC<InformasiModalProps> = ({
       className="p-8 rounded-2xl"
     >
       {/* Yellow / Amber Circular Info Icon */}
-      <div className="w-10 h-10 rounded-full bg-[#fef3c7] flex items-center justify-center mb-4">
-        <div className="w-6 h-6 rounded-full bg-[#f59e0b] flex items-center justify-center text-white font-bold text-xs shadow-xs">
+      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+        <div className="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center text-white font-bold text-xs shadow-xs">
           <svg
             className="w-3.5 h-3.5 text-white"
             viewBox="0 0 20 20"
@@ -50,7 +50,7 @@ const InformasiModal: React.FC<InformasiModalProps> = ({
       <button
         type="button"
         onClick={onClose}
-        className="w-full py-2.5 px-4 bg-[#205295] hover:bg-[#183f73] text-white font-medium rounded-lg text-sm transition-colors cursor-pointer shadow-sm focus:outline-none"
+        className="w-full py-2.5 px-4 bg-blue-700 hover:bg-blue-800 text-white font-medium rounded-lg text-sm transition-colors cursor-pointer shadow-sm focus:outline-none"
       >
         {buttonText}
       </button>

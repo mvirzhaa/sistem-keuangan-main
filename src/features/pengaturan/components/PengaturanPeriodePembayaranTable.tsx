@@ -4,6 +4,7 @@ import { IoPencil, IoSave } from "react-icons/io5";
 import { IoMdRefresh } from "react-icons/io";
 import DatePicker from "../../../components/inputs/DatePicker";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import { notifySuccess } from "../../../common/helpers/toast";
 
 export interface PeriodePembayaranRow {
   id: string;
@@ -160,6 +161,7 @@ const PengaturanPeriodePembayaranTable: React.FC<
     setPendingSaveId(null);
     setEditingId(null);
     setEditValues({});
+    notifySuccess("Periode pembayaran berhasil diperbarui");
   };
 
   const handleCancel = () => {
@@ -291,7 +293,7 @@ const PengaturanPeriodePembayaranTable: React.FC<
               <button
                 type="button"
                 onClick={handleCancel}
-                className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors shadow-xs"
+                className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded cursor-pointer transition-colors shadow-xs"
                 title="Batal"
               >
                 <IoMdRefresh size={16} />
@@ -303,7 +305,7 @@ const PengaturanPeriodePembayaranTable: React.FC<
           <button
             type="button"
             onClick={() => handleStartEdit(item)}
-            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors shadow-xs"
+            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors shadow-xs"
             title="Ubah Tanggal Pembayaran"
           >
             <IoPencil size={16} />

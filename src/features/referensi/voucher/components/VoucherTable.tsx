@@ -246,7 +246,8 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
       render: (item) => (
         <div className="flex justify-center space-x-1">
           <button
-            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600 transition-colors"
+            type="button"
+            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500 transition-colors cursor-pointer"
             title="Lihat"
             onClick={(e) => {
               e.stopPropagation();
@@ -257,7 +258,8 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
           </button>
 
           <button
-            className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+            type="button"
+            className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 transition-colors cursor-pointer"
             title="Hapus"
             onClick={(e) => {
               e.stopPropagation();

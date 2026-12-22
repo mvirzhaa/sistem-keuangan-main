@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { IoMdArrowDropdown, IoMdArrowDropright } from "react-icons/io";
-import { BiPencil } from "react-icons/bi";
+import { IoEye } from "react-icons/io5";
 
 // Tipe data untuk item kolom kode pembayaran
 interface TagihanColumn {
@@ -44,12 +44,10 @@ const TagihanPendaftarTable: React.FC<TagihanPendaftarTableProps> = ({
   // Format number to currency
   const formatCurrency = (value: number) => {
     if (value === 0) return "0,00";
-    return value
-      .toLocaleString("id-ID", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })
-      .replace(".", ",");
+    return value.toLocaleString("id-ID", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   };
 
   const toggleExpand = (itemId: string) => {
@@ -120,10 +118,10 @@ const TagihanPendaftarTable: React.FC<TagihanPendaftarTableProps> = ({
                       onGenerate(item);
                     }
                   }}
-                  className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600 cursor-pointer transition-colors"
+                  className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500 cursor-pointer transition-colors"
                   title="Detail Monitoring Generate Tagihan"
                 >
-                  <BiPencil size={18} />
+                  <IoEye size={18} />
                 </button>
               )}
             </td>

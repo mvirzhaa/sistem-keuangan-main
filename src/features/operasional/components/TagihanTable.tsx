@@ -369,7 +369,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         {/* Kolom 1: Periode & Metode */}
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-label mb-1">
+            <label className="block text-xs font-semibold text-blue-700 mb-1">
               Periode Pembayaran
             </label>
             <select
@@ -384,7 +384,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-label mb-1">
+            <label className="block text-xs font-semibold text-blue-700 mb-1">
               Metode Pembayaran
             </label>
             <select
@@ -404,7 +404,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         {/* Kolom 2: Tanggal & Channel */}
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-label mb-1">
+            <label className="block text-xs font-semibold text-blue-700 mb-1">
               Tanggal Bayar <span className="text-red-500">*</span>
             </label>
             <div className="relative">
@@ -422,7 +422,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-label mb-1">
+            <label className="block text-xs font-semibold text-blue-700 mb-1">
               Channel <span className="text-red-500">*</span>
             </label>
             <select
@@ -439,7 +439,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
         <div className="space-y-3">
           <div className="flex space-x-3 items-end">
             <div className="w-1/3">
-              <label className="block text-xs font-semibold text-label mb-1">
+              <label className="block text-xs font-semibold text-blue-700 mb-1">
                 Mata Uang
               </label>
               <select
@@ -452,7 +452,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
             </div>
 
             <div className="w-2/3">
-              <label className="block text-xs font-semibold text-label mb-1 text-right">
+              <label className="block text-xs font-semibold text-blue-700 mb-1 text-right">
                 Total Bayar <span className="text-red-500">*</span>
               </label>
               <input
@@ -478,7 +478,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-label mb-1 text-right">
+            <label className="block text-xs font-semibold text-blue-700 mb-1 text-right">
               Saldo Pembayaran
             </label>
             <input

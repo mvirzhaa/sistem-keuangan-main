@@ -23,6 +23,7 @@ import { ROUTES } from "../../../../common/routes/routes";
 import InformasiModal from "../../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 import ImportPotonganModal from "../components/ImportPotonganModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 
 export default function PotonganPage() {
   document.title = "Potongan";
@@ -146,11 +147,13 @@ export default function PotonganPage() {
 
   // Confirm batch delete
   const handleConfirmBatchDelete = () => {
+    const count = selectedItems.length;
     const idsToDelete = selectedItems.map((item) => item.id);
     const updated = deleteMockPotongan(idsToDelete);
     setPotonganList(updated);
     setSelectedItems([]);
     setIsConfirmDeleteBatchModalOpen(false);
+    notifySuccess(`${count} data potongan berhasil dihapus`);
   };
 
   // Handle Single item delete
@@ -167,6 +170,7 @@ export default function PotonganPage() {
       setSelectedItems((prev) =>
         prev.filter((item) => item.id !== itemToDelete.id),
       );
+      notifySuccess("Data potongan berhasil dihapus");
     }
     setItemToDelete(null);
     setIsConfirmDeleteSingleModalOpen(false);
@@ -327,7 +331,7 @@ export default function PotonganPage() {
         templateUrl="/templates/template_import_potongan.xlsx"
         templateFileName="template_import_potongan.xlsx"
         onImport={(file) => {
-          alert(`File "${file.name}" berhasil diunggah!`);
+          notifySuccess(`File "${file.name}" berhasil diunggah`);
           setIsImportModalOpen(false);
         }}
       />

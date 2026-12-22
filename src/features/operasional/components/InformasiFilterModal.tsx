@@ -25,8 +25,8 @@ const InformasiFilterModal: React.FC<InformasiFilterModalProps> = ({
       className="p-7 sm:p-8 rounded-2xl"
     >
       {/* Ikon Lingkaran Kuning dengan Halo Cream */}
-      <div className="w-8 h-8 rounded-full bg-[#fef3c7] flex items-center justify-center mb-4">
-        <div className="w-5 h-5 rounded-full bg-[#f59e0b] flex items-center justify-center text-white shadow-xs">
+      <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+        <div className="w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center text-white shadow-xs">
           <svg
             className="w-3 h-3 text-white"
             viewBox="0 0 20 20"
@@ -50,7 +50,7 @@ const InformasiFilterModal: React.FC<InformasiFilterModalProps> = ({
       <button
         type="button"
         onClick={onClose}
-        className="w-full py-2.5 px-4 bg-[#205295] hover:bg-[#183f73] text-white font-medium rounded-lg text-sm transition-colors cursor-pointer shadow-sm focus:outline-none"
+        className="w-full py-2.5 px-4 bg-blue-700 hover:bg-blue-800 text-white font-medium rounded-lg text-sm transition-colors cursor-pointer shadow-sm focus:outline-none"
       >
         {buttonText}
       </button>

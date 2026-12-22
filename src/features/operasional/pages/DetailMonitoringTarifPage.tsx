@@ -130,11 +130,11 @@ export default function DetailMonitoringTarifPage() {
       width: "20%",
       render: (akun) =>
         akun.status === "belum_dibuat" ? (
-          <span className="inline-block bg-[#f39c12] text-white text-xs font-medium px-2.5 py-0.5 rounded shadow-xs whitespace-nowrap">
-            Tarif belum di buat
+          <span className="inline-block bg-amber-500 text-white text-xs font-medium px-2.5 py-0.5 rounded shadow-xs whitespace-nowrap">
+            Tarif belum dibuat
           </span>
         ) : (
-          <span className="inline-block bg-[#00a65a] text-white text-xs font-medium px-2.5 py-0.5 rounded shadow-xs whitespace-nowrap">
+          <span className="inline-block bg-green-600 text-white text-xs font-medium px-2.5 py-0.5 rounded shadow-xs whitespace-nowrap">
             Tarif sudah ada
           </span>
         ),
@@ -153,7 +153,7 @@ export default function DetailMonitoringTarifPage() {
               e.stopPropagation();
               handleAturTarif(akun);
             }}
-            className="bg-[#00c0ef] hover:bg-[#00acd6] active:bg-[#0097be] text-white text-xs font-medium px-3 py-1.5 rounded shadow-xs transition-colors cursor-pointer"
+            className="bg-cyan-500 hover:bg-cyan-500 active:bg-cyan-700 text-white text-xs font-medium px-3 py-1.5 rounded shadow-xs transition-colors cursor-pointer"
           >
             Atur Tarif
           </button>
@@ -188,27 +188,27 @@ export default function DetailMonitoringTarifPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 text-[13px] border-b border-gray-100 pb-4 mb-5">
             {/* Baris 1: Penerima & Gelombang */}
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">Penerima</span>
+              <span className="w-44 text-blue-700 font-semibold">Penerima</span>
               <span className="text-gray-800 font-normal">{detail.penerima}</span>
             </div>
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">Gelombang</span>
+              <span className="w-44 text-blue-700 font-semibold">Gelombang</span>
               <span className="text-gray-800 font-normal">{detail.gelombang}</span>
             </div>
 
             {/* Baris 2: Periode & Unit */}
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">Periode</span>
+              <span className="w-44 text-blue-700 font-semibold">Periode</span>
               <span className="text-gray-800 font-normal">{detail.periode}</span>
             </div>
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">Unit</span>
+              <span className="w-44 text-blue-700 font-semibold">Unit</span>
               <span className="text-gray-800 font-normal">{detail.unit}</span>
             </div>
 
             {/* Baris 3: Jalur Pendaftaran & Jenis Pilihan */}
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">
+              <span className="w-44 text-blue-700 font-semibold">
                 Jalur Pendaftaran
               </span>
               <span className="text-gray-800 font-normal">
@@ -216,7 +216,7 @@ export default function DetailMonitoringTarifPage() {
               </span>
             </div>
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">
+              <span className="w-44 text-blue-700 font-semibold">
                 Jenis Pilihan
               </span>
               <span className="text-gray-800 font-normal">
@@ -226,7 +226,7 @@ export default function DetailMonitoringTarifPage() {
 
             {/* Baris 4: Sistem Kuliah */}
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">
+              <span className="w-44 text-blue-700 font-semibold">
                 Sistem Kuliah
               </span>
               <span className="text-gray-800 font-normal">
@@ -238,11 +238,11 @@ export default function DetailMonitoringTarifPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 text-[13px] border-b border-gray-100 pb-4 mb-5">
             {/* Baris 1: Penerima & Sistem Kuliah */}
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">Penerima</span>
+              <span className="w-44 text-blue-700 font-semibold">Penerima</span>
               <span className="text-gray-800 font-normal">{detail.penerima}</span>
             </div>
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">
+              <span className="w-44 text-blue-700 font-semibold">
                 Sistem Kuliah
               </span>
               <span className="text-gray-800 font-normal">
@@ -252,17 +252,17 @@ export default function DetailMonitoringTarifPage() {
 
             {/* Baris 2: Periode & Gelombang */}
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">Periode</span>
+              <span className="w-44 text-blue-700 font-semibold">Periode</span>
               <span className="text-gray-800 font-normal">{detail.periode}</span>
             </div>
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">Gelombang</span>
+              <span className="w-44 text-blue-700 font-semibold">Gelombang</span>
               <span className="text-gray-800 font-normal">{detail.gelombang}</span>
             </div>
 
             {/* Baris 3: Jalur Pendaftaran & Unit */}
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">
+              <span className="w-44 text-blue-700 font-semibold">
                 Jalur Pendaftaran
               </span>
               <span className="text-gray-800 font-normal">
@@ -270,7 +270,7 @@ export default function DetailMonitoringTarifPage() {
               </span>
             </div>
             <div className="flex border-b border-gray-100 py-2">
-              <span className="w-44 text-label font-semibold">Unit</span>
+              <span className="w-44 text-blue-700 font-semibold">Unit</span>
               <span className="text-gray-800 font-normal">{detail.unit}</span>
             </div>
           </div>
@@ -278,7 +278,7 @@ export default function DetailMonitoringTarifPage() {
 
         {/* Sub-judul: Detail Tarif Jenis Akun */}
         <div className="mb-4">
-          <h2 className="text-base sm:text-lg font-bold text-[#16a34a] border-b-2 border-[#16a34a] pb-1 inline-block w-full">
+          <h2 className="text-base sm:text-lg font-bold text-emerald-600 border-b-2 border-emerald-600 pb-1 inline-block w-full">
             Detail Tarif Jenis Akun
           </h2>
         </div>

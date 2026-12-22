@@ -111,7 +111,7 @@ const MetodePembayaranEdufinTable: React.FC = () => {
         <div className="flex justify-center">
           <button
             type="button"
-            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600 transition-colors cursor-pointer"
+            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500 transition-colors cursor-pointer"
             title="Lihat Detail"
             onClick={() =>
               navigate(

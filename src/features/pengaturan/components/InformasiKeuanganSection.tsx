@@ -1,6 +1,7 @@
 import { useState } from "react";
 import TextField from "../../../components/inputs/TextField";
 import Toggle from "../../../components/inputs/Toggle";
+import { notifySuccess } from "../../../common/helpers/toast";
 
 export interface InformasiKeuanganSettings {
   aktifkanAturanPeriodeMasuk: boolean;
@@ -77,6 +78,7 @@ export default function InformasiKeuanganSection() {
     setTimeout(() => {
       setShowSavedAlert(false);
     }, 3000);
+    notifySuccess("Pengaturan informasi keuangan berhasil disimpan");
   };
 
   return (
@@ -92,12 +94,12 @@ export default function InformasiKeuanganSection() {
       </div>
 
       {showSavedAlert && (
-        <div className="mx-6 mb-3 bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-2.5 rounded text-xs flex justify-between items-center transition-all">
+        <div className="mx-6 mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded text-xs flex justify-between items-center transition-all">
           <span>Pengaturan informasi keuangan berhasil disimpan.</span>
           <button
             type="button"
             onClick={() => setShowSavedAlert(false)}
-            className="text-[#3c763d] hover:text-green-900 font-bold text-base leading-none cursor-pointer"
+            className="text-emerald-800 hover:text-green-900 font-bold text-base leading-none cursor-pointer"
           >
             &times;
           </button>
@@ -155,7 +157,7 @@ export default function InformasiKeuanganSection() {
               Sembunyikan Tombol “Batal Pembayaran”
             </h3>
             <p className="text-xs text-gray-600 leading-relaxed">
-              Dengan membiarkannya aktif, Anda tidak menginzinkan mahasiswa
+              Dengan membiarkannya aktif, Anda tidak mengizinkan mahasiswa
               untuk dapat melakukan pembatalan pembayaran tagihan
             </p>
           </div>
@@ -361,7 +363,7 @@ export default function InformasiKeuanganSection() {
           <button
             type="button"
             onClick={handleSave}
-            className="px-5 py-2.5 bg-[#f0f3f6] hover:bg-[#e4e9ee] text-[#8c9ba5] hover:text-[#5a6a75] rounded-lg text-xs font-medium cursor-pointer transition-colors shadow-xs"
+            className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium cursor-pointer transition-colors shadow-xs"
           >
             Simpan Perubahan
           </button>

@@ -209,7 +209,7 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
                 e.stopPropagation();
                 onStartEdit(item);
               }}
-              className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors shadow-sm"
+              className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded cursor-pointer transition-colors shadow-sm"
               title="Edit"
             >
               <IoPencil size={14} />
@@ -321,7 +321,7 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
               e.stopPropagation();
               handleCancel();
             }}
-            className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors shadow-sm"
+            className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded cursor-pointer transition-colors shadow-sm"
             title="Batal"
           >
             <IoMdRefresh size={15} />
@@ -422,7 +422,7 @@ const TarifFormulirTable: React.FC<TarifFormulirTableProps> = ({
                 e.stopPropagation();
                 onCancelEdit?.();
               }}
-              className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors shadow-sm"
+              className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded cursor-pointer transition-colors shadow-sm"
               title="Batal"
             >
               <IoMdRefresh size={15} />

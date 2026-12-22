@@ -7,6 +7,7 @@ import ListTable, {
 import TextField from "../../../../components/inputs/TextField";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 import InformasiModal from "../../../../components/modal/InformasiModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 
 interface Rekanan {
   id: string;
@@ -226,6 +227,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
       });
       setAddError(false);
       if (onAddClose) onAddClose();
+      notifySuccess("Data rekanan berhasil ditambahkan");
     } else if (confirmAction === "edit" && editingRowId) {
       setRekananData((prev) =>
         prev.map((item) =>
@@ -243,11 +245,13 @@ const RekananTable: React.FC<RekananTableProps> = ({
       setEditingRowId(null);
       setEditFormData({});
       setEditError(false);
+      notifySuccess("Data rekanan berhasil diperbarui");
     } else if (confirmAction === "delete" && itemToDeleteId) {
       setRekananData((prev) =>
         prev.filter((item) => item.id !== itemToDeleteId),
       );
       setItemToDeleteId(null);
+      notifySuccess("Data rekanan berhasil dihapus");
     }
     setConfirmAction(null);
   };
@@ -438,7 +442,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelNew}
               >
@@ -461,7 +465,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelEdit}
               >
@@ -475,7 +479,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
           <div className="flex justify-center space-x-1">
             <button
               type="button"
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer"
               title="Edit"
               onClick={() => handleStartEdit(item)}
             >
@@ -483,7 +487,7 @@ const RekananTable: React.FC<RekananTableProps> = ({
             </button>
             <button
               type="button"
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+              className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer"
               title="Hapus"
               onClick={() => handleDelete(item.id)}
             >

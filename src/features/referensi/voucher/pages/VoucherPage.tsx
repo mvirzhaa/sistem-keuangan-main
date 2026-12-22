@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../../common/routes/routes";
 import InformasiModal from "../../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 
 export default function VoucherPage() {
   document.title = "Voucher - Daftar Voucher";
@@ -70,6 +71,7 @@ export default function VoucherPage() {
 
   // Confirm Batch Delete
   const handleConfirmBatchDelete = () => {
+    const count = selectedVouchers.length;
     const selectedIds = selectedVouchers.map((v) => v.id);
     const remaining = deleteMockVoucher(selectedIds);
     setData(remaining);
@@ -92,6 +94,7 @@ export default function VoucherPage() {
 
     setSelectedVouchers([]);
     setShowBatchDeleteModal(false);
+    notifySuccess(`${count} data voucher berhasil dihapus`);
   };
 
   // Single Row Delete Handler
@@ -100,6 +103,7 @@ export default function VoucherPage() {
     setData(remaining);
     setFilteredData((prev) => prev.filter((v) => v.id !== item.id));
     setSelectedVouchers((prev) => prev.filter((v) => v.id !== item.id));
+    notifySuccess("Data voucher berhasil dihapus");
   };
 
   return (

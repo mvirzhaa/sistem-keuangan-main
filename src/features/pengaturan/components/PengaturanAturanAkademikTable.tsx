@@ -94,7 +94,7 @@ const PengaturanAturanAkademikTable: React.FC<
         render: (item) => (
           <span
             className={`px-2.5 py-1 rounded text-[11px] font-medium text-white inline-block ${
-              item.status === "Aktif" ? "bg-[#00a65a]" : "bg-[#dd4b39]"
+              item.status === "Aktif" ? "bg-green-600" : "bg-red-600"
             }`}
           >
             {item.status}
@@ -110,7 +110,7 @@ const PengaturanAturanAkademikTable: React.FC<
           <div className="flex gap-1.5 justify-center">
             <button
               type="button"
-              className="bg-[#00c0ef] hover:bg-[#00a7d0] text-white p-1.5 rounded transition-colors cursor-pointer"
+              className="bg-cyan-500 hover:bg-cyan-500 text-white p-1.5 rounded transition-colors cursor-pointer"
               title="Lihat"
               onClick={() => onView && onView(item)}
             >
@@ -118,7 +118,7 @@ const PengaturanAturanAkademikTable: React.FC<
             </button>
             <button
               type="button"
-              className="bg-[#dd4b39] hover:bg-[#c9302c] text-white p-1.5 rounded transition-colors cursor-pointer"
+              className="bg-red-600 hover:bg-red-700 text-white p-1.5 rounded transition-colors cursor-pointer"
               title="Hapus"
               onClick={() => onDelete && onDelete(item.id)}
             >

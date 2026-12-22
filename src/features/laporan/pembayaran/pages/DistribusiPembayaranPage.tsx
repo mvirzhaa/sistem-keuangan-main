@@ -280,7 +280,7 @@ export default function DistribusiPembayaranPage() {
           <button
             type="button"
             onClick={handleTampilkan}
-            className="bg-[#274fb8] hover:bg-[#1e3e96] text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
+            className="bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
           >
             <IoEye size={18} />
             <span>Tampilkan</span>
@@ -288,7 +288,7 @@ export default function DistribusiPembayaranPage() {
           <button
             type="button"
             onClick={handleLihatTabBaru}
-            className="bg-[#274fb8] hover:bg-[#1e3e96] text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
+            className="bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
           >
             <IoOpenOutline size={18} />
             <span>Lihat di Tab Baru</span>

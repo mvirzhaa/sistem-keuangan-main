@@ -6,6 +6,7 @@ import ListTable, {
   type Column,
 } from "../../../../components/tables/ListTable";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 import InformasiModal from "../../../../components/modal/InformasiModal";
 import MetodePembayaranSiakadFormRow from "./MetodePembayaranSiakadFormRow";
 
@@ -259,6 +260,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
       setData((prev) => [...prev, newChild]);
       setAddingChildTo(null);
       setAddChannelError(false);
+      notifySuccess("Channel metode pembayaran berhasil ditambahkan");
     } else {
       setData((prev) =>
         prev.map((item) =>
@@ -266,6 +268,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
         ),
       );
       setEditingId(null);
+      notifySuccess("Metode pembayaran berhasil diperbarui");
     }
     setPendingSave(null);
   };
@@ -289,6 +292,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
         ),
       );
       setItemToDelete(null);
+      notifySuccess("Metode pembayaran berhasil dihapus");
     }
     setIsDeleteModalOpen(false);
   };
@@ -405,7 +409,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded cursor-pointer transition-colors"
+                className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelAddChild}
               >
@@ -421,7 +425,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
             <div className="flex justify-center space-x-1">
               <button
                 type="button"
-                className="p-1.5 bg-green-500 text-white rounded hover:bg-green-600 cursor-pointer"
+                className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer"
                 title="Tambah Channel"
                 onClick={() => handleAddChild(item.id)}
               >
@@ -429,7 +433,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer"
                 title="Edit"
                 onClick={() => setEditingId(item.id)}
               >
@@ -437,7 +441,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+                className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer"
                 title="Hapus"
                 onClick={() => handleDeleteClick(item)}
               >
@@ -452,7 +456,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
           <div className="flex justify-center space-x-1">
             <button
               type="button"
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer"
               title="Edit"
               onClick={() => setEditingId(item.id)}
             >
@@ -460,7 +464,7 @@ const MetodePembayaranSiakadTable: React.FC = () => {
             </button>
             <button
               type="button"
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+              className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer"
               title="Hapus"
               onClick={() => handleDeleteClick(item)}
             >

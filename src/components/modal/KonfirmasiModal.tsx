@@ -33,9 +33,9 @@ const KonfirmasiModal: React.FC<KonfirmasiModalProps> = ({
       className="p-6 sm:p-7 rounded-2xl"
     >
       {/* Ikon Kuning Halo Info */}
-      <div className="w-10 h-10 rounded-full bg-[#fef3c7] flex items-center justify-center mb-4">
-        <div className="w-7 h-7 rounded-full bg-[#f59e0b] flex items-center justify-center text-white shadow-xs">
-          <span className="text-white font-serif font-bold text-sm leading-none italic">
+      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+        <div className="w-7 h-7 rounded-full bg-amber-500 flex items-center justify-center text-white shadow-xs">
+          <span className="text-white font-bold text-sm leading-none">
             i
           </span>
         </div>
@@ -67,8 +67,8 @@ const KonfirmasiModal: React.FC<KonfirmasiModalProps> = ({
           disabled={loading}
           className={`flex-1 py-2.5 px-5 ${
             confirmVariant === "danger"
-              ? "bg-[#F4543C] hover:bg-[#d9432d] active:bg-[#be3521]"
-              : "bg-[#255799] hover:bg-[#1c457c] active:bg-[#163663]"
+              ? "bg-red-600 hover:bg-red-700 active:bg-red-800"
+              : "bg-blue-700 hover:bg-blue-800 active:bg-blue-900"
           } text-white font-medium rounded-lg text-sm transition-colors cursor-pointer text-center shadow-sm disabled:opacity-50`}
         >
           {loading ? "Memproses..." : confirmText}

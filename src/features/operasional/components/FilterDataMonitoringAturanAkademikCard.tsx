@@ -131,7 +131,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Baris 1: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Unit Kerja
           </label>
           <SearchableDropdown
@@ -145,7 +145,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
 
         {/* Baris 1: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Aturan Akademik
           </label>
           <SearchableDropdown
@@ -159,7 +159,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
 
         {/* Baris 2: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Periode Akademik
           </label>
           <SearchableDropdown
@@ -173,7 +173,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
 
         {/* Baris 2: Kolom Kanan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Angkatan
           </label>
           <SearchableDropdown
@@ -187,7 +187,7 @@ const FilterDataMonitoringAturanAkademikCard: React.FC<
 
         {/* Baris 3: Kolom Kiri */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Status Semester
           </label>
           <SearchableDropdown

@@ -111,7 +111,7 @@ const EditKelompokUktModal: React.FC<EditKelompokUktModalProps> = ({
         <div className="space-y-5 mb-8 mt-2">
           {/* Baris 1: Kelompok UKT */}
           <div className="flex flex-col sm:flex-row sm:items-center">
-            <label className="w-40 font-bold text-label text-sm mb-1 sm:mb-0">
+            <label className="w-40 font-bold text-blue-700 text-xs mb-1 sm:mb-0">
               Kelompok UKT
             </label>
             <div className="flex-1 relative" ref={dropdownRef}>
@@ -160,7 +160,7 @@ const EditKelompokUktModal: React.FC<EditKelompokUktModalProps> = ({
 
           {/* Baris 2: Valid? */}
           <div className="flex items-center">
-            <label className="w-40 font-bold text-label text-sm">
+            <label className="w-40 font-bold text-blue-700 text-xs">
               Valid?
             </label>
             <div className="flex items-center">
@@ -179,7 +179,7 @@ const EditKelompokUktModal: React.FC<EditKelompokUktModalProps> = ({
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            className="bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white px-5 py-2 rounded-md font-semibold text-sm flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            className="bg-green-600 hover:bg-green-700 active:bg-green-800 text-white px-5 py-2 rounded-md font-semibold text-sm flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
           >
             <IoMdSave size={18} />
             <span>Simpan</span>

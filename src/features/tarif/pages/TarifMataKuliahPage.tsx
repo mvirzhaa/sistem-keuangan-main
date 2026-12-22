@@ -21,7 +21,7 @@ const defaultFilters: FilterValues = {
 };
 
 export default function TarifMataKuliahPage() {
-  document.title = "Tarif -  Mata Kuliah";
+  document.title = "Tarif - Mata Kuliah";
 
   const [filterForm, setFilterForm] = useState<FilterValues>(defaultFilters);
   const [appliedFilters, setAppliedFilters] = useState<FilterValues>(defaultFilters);

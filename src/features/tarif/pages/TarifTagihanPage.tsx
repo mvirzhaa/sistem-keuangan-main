@@ -24,6 +24,7 @@ import SalinDataTarifTagihanModal, {
   type SalinDataPayload,
 } from "../components/SalinDataTarifTagihanModal";
 import ImportTarifModal from "../components/ImportTarifModal";
+import { notifySuccess } from "../../../common/helpers/toast";
 
 const defaultFilters: FilterValues = {
   periodeMasuk: "-- Semua Periode Masuk --",
@@ -110,11 +111,14 @@ export default function TarifTagihanPage() {
   const handleConfirmDelete = () => {
     if (itemToDelete?.id) {
       tarifTagihanService.delete(itemToDelete.id);
+      notifySuccess("Tarif tagihan berhasil dihapus");
     } else if (selectedItems.length > 0) {
+      const count = selectedItems.length;
       selectedItems.forEach((item) => {
         tarifTagihanService.delete(item.id);
       });
       setSelectedItems([]);
+      notifySuccess(`${count} tarif tagihan berhasil dihapus`);
     }
     setDataList(tarifTagihanService.getAll());
     setIsDeleteModalOpen(false);
@@ -124,11 +128,13 @@ export default function TarifTagihanPage() {
   const handleSalinData = (payload: SalinDataPayload) => {
     console.log("Salin Data payload:", payload);
     setDataList(tarifTagihanService.getAll());
+    notifySuccess("Data tarif tagihan berhasil disalin");
   };
 
   const handleImportTarif = (file: File) => {
     console.log("Importing file:", file.name);
     setDataList(tarifTagihanService.getAll());
+    notifySuccess(`File "${file.name}" berhasil diimpor`);
   };
 
   const filteredData = useMemo(() => {

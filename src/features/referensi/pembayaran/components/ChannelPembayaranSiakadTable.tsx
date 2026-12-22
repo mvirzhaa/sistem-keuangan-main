@@ -76,12 +76,12 @@ const ChannelPembayaranSiakadTable: React.FC<
       render: (item) => (
         <div className="flex justify-center items-center">
           {item.aktif ? (
-            <span className="text-green-600 font-bold text-lg leading-none">
+            <span className="text-emerald-600 font-bold text-lg leading-none">
               ✓
             </span>
           ) : (
             <span className="text-red-600 font-bold text-lg leading-none">
-              X
+              ✕
             </span>
           )}
         </div>
@@ -96,7 +96,7 @@ const ChannelPembayaranSiakadTable: React.FC<
           <button
             type="button"
             onClick={() => setEditing(item.id)}
-            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
             title="Edit"
           >
             <IoPencil size={16} />
@@ -104,7 +104,7 @@ const ChannelPembayaranSiakadTable: React.FC<
           <button
             type="button"
             onClick={() => onDeleteItem?.(item)}
-            className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+            className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer transition-colors"
             title="Hapus"
           >
             <IoTrash size={16} />

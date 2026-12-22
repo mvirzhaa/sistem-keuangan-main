@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { IoMdClose, IoMdCloudUpload } from "react-icons/io";
 import { FaInfoCircle } from "react-icons/fa";
 import BaseModal from "../../../components/modal/BaseModal";
+import { notifyWarning } from "../../../common/helpers/toast";
 
 interface UnggahExcelUktModalProps {
   isOpen: boolean;
@@ -22,7 +23,7 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
 
   const handleUploadClick = () => {
     if (!uploadedFileName) {
-      alert("Silahkan pilih file Excel terlebih dahulu.");
+      notifyWarning("Silakan pilih file Excel terlebih dahulu");
       return;
     }
     if (onUpload) {
@@ -54,7 +55,7 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-[#20407c] hover:text-blue-900 text-2xl p-0.5 cursor-pointer transition-colors"
+            className="text-navy hover:text-blue-900 text-2xl p-0.5 cursor-pointer transition-colors"
             aria-label="Tutup modal"
           >
             <IoMdClose size={24} />
@@ -62,7 +63,7 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
         </div>
 
         {/* Kotak Rekomendasi (Kuning) */}
-        <div className="border-l-4 border-[#edd588] bg-[#fffdf5] p-4 px-5 mb-4 text-[13px] leading-relaxed text-gray-600 space-y-2 rounded-r-xs">
+        <div className="border-l-4 border-amber-300 bg-amber-50 p-4 px-5 mb-4 text-[13px] leading-relaxed text-gray-600 space-y-2 rounded-r-xs">
           <p>
             <span className="font-bold text-gray-800 mr-1.5 inline-flex items-center">
               <FaInfoCircle className="mr-1.5 text-gray-700 shrink-0 text-sm" />
@@ -81,26 +82,26 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
         </div>
 
         {/* Kotak Template Download (Biru Muda) */}
-        <div className="border-l-4 border-[#9ec5f3] bg-[#f1f7fe] p-4 px-5 mb-6 text-[13px] leading-relaxed text-gray-600 rounded-r-xs">
+        <div className="border-l-4 border-blue-300 bg-blue-50 p-4 px-5 mb-6 text-[13px] leading-relaxed text-gray-600 rounded-r-xs">
           Pastikan susunan data file excel yang akan diunggah sesuai dengan
-          template yang terbaru atau yang telah disediakan. Silahkan{" "}
+          template yang terbaru atau yang telah disediakan. Silakan{" "}
           <a
             href={templateUrl}
             download={templateFileName}
-            className="text-[#1a56db] font-bold underline hover:text-blue-900 cursor-pointer"
+            className="text-blue-700 font-bold underline hover:text-blue-900 cursor-pointer"
           >
-            download template disini!
+            download template di sini!
           </a>
         </div>
 
         {/* Form Input File */}
         <div className="flex flex-col sm:flex-row sm:items-center mb-6">
-          <label className="w-28 text-sm font-bold text-label mb-1 sm:mb-0 shrink-0">
+          <label className="w-28 text-xs font-bold text-blue-700 mb-1 sm:mb-0 shrink-0">
             File Excel
           </label>
           <div className="flex-1">
             <div className="border border-gray-300 rounded px-2.5 py-1.5 flex items-center bg-white">
-              <label className="bg-[#efefef] hover:bg-gray-200 text-gray-800 border border-gray-300 text-xs px-2.5 py-1 rounded cursor-pointer shrink-0 transition-colors">
+              <label className="bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-300 text-xs px-2.5 py-1 rounded cursor-pointer shrink-0 transition-colors">
                 Choose File
                 <input
                   type="file"
@@ -113,7 +114,7 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
                 {uploadedFileName || "No file chosen"}
               </span>
             </div>
-            <p className="text-[11px] text-[#2b76b9] font-medium mt-1">
+            <p className="text-[11px] text-blue-700 font-medium mt-1">
               xls, xlsx (maxsize: 2.097152 MB)
             </p>
           </div>
@@ -124,7 +125,7 @@ const UnggahExcelUktModal: React.FC<UnggahExcelUktModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-[#f05545] hover:bg-[#dc4232] text-white text-sm font-medium rounded flex items-center space-x-1.5 transition-colors cursor-pointer shadow-xs"
+            className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded flex items-center space-x-1.5 transition-colors cursor-pointer shadow-xs"
           >
             <IoMdClose size={16} />
             <span>Batal</span>

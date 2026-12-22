@@ -98,14 +98,14 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
       {/* Kolom Kiri */}
       <div>
         <div className="mb-4 flex items-center">
-          <label className="w-32 text-label">Kode Tagihan</label>
+          <label className="w-32 text-blue-700">Kode Tagihan</label>
           <div className="flex-grow">
             <span className="text-gray-600">{formData.kodeTagihan}</span>
           </div>
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-32 text-label">
+          <label className="w-32 text-blue-700">
             Penerima<span className="text-red-500">*</span>
           </label>
           <div className="flex-grow">
@@ -114,7 +114,7 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-32 text-label">
+          <label className="w-32 text-blue-700">
             Mahasiswa<span className="text-red-500">*</span>
           </label>
           <div className="flex-grow">
@@ -123,14 +123,14 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-32 text-label">Tgl. Tagihan</label>
+          <label className="w-32 text-blue-700">Tgl. Tagihan</label>
           <div className="flex-grow">
             <DatePicker />
           </div>
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-32 text-label">
+          <label className="w-32 text-blue-700">
             Periode<span className="text-red-500">*</span>
           </label>
           <div className="flex-grow">
@@ -139,21 +139,21 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-32 text-label">Bulan</label>
+          <label className="w-32 text-blue-700">Bulan</label>
           <div className="flex-grow">
             <Dropdown options={bulanOptions} defaultValue={formData.bulan} onChange={(value) => handleChange("bulan", value)} className="w-full" />
           </div>
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-32 text-label">Tahun</label>
+          <label className="w-32 text-blue-700">Tahun</label>
           <div className="flex-grow">
             <Dropdown options={tahunOptions} defaultValue={formData.tahun} onChange={(value) => handleChange("tahun", value)} className="w-full" />
           </div>
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-32 text-label">
+          <label className="w-32 text-blue-700">
             Jenis Tagihan<span className="text-red-500">*</span>
           </label>
           <div className="flex-grow">
@@ -165,7 +165,7 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
       {/* Kolom Kanan */}
       <div>
         <div className="mb-4 flex items-center">
-          <label className="w-40 text-label">
+          <label className="w-40 text-blue-700">
             Cicilan Ke-<span className="text-red-500">*</span>
           </label>
           <div className="flex-grow">
@@ -174,14 +174,14 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-40 text-label">Tgl. Jatuh Tempo</label>
+          <label className="w-40 text-blue-700">Tgl. Jatuh Tempo</label>
           <div className="flex-grow">
             <DatePicker />
           </div>
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-40 text-label">
+          <label className="w-40 text-blue-700">
             Nominal<span className="text-red-500">*</span>
           </label>
           <div className="flex-grow">
@@ -190,7 +190,7 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-40 text-label">
+          <label className="w-40 text-blue-700">
             Denda<span className="text-red-500">*</span>
           </label>
           <div className="flex-grow">
@@ -199,7 +199,7 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-40 text-label">
+          <label className="w-40 text-blue-700">
             Potongan Langsung<span className="text-red-500">*</span>
           </label>
           <div className="flex-grow">
@@ -208,14 +208,14 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
         </div>
 
         <div className="mb-4 flex items-start">
-          <label className="w-40 text-label">Keterangan</label>
+          <label className="w-40 text-blue-700">Keterangan</label>
           <div className="flex-grow">
             <textarea value={formData.keterangan} onChange={(e) => handleChange("keterangan", e.target.value)} className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500" rows={2}></textarea>
           </div>
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-40 text-label">Lunas?</label>
+          <label className="w-40 text-blue-700">Lunas?</label>
           <div className="flex-grow flex items-center">
             {/* <input type="checkbox" checked={formData.lunas} onChange={(e) => handleChange("lunas", e.target.checked)} className="h-4 w-4 text-blue-600" /> */}
             {!formData.lunas && <span className="text-red-500 text-xl ml-2">✕</span>}
@@ -223,7 +223,7 @@ const DetailTagihanForm: React.FC<DetailTagihanFormProps> = ({ initialData = {},
         </div>
 
         <div className="mb-4 flex items-center">
-          <label className="w-40 text-label">Tanggal Akhir Dispensasi</label>
+          <label className="w-40 text-blue-700">Tanggal Akhir Dispensasi</label>
           <div className="flex-grow">
             <DatePicker />
           </div>

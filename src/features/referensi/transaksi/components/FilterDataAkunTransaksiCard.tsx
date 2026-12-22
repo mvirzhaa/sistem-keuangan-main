@@ -84,7 +84,7 @@ const FilterDataAkunTransaksiCard: React.FC<FilterDataAkunTransaksiProps> = ({
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 flex-1">
           {/* Kelompok Filter */}
           <div className="flex items-center flex-1 min-w-[240px]">
-            <label className="text-label text-sm font-semibold mr-4 w-24 shrink-0">
+            <label className="text-blue-700 text-xs font-semibold mr-4 w-24 shrink-0">
               Kelompok
             </label>
             <Dropdown
@@ -98,7 +98,7 @@ const FilterDataAkunTransaksiCard: React.FC<FilterDataAkunTransaksiProps> = ({
 
           {/* Frekuensi Filter */}
           <div className="flex items-center flex-1 min-w-[240px]">
-            <label className="text-label text-sm font-semibold mr-4 w-24 shrink-0">
+            <label className="text-blue-700 text-xs font-semibold mr-4 w-24 shrink-0">
               Frekuensi
             </label>
             <Dropdown

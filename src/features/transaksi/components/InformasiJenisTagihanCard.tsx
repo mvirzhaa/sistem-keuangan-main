@@ -17,7 +17,7 @@ const InformasiJenisTagihanCard: React.FC<InformasiJenisTagihanCardProps> = ({
 }) => {
   return (
     <div
-      className={`bg-amber-50/70 border-l-[#f39c12] border-l-4 p-5 rounded-md ${className}`}
+      className={`bg-amber-50/70 border-l-amber-600 border-l-4 p-5 rounded-md ${className}`}
     >
       <h2 className="text-base font-bold text-gray-800 mb-3">Jenis Tagihan</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-1.5">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import BaseModal from "./BaseModal";
 import { IoCheckmark, IoClose, IoCalendarOutline } from "react-icons/io5";
+import { notifyWarning } from "../../common/helpers/toast";
 
 export interface SetTanggalModalProps {
   isOpen: boolean;
@@ -64,7 +65,7 @@ const SetTanggalModal: React.FC<SetTanggalModalProps> = ({
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!selectedDate) {
-      alert("Silakan pilih tanggal terlebih dahulu.");
+      notifyWarning("Silakan pilih tanggal terlebih dahulu");
       return;
     }
     onSubmit(displayValue || selectedDate, selectedDate);
@@ -88,7 +89,7 @@ const SetTanggalModal: React.FC<SetTanggalModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="text-[#2b3a67] hover:text-[#182346] p-1 transition-colors cursor-pointer"
+          className="text-navy hover:text-blue-950 p-1 transition-colors cursor-pointer"
           aria-label="Tutup modal"
         >
           <IoClose size={24} />
@@ -98,7 +99,7 @@ const SetTanggalModal: React.FC<SetTanggalModalProps> = ({
       <form onSubmit={handleSubmit}>
         {/* Form Body: Label di kiri, Input di kanan */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
-          <label className="text-[15px] font-semibold text-label sm:w-44 shrink-0">
+          <label className="text-[15px] font-semibold text-blue-700 sm:w-44 shrink-0">
             {label}
           </label>
 
@@ -107,7 +108,7 @@ const SetTanggalModal: React.FC<SetTanggalModalProps> = ({
             className="flex-1 h-10 flex items-stretch border border-gray-300 rounded bg-white overflow-hidden cursor-pointer hover:border-gray-400 transition-colors relative"
           >
             {/* Kotak Prefix Ikon Kalender */}
-            <div className="bg-[#f8f9fa] border-r border-gray-300 px-3 flex items-center justify-center text-gray-500 shrink-0">
+            <div className="bg-gray-50 border-r border-gray-300 px-3 flex items-center justify-center text-gray-500 shrink-0">
               <IoCalendarOutline size={18} />
             </div>
 
@@ -137,7 +138,7 @@ const SetTanggalModal: React.FC<SetTanggalModalProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2.5 bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white font-medium rounded-lg text-sm flex items-center space-x-1.5 transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+            className="px-5 py-2.5 bg-green-600 hover:bg-green-700 active:bg-green-800 text-white font-medium rounded-lg text-sm flex items-center space-x-1.5 transition-colors cursor-pointer shadow-sm disabled:opacity-50"
           >
             <IoCheckmark size={18} className="font-bold stroke-2" />
             <span>{finalButtonText}</span>

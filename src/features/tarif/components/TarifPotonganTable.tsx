@@ -265,7 +265,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
                 e.stopPropagation();
                 handleBeginEdit(item);
               }}
-              className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded shadow-xs transition-colors cursor-pointer"
+              className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded shadow-xs transition-colors cursor-pointer"
               title="Edit"
             >
               <IoPencil className="text-sm" />
@@ -278,7 +278,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
                 e.stopPropagation();
                 onDelete(item);
               }}
-              className="p-1.5 bg-red-500 hover:bg-red-600 text-white rounded shadow-xs transition-colors cursor-pointer"
+              className="p-1.5 bg-red-600 hover:bg-red-700 text-white rounded shadow-xs transition-colors cursor-pointer"
               title="Hapus"
             >
               <IoTrash className="text-sm" />
@@ -324,7 +324,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
                 className="w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50 flex justify-between items-center cursor-pointer"
               >
                 <span className="font-medium text-gray-800">{m.nama}</span>
-                <span className="font-mono text-gray-500">{m.nim}</span>
+                <span className="text-gray-500">{m.nim}</span>
               </button>
             ))}
           </div>
@@ -382,7 +382,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
           <button
             type="button"
             onClick={handleCancelAddClick}
-            className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded shadow-xs transition-colors cursor-pointer"
+            className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded shadow-xs transition-colors cursor-pointer"
             title="Batal"
           >
             <IoMdRefresh className="text-sm" />
@@ -478,7 +478,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
             <button
               type="button"
               onClick={() => onCancelEdit?.()}
-              className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded shadow-xs transition-colors cursor-pointer"
+              className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded shadow-xs transition-colors cursor-pointer"
               title="Batal"
             >
               <IoMdRefresh className="text-sm" />
@@ -503,7 +503,7 @@ const TarifPotonganTable: React.FC<TarifPotonganTableProps> = ({
         topRow={topRow}
         customRow={customRow}
         headerClassName="text-xs"
-        className="text-[13px]"
+        className="text-xs"
       />
     </div>
   );

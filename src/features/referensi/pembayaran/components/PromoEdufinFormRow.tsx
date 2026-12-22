@@ -260,7 +260,7 @@ const PromoEdufinFormRow: React.FC<PromoEdufinFormRowProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors cursor-pointer shadow-xs"
+            className="p-1.5 bg-amber-500 hover:bg-amber-500 text-white rounded transition-colors cursor-pointer shadow-xs"
             title="Batal"
           >
             <IoMdRefresh size={15} />

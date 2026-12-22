@@ -89,7 +89,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
         {/* Baris 1 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Periode Tagihan</label>
+          <label className="w-32 font-semibold text-blue-700">Periode Tagihan</label>
           <SearchableDropdown
             options={periodeTagihanOptions}
             defaultValue={filters.periodeTagihan}
@@ -99,7 +99,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Periode Masuk</label>
+          <label className="w-32 font-semibold text-blue-700">Periode Masuk</label>
           <SearchableDropdown
             options={periodeOptions}
             defaultValue={filters.periodeMasuk}
@@ -112,7 +112,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
 
         {/* Baris 2 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Unit</label>
+          <label className="w-32 font-semibold text-blue-700">Unit</label>
           <SearchableDropdown
             options={unitOptions}
             defaultValue={filters.unit}
@@ -122,7 +122,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">
+          <label className="w-32 font-semibold text-blue-700">
             Jalur Pendaftaran
           </label>
           <SearchableDropdown
@@ -137,7 +137,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
 
         {/* Baris 3 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Sistem Kuliah</label>
+          <label className="w-32 font-semibold text-blue-700">Sistem Kuliah</label>
           <SearchableDropdown
             options={sistemKuliahOptions}
             defaultValue={filters.sistemKuliah}
@@ -147,7 +147,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Gelombang</label>
+          <label className="w-32 font-semibold text-blue-700">Gelombang</label>
           <SearchableDropdown
             options={gelombangOptions}
             defaultValue={filters.gelombang}
@@ -160,7 +160,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
 
         {/* Baris 4 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Jenis Akun</label>
+          <label className="w-32 font-semibold text-blue-700">Jenis Akun</label>
           <SearchableDropdown
             options={jenisAkunOptions}
             defaultValue={filters.jenisAkun}
@@ -170,7 +170,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Frekuensi</label>
+          <label className="w-32 font-semibold text-blue-700">Frekuensi</label>
           <SearchableDropdown
             options={frekuensiOptions}
             defaultValue={filters.frekuensi}
@@ -183,7 +183,7 @@ const FilterDataMonitoringTagihanCard: React.FC<FilterDataMonitoringTagihanProps
 
         {/* Baris 5 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Kelompok</label>
+          <label className="w-32 font-semibold text-blue-700">Kelompok</label>
           <SearchableDropdown
             options={kelompokOptions}
             defaultValue={filters.kelompok}

@@ -1,5 +1,6 @@
 import { useRoutes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Toaster } from "sonner";
 import Navbar from "./components/navigation/Navbar";
 import Breadcrumb from "./components/breadcrumb/Breadcrumb";
 import { routeConfig } from "./common/routes/routeConfig";
@@ -37,12 +38,33 @@ function App() {
     );
   });
 
+  const toaster = (
+    <Toaster
+      position="top-right"
+      richColors
+      closeButton
+      duration={3500}
+      className="print:hidden"
+      toastOptions={{
+        style: {
+          fontFamily: '"Poppins", system-ui, -apple-system, sans-serif',
+        },
+      }}
+    />
+  );
+
   if (isNoLayoutPage || !isValidRoute) {
-    return <div>{routes}</div>;
+    return (
+      <div>
+        {toaster}
+        {routes}
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col min-h-screen items-center w-full print:min-h-0 print:block">
+      {toaster}
       <div className="print:hidden w-full">
         <Navbar />
       </div>

@@ -98,7 +98,7 @@ const FilterDataTarifFormulirCard: React.FC<FilterDataTarifFormulirProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
         {/* Periode */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Periode
           </label>
           <Dropdown
@@ -111,7 +111,7 @@ const FilterDataTarifFormulirCard: React.FC<FilterDataTarifFormulirProps> = ({
 
         {/* Gelombang */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Gelombang
           </label>
           <Dropdown
@@ -124,7 +124,7 @@ const FilterDataTarifFormulirCard: React.FC<FilterDataTarifFormulirProps> = ({
 
         {/* Jalur */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Jalur
           </label>
           <Dropdown
@@ -137,7 +137,7 @@ const FilterDataTarifFormulirCard: React.FC<FilterDataTarifFormulirProps> = ({
 
         {/* Sistem Kuliah */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Sistem Kuliah
           </label>
           <Dropdown

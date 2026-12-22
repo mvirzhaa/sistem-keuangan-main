@@ -21,6 +21,7 @@ import SalinDataTarifUktModal, {
   type SalinDataTarifUktPayload,
 } from "../components/SalinDataTarifUktModal";
 import ImportTarifModal from "../components/ImportTarifModal";
+import { notifySuccess } from "../../../common/helpers/toast";
 
 const defaultFilters: FilterValues = {
   periodeMasuk: "-- Semua Periode Masuk --",
@@ -92,13 +93,16 @@ export default function TarifUktPage() {
       setSelectedItems((prev) => prev.filter((item) => item.id !== itemToDelete.id));
       setItemToDelete(null);
       setIsConfirmDeleteOpen(false);
+      notifySuccess("Tarif UKT berhasil dihapus");
       return;
     }
+    const count = selectedItems.length;
     const idsToDelete = selectedItems.map((item) => item.id);
     const updated = deleteMockTarifUkt(idsToDelete);
     setDataList(updated);
     setSelectedItems([]);
     setIsConfirmDeleteOpen(false);
+    notifySuccess(`${count} tarif UKT berhasil dihapus`);
   };
 
   const filteredData = useMemo(() => {
@@ -318,6 +322,7 @@ export default function TarifUktPage() {
         onSalin={(payload) => {
           console.log("Salin data UKT:", payload);
           setIsSalinModalOpen(false);
+          notifySuccess("Data tarif UKT berhasil disalin");
         }}
       />
 
@@ -331,6 +336,7 @@ export default function TarifUktPage() {
         onImport={(file) => {
           console.log("Import file UKT:", file.name);
           setIsImportModalOpen(false);
+          notifySuccess(`File "${file.name}" berhasil diimpor`);
         }}
       />
     </>

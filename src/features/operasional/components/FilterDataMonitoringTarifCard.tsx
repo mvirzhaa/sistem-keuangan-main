@@ -82,7 +82,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
         {/* Baris 1 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Penerima</label>
+          <label className="w-32 font-semibold text-blue-700">Penerima</label>
           <SearchableDropdown
             options={penerimaOptions}
             defaultValue={filters.penerima}
@@ -92,7 +92,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Periode Masuk</label>
+          <label className="w-32 font-semibold text-blue-700">Periode Masuk</label>
           <SearchableDropdown
             options={periodeOptions}
             defaultValue={filters.periodeMasuk}
@@ -105,7 +105,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
 
         {/* Baris 2 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Unit</label>
+          <label className="w-32 font-semibold text-blue-700">Unit</label>
           <SearchableDropdown
             options={unitOptions}
             defaultValue={filters.unit}
@@ -115,7 +115,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Status</label>
+          <label className="w-32 font-semibold text-blue-700">Status</label>
           <SearchableDropdown
             options={statusOptions}
             defaultValue={filters.status}
@@ -128,7 +128,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
 
         {/* Baris 3 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Jenis Akun</label>
+          <label className="w-32 font-semibold text-blue-700">Jenis Akun</label>
           <SearchableDropdown
             options={jenisAkunOptions}
             defaultValue={filters.jenisAkun}
@@ -138,7 +138,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Frekuensi</label>
+          <label className="w-32 font-semibold text-blue-700">Frekuensi</label>
           <SearchableDropdown
             options={frekuensiOptions}
             defaultValue={filters.frekuensi}
@@ -151,7 +151,7 @@ const FilterDataMonitoringTarifCard: React.FC<FilterDataMonitoringTarifProps> = 
 
         {/* Baris 4 */}
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label">Kelompok</label>
+          <label className="w-32 font-semibold text-blue-700">Kelompok</label>
           <SearchableDropdown
             options={kelompokOptions}
             defaultValue={filters.kelompok}

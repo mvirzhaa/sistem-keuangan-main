@@ -79,7 +79,7 @@ export default function NavbarHelpMenu() {
                 }}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 transition-colors group cursor-pointer"
               >
-                <div className="w-9 h-9 rounded-lg bg-[#f39c12] flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center shrink-0 shadow-xs">
                   <IoCalendarOutline className="text-white text-lg" />
                 </div>
                 <span className="text-sm text-gray-700 group-hover:text-gray-900">
@@ -98,7 +98,7 @@ export default function NavbarHelpMenu() {
                 }}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 transition-colors group cursor-pointer"
               >
-                <div className="w-9 h-9 rounded-lg bg-[#00b4d8] flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-9 h-9 rounded-lg bg-cyan-500 flex items-center justify-center shrink-0 shadow-xs">
                   <IoHelpCircleOutline className="text-white text-xl" />
                 </div>
                 <span className="text-sm text-gray-700 group-hover:text-gray-900">

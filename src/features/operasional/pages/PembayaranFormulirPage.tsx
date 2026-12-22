@@ -11,6 +11,7 @@ import TagihanFormulirTable, {
   type FormulirPaymentData,
 } from "../components/TagihanFormulirTable";
 import { operasionalApi } from "../services/operasional.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 // Tipe data untuk pendaftar
 export interface Pendaftar extends PendaftarData {
@@ -144,11 +145,12 @@ export default function PembayaranFormulirPage() {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(nominalTotal);
-      setPaymentSuccess(
-        `Pembayaran ${selectedItems.length} tagihan formulir untuk ${inquiredPendaftar.nama} (${inquiredPendaftar.idPendaftar}) sebesar Rp ${formattedTotal} berhasil diproses.`,
-      );
+      const successMsg = `Pembayaran ${selectedItems.length} tagihan formulir untuk ${inquiredPendaftar.nama} (${inquiredPendaftar.idPendaftar}) sebesar Rp ${formattedTotal} berhasil diproses.`;
+      setPaymentSuccess(successMsg);
+      notifySuccess("Pembayaran formulir berhasil diproses", successMsg);
     } catch (err) {
       console.error("Gagal memproses pembayaran tagihan formulir:", err);
+      notifyError("Gagal memproses pembayaran tagihan formulir");
     } finally {
       setSubmittingPayment(false);
     }

@@ -328,7 +328,7 @@ function ListTable<T>({
       {/* Pagination */}
       {showFooter && !loading && (
         <div className="flex flex-col sm:flex-row justify-between items-center mt-4 border-t border-gray-200 pt-3 text-xs">
-          <div className="text-gray-700 mb-2 sm:mb-0 bg-[#f8f9fa] border border-gray-200 px-3 py-1.5 rounded">
+          <div className="text-gray-700 mb-2 sm:mb-0 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded">
             Hal {data.length === 0 ? 0 : currentPage}/{totalPages || 0} ({data.length} data, 0.0000 detik)
           </div>
 
@@ -357,8 +357,8 @@ function ListTable<T>({
                 disabled={currentPage <= 1 || data.length === 0}
                 className={`w-8 h-8 flex items-center justify-center border-r border-gray-300 transition-colors ${
                   currentPage <= 1 || data.length === 0
-                    ? "bg-[#f8f9fa] text-gray-400 cursor-not-allowed"
-                    : "bg-[#f8f9fa] hover:bg-gray-200 text-gray-600 cursor-pointer"
+                    ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                    : "bg-gray-50 hover:bg-gray-200 text-gray-600 cursor-pointer"
                 }`}
                 title="Halaman Pertama"
               >
@@ -371,8 +371,8 @@ function ListTable<T>({
                 disabled={currentPage <= 1 || data.length === 0}
                 className={`w-8 h-8 flex items-center justify-center border-r border-gray-300 transition-colors ${
                   currentPage <= 1 || data.length === 0
-                    ? "bg-[#f8f9fa] text-gray-400 cursor-not-allowed"
-                    : "bg-[#f8f9fa] hover:bg-gray-200 text-gray-600 cursor-pointer"
+                    ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                    : "bg-gray-50 hover:bg-gray-200 text-gray-600 cursor-pointer"
                 }`}
                 title="Halaman Sebelumnya"
               >
@@ -387,8 +387,8 @@ function ListTable<T>({
                     onClick={() => setCurrentPage(pageNum)}
                     className={`min-w-[32px] h-8 px-2 flex items-center justify-center border-r border-gray-300 font-semibold transition-colors ${
                       pageNum === currentPage
-                        ? "bg-[#0d6efd] text-white cursor-default"
-                        : "bg-[#f8f9fa] hover:bg-gray-200 text-gray-700 cursor-pointer"
+                        ? "bg-blue-700 text-white cursor-default"
+                        : "bg-gray-50 hover:bg-gray-200 text-gray-700 cursor-pointer"
                     }`}
                   >
                     {pageNum}
@@ -404,8 +404,8 @@ function ListTable<T>({
                 disabled={currentPage >= totalPages || data.length === 0}
                 className={`w-8 h-8 flex items-center justify-center border-r border-gray-300 transition-colors ${
                   currentPage >= totalPages || data.length === 0
-                    ? "bg-[#f8f9fa] text-gray-400 cursor-not-allowed"
-                    : "bg-[#f8f9fa] hover:bg-gray-200 text-gray-600 cursor-pointer"
+                    ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                    : "bg-gray-50 hover:bg-gray-200 text-gray-600 cursor-pointer"
                 }`}
                 title="Halaman Berikutnya"
               >
@@ -418,8 +418,8 @@ function ListTable<T>({
                 disabled={currentPage >= totalPages || data.length === 0}
                 className={`w-8 h-8 flex items-center justify-center transition-colors ${
                   currentPage >= totalPages || data.length === 0
-                    ? "bg-[#f8f9fa] text-gray-400 cursor-not-allowed"
-                    : "bg-[#f8f9fa] hover:bg-gray-200 text-gray-600 cursor-pointer"
+                    ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                    : "bg-gray-50 hover:bg-gray-200 text-gray-600 cursor-pointer"
                 }`}
                 title="Halaman Terakhir"
               >

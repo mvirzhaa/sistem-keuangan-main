@@ -6,6 +6,7 @@ import {
   IoInformationCircleOutline,
 } from "react-icons/io5";
 import Toggle from "../../../components/inputs/Toggle";
+import { notifySuccess } from "../../../common/helpers/toast";
 
 interface EduFinSettings {
   active: boolean;
@@ -213,12 +214,14 @@ export default function SistemPembayaranSection() {
     inMemoryEdufinSettings = { ...edufin };
     setEdufinSavedAlert(true);
     setTimeout(() => setEdufinSavedAlert(false), 3000);
+    notifySuccess("Pengaturan EduFin berhasil disimpan");
   };
 
   const handleSaveSimponi = () => {
     inMemorySimponiSettings = { ...simponi };
     setSimponiSavedAlert(true);
     setTimeout(() => setSimponiSavedAlert(false), 3000);
+    notifySuccess("Pengaturan SIMPONI berhasil disimpan");
   };
 
   return (
@@ -238,12 +241,12 @@ export default function SistemPembayaranSection() {
       </div>
 
       {/* Info notice with cyan circular lightning bulb icon */}
-      <div className="mx-6 my-5 p-3.5 bg-[#e0f7fa]/60 border border-[#b2ebf2] rounded-xl flex items-center gap-3">
+      <div className="mx-6 my-5 p-3.5 bg-cyan-50/60 border border-cyan-200 rounded-xl flex items-center gap-3">
         <div className="flex flex-col items-center justify-center shrink-0">
-          <div className="w-6 h-6 rounded-full bg-[#00bcd4] text-white flex items-center justify-center shadow-xs">
+          <div className="w-6 h-6 rounded-full bg-cyan-500 text-white flex items-center justify-center shadow-xs">
             <IoFlash className="text-xs text-white" />
           </div>
-          <div className="w-2.5 h-0.5 bg-[#00bcd4] rounded-full mt-0.5"></div>
+          <div className="w-2.5 h-0.5 bg-cyan-500 rounded-full mt-0.5"></div>
         </div>
         <p className="text-xs text-gray-700 font-medium leading-relaxed">
           Anda hanya dapat mengaktifkan salah satu sistem pembayaran pada
@@ -262,7 +265,7 @@ export default function SistemPembayaranSection() {
             <div className="flex items-center gap-2.5">
               <h3 className="text-base font-bold text-gray-800">EduFin</h3>
               {edufin.active && (
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 bg-[#e7f8ef] text-[#059669] rounded-md">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 bg-emerald-50 text-emerald-600 rounded-md">
                   Active - {edufin.modeEnvironment}
                 </span>
               )}
@@ -290,12 +293,12 @@ export default function SistemPembayaranSection() {
           <div className="px-6 pb-6">
             <div className="border-t border-dotted border-gray-300 pt-3">
               {edufinSavedAlert && (
-                <div className="my-3 bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-2.5 rounded-lg text-xs flex justify-between items-center transition-all">
+                <div className="my-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-lg text-xs flex justify-between items-center transition-all">
                   <span>Pengaturan EduFin berhasil disimpan.</span>
                   <button
                     type="button"
                     onClick={() => setEdufinSavedAlert(false)}
-                    className="text-[#3c763d] hover:text-green-900 font-bold text-base leading-none cursor-pointer"
+                    className="text-emerald-800 hover:text-green-900 font-bold text-base leading-none cursor-pointer"
                   >
                     &times;
                   </button>
@@ -330,7 +333,7 @@ export default function SistemPembayaranSection() {
                       Pilih salah satu mode sistem pembayaran Anda
                     </p>
                   </div>
-                  <div className="w-44 h-10 border border-gray-200 rounded-xl px-4 flex items-center justify-center text-xs text-gray-500 bg-[#f8f9fa] cursor-not-allowed select-none">
+                  <div className="w-44 h-10 border border-gray-200 rounded-xl px-4 flex items-center justify-center text-xs text-gray-500 bg-gray-50 cursor-not-allowed select-none">
                     {edufin.modeEnvironment}
                   </div>
                 </div>
@@ -386,7 +389,7 @@ export default function SistemPembayaranSection() {
                     value={edufin.clientId}
                     readOnly
                     disabled
-                    className="w-44 h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                    className="w-44 h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                   />
                 </div>
 
@@ -405,7 +408,7 @@ export default function SistemPembayaranSection() {
                     value={edufin.prefixBank}
                     readOnly
                     disabled
-                    className="w-44 h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                    className="w-44 h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                   />
                 </div>
               </div>
@@ -415,7 +418,7 @@ export default function SistemPembayaranSection() {
                 {/* Secret ID */}
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="text-xs font-semibold text-label">
+                    <label className="text-xs font-semibold text-blue-700">
                       Secret ID
                     </label>
                     <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -425,14 +428,14 @@ export default function SistemPembayaranSection() {
                     value={edufin.secretId}
                     readOnly
                     disabled
-                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                   />
                 </div>
 
                 {/* Format ID */}
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="text-xs font-semibold text-label">
+                    <label className="text-xs font-semibold text-blue-700">
                       Format ID
                     </label>
                     <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -442,13 +445,13 @@ export default function SistemPembayaranSection() {
                     value={edufin.formatId}
                     readOnly
                     disabled
-                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                   />
                 </div>
 
                 {/* URL EduFin */}
                 <div>
-                  <label className="block text-xs font-semibold text-label mb-0.5">
+                  <label className="block text-xs font-semibold text-blue-700 mb-0.5">
                     URL EduFin
                   </label>
                   <p className="text-xs text-gray-400 font-normal mb-1.5">
@@ -459,7 +462,7 @@ export default function SistemPembayaranSection() {
                     value={edufin.urlEdufin}
                     readOnly
                     disabled
-                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                   />
                 </div>
 
@@ -468,7 +471,7 @@ export default function SistemPembayaranSection() {
                   <button
                     type="button"
                     onClick={handleSaveEdufin}
-                    className="px-5 py-2.5 bg-[#f0f3f6] hover:bg-[#e4e9ee] text-[#8c9ba5] hover:text-[#5a6a75] rounded-xl text-xs font-semibold cursor-pointer transition-colors shadow-xs"
+                    className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-semibold cursor-pointer transition-colors shadow-xs"
                   >
                     Simpan Perubahan
                   </button>
@@ -490,7 +493,7 @@ export default function SistemPembayaranSection() {
             <div className="flex items-center gap-2.5">
               <h3 className="text-base font-bold text-gray-800">Simponi</h3>
               {simponi.active && (
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 bg-[#e7f8ef] text-[#059669] rounded-md">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 bg-emerald-50 text-emerald-600 rounded-md">
                   Active - {simponi.modeEnvironment}
                 </span>
               )}
@@ -518,12 +521,12 @@ export default function SistemPembayaranSection() {
           <div className="px-6 pb-6">
             <div className="border-t border-dotted border-gray-300 pt-3">
               {simponiSavedAlert && (
-                <div className="my-3 bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-2.5 rounded-lg text-xs flex justify-between items-center transition-all">
+                <div className="my-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-lg text-xs flex justify-between items-center transition-all">
                   <span>Pengaturan Simponi berhasil disimpan.</span>
                   <button
                     type="button"
                     onClick={() => setSimponiSavedAlert(false)}
-                    className="text-[#3c763d] hover:text-green-900 font-bold text-base leading-none cursor-pointer"
+                    className="text-emerald-800 hover:text-green-900 font-bold text-base leading-none cursor-pointer"
                   >
                     &times;
                   </button>
@@ -558,7 +561,7 @@ export default function SistemPembayaranSection() {
                       Pilih salah satu mode sistem pembayaran Anda
                     </p>
                   </div>
-                  <div className="w-44 h-10 border border-gray-200 rounded-xl px-4 flex items-center justify-center text-xs text-gray-500 bg-[#f8f9fa] cursor-not-allowed select-none">
+                  <div className="w-44 h-10 border border-gray-200 rounded-xl px-4 flex items-center justify-center text-xs text-gray-500 bg-gray-50 cursor-not-allowed select-none">
                     {simponi.modeEnvironment}
                   </div>
                 </div>
@@ -605,7 +608,7 @@ export default function SistemPembayaranSection() {
                 {/* IP Whitelist */}
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="text-xs font-semibold text-label">
+                    <label className="text-xs font-semibold text-blue-700">
                       IP Whitelist
                     </label>
                     <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -615,13 +618,13 @@ export default function SistemPembayaranSection() {
                     value={simponi.ipWhitelist}
                     readOnly
                     disabled
-                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                   />
                 </div>
 
                 {/* URL Development */}
                 <div>
-                  <label className="block text-xs font-semibold text-label mb-0.5">
+                  <label className="block text-xs font-semibold text-blue-700 mb-0.5">
                     URL Development
                   </label>
                   <p className="text-xs text-gray-400 font-normal mb-1.5">
@@ -632,13 +635,13 @@ export default function SistemPembayaranSection() {
                     value={simponi.urlDevelopment}
                     readOnly
                     disabled
-                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                   />
                 </div>
 
                 {/* URL Production */}
                 <div>
-                  <label className="block text-xs font-semibold text-label mb-0.5">
+                  <label className="block text-xs font-semibold text-blue-700 mb-0.5">
                     URL Production
                   </label>
                   <p className="text-xs text-gray-400 font-normal mb-1.5">
@@ -650,7 +653,7 @@ export default function SistemPembayaranSection() {
                     value={simponi.urlProduction}
                     readOnly
                     disabled
-                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                    className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                   />
                 </div>
 
@@ -658,7 +661,7 @@ export default function SistemPembayaranSection() {
                 <div className="pt-2 border-t border-dotted border-gray-300">
                   <div className="space-y-3 pt-2">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-label">
+                      <label className="text-xs font-semibold text-blue-700">
                         Kode Eselon
                       </label>
                       <input
@@ -666,12 +669,12 @@ export default function SistemPembayaranSection() {
                         value={simponi.kodeEselon}
                         readOnly
                         disabled
-                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-label">
+                      <label className="text-xs font-semibold text-blue-700">
                         Kode Kabupaten/Kota
                       </label>
                       <input
@@ -679,12 +682,12 @@ export default function SistemPembayaranSection() {
                         value={simponi.kodeKabupatenKota}
                         readOnly
                         disabled
-                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-label">
+                      <label className="text-xs font-semibold text-blue-700">
                         Kode Kelurahan (Kel)
                       </label>
                       <input
@@ -692,12 +695,12 @@ export default function SistemPembayaranSection() {
                         value={simponi.kodeKelurahan}
                         readOnly
                         disabled
-                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-label">
+                      <label className="text-xs font-semibold text-blue-700">
                         Kode Lokasi
                       </label>
                       <input
@@ -705,12 +708,12 @@ export default function SistemPembayaranSection() {
                         value={simponi.kodeLokasi}
                         readOnly
                         disabled
-                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-label">
+                      <label className="text-xs font-semibold text-blue-700">
                         Kode PP
                       </label>
                       <input
@@ -718,12 +721,12 @@ export default function SistemPembayaranSection() {
                         value={simponi.kodePP}
                         readOnly
                         disabled
-                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-label">
+                      <label className="text-xs font-semibold text-blue-700">
                         Kode Satuan Kerja (Satker)
                       </label>
                       <input
@@ -731,7 +734,7 @@ export default function SistemPembayaranSection() {
                         value={simponi.kodeSatker}
                         readOnly
                         disabled
-                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                        className="w-44 h-10 border border-gray-200 rounded-xl px-3 text-center text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                       />
                     </div>
                   </div>
@@ -742,7 +745,7 @@ export default function SistemPembayaranSection() {
                   <div className="space-y-4 pt-2">
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <label className="text-xs font-semibold text-label">
+                        <label className="text-xs font-semibold text-blue-700">
                           Username
                         </label>
                         <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -752,13 +755,13 @@ export default function SistemPembayaranSection() {
                         value={simponi.username}
                         readOnly
                         disabled
-                        className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                        className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                       />
                     </div>
 
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <label className="text-xs font-semibold text-label">
+                        <label className="text-xs font-semibold text-blue-700">
                           Password
                         </label>
                         <IoInformationCircleOutline className="text-gray-400 text-sm" />
@@ -768,7 +771,7 @@ export default function SistemPembayaranSection() {
                         value={simponi.password}
                         readOnly
                         disabled
-                        className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-[#f8f9fa] outline-none cursor-not-allowed select-none"
+                        className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-500 bg-gray-50 outline-none cursor-not-allowed select-none"
                       />
                     </div>
                   </div>
@@ -779,7 +782,7 @@ export default function SistemPembayaranSection() {
                   <button
                     type="button"
                     onClick={handleSaveSimponi}
-                    className="px-5 py-2.5 bg-[#f0f3f6] hover:bg-[#e4e9ee] text-[#8c9ba5] hover:text-[#5a6a75] rounded-xl text-xs font-semibold cursor-pointer transition-colors shadow-xs"
+                    className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-semibold cursor-pointer transition-colors shadow-xs"
                   >
                     Simpan Perubahan
                   </button>

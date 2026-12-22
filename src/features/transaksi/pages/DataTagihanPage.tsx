@@ -11,6 +11,7 @@ import {
 import { IoMdSearch } from "react-icons/io";
 import { ROUTES } from "../../../common/routes/routes";
 import transaksiApi, { type TagihanItemData } from "../services/transaksi.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 import { MOCK_MAHASISWA_TRANSAKSI } from "../constants/mockTransaksi";
 import { MOCK_PENDAFTAR } from "../../operasional/constants/mockOperasional";
 import InformasiModal from "../../../components/modal/InformasiModal";
@@ -251,13 +252,16 @@ export default function DataTagihanPage() {
       await transaksiApi.createTagihan(payload);
 
       setSuccessMsg("Data tagihan baru berhasil disimpan!");
+      notifySuccess("Data tagihan baru berhasil ditambahkan");
       setTimeout(() => {
         navigate(ROUTES.TRANSAKSI.TAGIHAN);
       }, 700);
     } catch (err: any) {
       console.error("Gagal menyimpan tagihan:", err);
-      setInfoModalMessage(err?.message || "Gagal menyimpan data tagihan. Pastikan server aktif.");
+      const errMsg = err?.message || "Gagal menyimpan data tagihan. Pastikan server aktif.";
+      setInfoModalMessage(errMsg);
       setIsInfoModalOpen(true);
+      notifyError(errMsg);
     } finally {
       setSaving(false);
     }
@@ -280,7 +284,7 @@ export default function DataTagihanPage() {
             <button
               type="button"
               onClick={() => setIsSidebarOpen((prev) => !prev)}
-              className="h-[34px] w-[34px] bg-amber-500 hover:bg-amber-600 text-white rounded-l transition-colors cursor-pointer flex items-center justify-center font-bold shrink-0"
+              className="h-[34px] w-[34px] bg-amber-500 hover:bg-amber-500 text-white rounded-l transition-colors cursor-pointer flex items-center justify-center font-bold shrink-0"
               title={isSidebarOpen ? "Sembunyikan Menu" : "Tampilkan Menu"}
             >
               {isSidebarOpen ? (
@@ -311,7 +315,7 @@ export default function DataTagihanPage() {
             <button
               type="button"
               onClick={() => navigate(ROUTES.TRANSAKSI.TAGIHAN)}
-              className="bg-sky-500 hover:bg-sky-600 text-white font-medium text-xs sm:text-sm px-3.5 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm"
+              className="bg-cyan-500 hover:bg-cyan-500 text-white font-medium text-xs sm:text-sm px-3.5 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm"
             >
               <IoChevronBack className="mr-1 text-sm font-bold" />
               Kembali ke Daftar
@@ -321,7 +325,7 @@ export default function DataTagihanPage() {
               type="button"
               disabled={saving}
               onClick={() => handleSubmit()}
-              className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-medium text-xs sm:text-sm px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm"
+              className="bg-green-600 hover:bg-green-700 disabled:bg-emerald-400 text-white font-medium text-xs sm:text-sm px-4 py-2 rounded-md flex items-center transition-colors cursor-pointer shadow-sm"
             >
               <IoSaveOutline className="mr-1.5 text-base" />
               {saving ? "Menyimpan..." : "Simpan"}
@@ -373,7 +377,7 @@ export default function DataTagihanPage() {
               <div className="space-y-3.5">
                 {/* 1. Kode Tagihan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Kode Tagihan
                   </label>
                   <div className="flex-1 py-1 text-gray-600 italic">
@@ -383,7 +387,7 @@ export default function DataTagihanPage() {
 
                 {/* 2. Penerima* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Penerima<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -407,7 +411,7 @@ export default function DataTagihanPage() {
 
                 {/* 3. Mahasiswa* / Pendaftar* (Cari Mahasiswa / Cari Pendaftar) */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 relative">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     {isPendaftar ? "Pendaftar" : "Mahasiswa"}
                     <span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
@@ -458,7 +462,7 @@ export default function DataTagihanPage() {
 
                 {/* 4. Tgl. Tagihan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Tgl. Tagihan
                   </label>
                   <div className="flex-1">
@@ -471,7 +475,7 @@ export default function DataTagihanPage() {
 
                 {/* 5. Periode* (Default: 2026 Ganjil sesuai gambar) */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Periode<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1 relative">
@@ -494,7 +498,7 @@ export default function DataTagihanPage() {
 
                 {/* 6. Bulan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Bulan
                   </label>
                   <div className="flex-1">
@@ -514,7 +518,7 @@ export default function DataTagihanPage() {
 
                 {/* 7. Tahun */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Tahun
                   </label>
                   <div className="flex-1">
@@ -534,7 +538,7 @@ export default function DataTagihanPage() {
 
                 {/* 8. Jenis Tagihan* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Jenis Tagihan<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -559,7 +563,7 @@ export default function DataTagihanPage() {
 
                 {/* 9. Cicilan Ke-* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Cicilan Ke-<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -582,7 +586,7 @@ export default function DataTagihanPage() {
               <div className="space-y-3.5">
                 {/* 1. Tgl. Terbit Tagihan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Tgl. Terbit Tagihan
                   </label>
                   <div className="flex-1">
@@ -595,7 +599,7 @@ export default function DataTagihanPage() {
 
                 {/* 2. Tgl. Jatuh Tempo */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Tgl. Jatuh Tempo
                   </label>
                   <div className="flex-1">
@@ -608,7 +612,7 @@ export default function DataTagihanPage() {
 
                 {/* 3. Nominal* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Nominal<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -633,7 +637,7 @@ export default function DataTagihanPage() {
 
                 {/* 4. Denda* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Denda<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -657,7 +661,7 @@ export default function DataTagihanPage() {
 
                 {/* 5. Potongan Langsung* */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Potongan Langsung<span className="text-red-500 font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex-1">
@@ -681,7 +685,7 @@ export default function DataTagihanPage() {
 
                 {/* 6. Keterangan */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Keterangan
                   </label>
                   <div className="flex-1">
@@ -696,7 +700,7 @@ export default function DataTagihanPage() {
 
                 {/* 7. Lunas? */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Lunas?
                   </label>
                   <div className="flex-1 py-1">
@@ -706,7 +710,7 @@ export default function DataTagihanPage() {
 
                 {/* 8. Tgl. Akhir Dispensasi */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <label className="w-40 sm:w-48 text-label font-semibold flex items-center shrink-0">
+                  <label className="w-40 sm:w-48 text-blue-700 font-semibold flex items-center shrink-0">
                     Tgl. Akhir Dispensasi
                   </label>
                   <div className="flex-1">

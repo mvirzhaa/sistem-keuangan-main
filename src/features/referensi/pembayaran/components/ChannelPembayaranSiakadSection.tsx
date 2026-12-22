@@ -6,6 +6,7 @@ import { IoMdAdd, IoMdRefresh, IoMdSearch } from "react-icons/io";
 import ChannelPembayaranSiakadTable, {
   type ChannelPembayaranSiakad,
 } from "./ChannelPembayaranSiakadTable";
+import { notifySuccess } from "../../../../common/helpers/toast";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 import InformasiModal from "../../../../components/modal/InformasiModal";
 
@@ -133,6 +134,7 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
     if (pendingSave.type === "add") {
       setChannelData((prev) => [pendingSave.item, ...prev]);
       setIsAdding(false);
+      notifySuccess("Channel pembayaran berhasil ditambahkan");
     } else {
       setChannelData((prev) =>
         prev.map((item) =>
@@ -140,6 +142,7 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
         ),
       );
       setEditingId(null);
+      notifySuccess("Channel pembayaran berhasil diperbarui");
     }
     setPendingSave(null);
   };
@@ -155,6 +158,7 @@ const ChannelPembayaranSiakadSection: React.FC = () => {
         prev.filter((item) => item.id !== itemToDelete.id),
       );
       setItemToDelete(null);
+      notifySuccess("Channel pembayaran berhasil dihapus");
     }
     setIsDeleteModalOpen(false);
   };

@@ -38,7 +38,7 @@ const FilterDataAturanVoucherCard: React.FC<
       className={`bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-5 text-xs ${className}`}
     >
       <div className="flex flex-col md:flex-row md:items-center max-w-2xl">
-        <label className="text-label text-sm font-semibold mb-2 md:mb-0 md:w-32 shrink-0">
+        <label className="text-blue-700 text-xs font-semibold mb-2 md:mb-0 md:w-32 shrink-0">
           Voucher
         </label>
         <div className="flex-1">

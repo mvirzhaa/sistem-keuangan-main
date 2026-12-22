@@ -12,6 +12,7 @@ import PembayaranTable, { type PembayaranData } from "../components/PembayaranTa
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { useNavigate } from "react-router-dom";
 import transaksiApi from "../services/transaksi.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 export interface PembayaranItemData extends PembayaranData {
   penerima?: string;
@@ -110,6 +111,9 @@ export default function PembayaranPage() {
         )
       );
       setCancelTarget(null);
+      notifySuccess("Pembayaran berhasil dibatalkan");
+    } catch {
+      notifyError("Gagal membatalkan pembayaran");
     } finally {
       setCancelLoading(false);
     }

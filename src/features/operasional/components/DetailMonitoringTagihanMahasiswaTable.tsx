@@ -31,37 +31,37 @@ const DetailMonitoringTagihanMahasiswaTable: React.FC<
           <tr className="bg-navy text-white">
             <th
               rowSpan={2}
-              className="py-2.5 px-3 border border-[#14568e] text-center w-12 font-bold"
+              className="py-2.5 px-3 border border-navy text-center w-12 font-bold"
             >
               No
             </th>
             <th
               rowSpan={2}
-              className="py-2.5 px-4 border border-[#14568e] text-center font-bold"
+              className="py-2.5 px-4 border border-navy text-center font-bold"
             >
               Mahasiswa
             </th>
             <th
               rowSpan={2}
-              className="py-2.5 px-3 border border-[#14568e] text-center w-52 font-bold"
+              className="py-2.5 px-3 border border-navy text-center w-52 font-bold"
             >
               Status Mahasiswa
             </th>
             <th
               rowSpan={2}
-              className="py-2.5 px-3 border border-[#14568e] text-center w-32 font-bold"
+              className="py-2.5 px-3 border border-navy text-center w-32 font-bold"
             >
               Status Semester
             </th>
             <th
               rowSpan={2}
-              className="py-2.5 px-3 border border-[#14568e] text-center w-28 font-bold"
+              className="py-2.5 px-3 border border-navy text-center w-28 font-bold"
             >
               Semester
             </th>
             <th
               colSpan={accountColumns.length}
-              className="py-2 px-3 border border-[#14568e] text-center font-bold"
+              className="py-2 px-3 border border-navy text-center font-bold"
             >
               Jenis Akun
             </th>
@@ -70,7 +70,7 @@ const DetailMonitoringTagihanMahasiswaTable: React.FC<
             {accountColumns.map((col) => (
               <th
                 key={col}
-                className="py-2 px-3 border border-[#14568e] text-center w-16 font-bold"
+                className="py-2 px-3 border border-navy text-center w-16 font-bold"
               >
                 {col}
               </th>
@@ -92,7 +92,7 @@ const DetailMonitoringTagihanMahasiswaTable: React.FC<
               <tr
                 key={item.id}
                 className={`${
-                  index % 2 === 0 ? "bg-white" : "bg-[#f8fafc]"
+                  index % 2 === 0 ? "bg-white" : "bg-gray-50"
                 } hover:bg-sky-50/50 transition-colors`}
               >
                 <td className="py-2.5 px-3 border border-gray-200 text-center text-gray-700">
@@ -120,7 +120,7 @@ const DetailMonitoringTagihanMahasiswaTable: React.FC<
                         {item.accounts[col]}
                       </span>
                     ) : (
-                      <span className="text-[#f05545] font-bold text-sm">
+                      <span className="text-red-600 font-bold text-sm">
                         ✖
                       </span>
                     )}

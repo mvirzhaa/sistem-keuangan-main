@@ -21,6 +21,7 @@ import { MOCK_POTONGAN_BEASISWA } from "../constants/mockTransaksi";
 import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 const fallbackData: PotonganDanBeasiswaData[] = MOCK_POTONGAN_BEASISWA;
 
@@ -241,6 +242,7 @@ export default function PotonganDanBeasiswaPage() {
           filters.penerima
         );
         await fetchPotonganData();
+        notifySuccess("Generate potongan & beasiswa berhasil diproses");
       } else if (modalActionType === "hapusGenerate") {
         const normalizedJenis = filters.jenisPotongan.startsWith("Potongan")
           ? "Potongan"
@@ -251,14 +253,17 @@ export default function PotonganDanBeasiswaPage() {
           filters.penerima
         );
         await fetchPotonganData();
+        notifySuccess("Hasil generate potongan & beasiswa berhasil dihapus");
       } else if (modalActionType === "deleteRow" && rowToDelete) {
         await transaksiApi.deletePotonganDanBeasiswa(rowToDelete.id);
         setDataList((prev) => prev.filter((item) => item.id !== rowToDelete.id));
         setRowToDelete(null);
+        notifySuccess("Data penerima potongan & beasiswa berhasil dihapus");
       }
       setIsConfirmModalOpen(false);
     } catch (err) {
       console.error("Gagal melakukan aksi:", err);
+      notifyError("Gagal memproses aksi potongan & beasiswa");
     } finally {
       setModalLoading(false);
     }
@@ -333,7 +338,7 @@ export default function PotonganDanBeasiswaPage() {
             <button
               type="button"
               onClick={handleGenerate}
-              className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs sm:text-sm font-medium cursor-pointer shadow-xs transition-colors"
+              className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs sm:text-sm font-medium cursor-pointer shadow-xs transition-colors"
             >
               <IoMdCheckmark className="text-base" />
               <span>Generate</span>
@@ -341,7 +346,7 @@ export default function PotonganDanBeasiswaPage() {
             <button
               type="button"
               onClick={handleHapusGenerate}
-              className="bg-[#f4543c] hover:bg-[#d73925] text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs sm:text-sm font-medium cursor-pointer shadow-xs transition-colors"
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center space-x-1.5 text-xs sm:text-sm font-medium cursor-pointer shadow-xs transition-colors"
             >
               <IoMdTrash className="text-base" />
               <span>Hapus Generate</span>
@@ -380,7 +385,7 @@ export default function PotonganDanBeasiswaPage() {
         onConfirm={handleConfirmAction}
         title="Konfirmasi"
         message={confirmMessage}
-        confirmVariant="primary"
+        confirmVariant={modalActionType === "generate" ? "primary" : "danger"}
         confirmText="Ya, Yakin"
         cancelText="Batalkan"
         loading={modalLoading}

@@ -104,7 +104,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Periode Akademik */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Periode Akademik
           </label>
           <SearchableDropdown
@@ -118,7 +118,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Unit Kerja */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Unit Kerja
           </label>
           <SearchableDropdown
@@ -132,7 +132,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Angkatan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Angkatan
           </label>
           <SearchableDropdown
@@ -146,7 +146,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Status Kuliah */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Status Kuliah
           </label>
           <SearchableDropdown
@@ -160,7 +160,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Status Tagihan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Status Tagihan
           </label>
           <SearchableDropdown
@@ -174,7 +174,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Jenis Tagihan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Jenis Tagihan
           </label>
           <SearchableDropdown
@@ -188,7 +188,7 @@ const FilterDataMonitoringTagihanSemesterCard: React.FC<
 
         {/* Tidak Lolos Aturan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label shrink-0">
+          <label className="w-36 font-semibold text-blue-700 shrink-0">
             Tidak Lolos Aturan
           </label>
           <SearchableDropdown

@@ -108,11 +108,12 @@ export function printReportHtml(html: string): void {
  * Shared CSS for all new-tab HTML report sheets matching UIKA SIM Keuangan print view.
  */
 export const COMMON_REPORT_HTML_CSS = `
+  @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
   * { box-sizing: border-box; }
   body {
     margin: 0;
     padding: 0;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Poppins", system-ui, -apple-system, sans-serif;
     color: #111827;
     background: #ffffff;
     font-size: 12px;

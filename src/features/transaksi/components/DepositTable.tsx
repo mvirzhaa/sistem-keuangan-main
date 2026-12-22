@@ -112,7 +112,7 @@ const DepositTable: React.FC<DepositTableProps> = ({
                 e.stopPropagation();
                 onView(item);
               }}
-              className="p-1.5 bg-[#00c0ef] hover:bg-[#00acd6] active:bg-[#0097bc] text-white rounded cursor-pointer transition-colors"
+              className="p-1.5 bg-cyan-500 hover:bg-cyan-500 active:bg-cyan-700 text-white rounded cursor-pointer transition-colors"
               title="Lihat detail"
             >
               <IoEye size={13} />
@@ -125,7 +125,7 @@ const DepositTable: React.FC<DepositTableProps> = ({
                 e.stopPropagation();
                 onDelete(item);
               }}
-              className="p-1.5 bg-[#f4543c] hover:bg-[#dc4232] active:bg-[#c9302c] text-white rounded cursor-pointer transition-colors"
+              className="p-1.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded cursor-pointer transition-colors"
               title="Hapus deposit"
             >
               <IoTrash size={13} />

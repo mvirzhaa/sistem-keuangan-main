@@ -11,6 +11,7 @@ import TextField from "../../../components/inputs/TextField";
 import IconButton from "../../../components/button/IconButton";
 import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import { notifySuccess } from "../../../common/helpers/toast";
 import {
   IoAdd,
   IoCloudUpload,
@@ -266,6 +267,7 @@ export default function TarifPotonganPage() {
       setIsAdding(false);
       setPendingAdd(null);
       setIsConfirmModalOpen(false);
+      notifySuccess("Penerima potongan berhasil ditambahkan");
       return;
     }
 
@@ -291,6 +293,7 @@ export default function TarifPotonganPage() {
       setEditingId(null);
       setPendingEdit(null);
       setIsConfirmModalOpen(false);
+      notifySuccess("Data penerima potongan berhasil diperbarui");
       return;
     }
 
@@ -305,10 +308,12 @@ export default function TarifPotonganPage() {
       );
       setItemToDelete(null);
       setIsConfirmModalOpen(false);
+      notifySuccess("Data penerima potongan berhasil dihapus");
       return;
     }
 
     const selectedIds = new Set(selectedItems.map((item) => item.id));
+    const count = selectedItems.length;
     if (bulkAction === "delete") {
       setDataList((prev) =>
         prev
@@ -316,18 +321,21 @@ export default function TarifPotonganPage() {
           .map((item, idx) => ({ ...item, no: idx + 1 }))
       );
       setSelectedItems([]);
+      notifySuccess(`${count} data penerima potongan berhasil dihapus`);
     } else if (bulkAction === "deactivate") {
       setDataList((prev) =>
         prev.map((item) =>
           selectedIds.has(item.id) ? { ...item, aktif: false } : item
         )
       );
+      notifySuccess(`${count} penerima potongan berhasil dinonaktifkan`);
     } else if (bulkAction === "activate") {
       setDataList((prev) =>
         prev.map((item) =>
           selectedIds.has(item.id) ? { ...item, aktif: true } : item
         )
       );
+      notifySuccess(`${count} penerima potongan berhasil diaktifkan`);
     }
 
     setBulkAction(null);
@@ -411,7 +419,7 @@ export default function TarifPotonganPage() {
               <IconButton
                 icon={<IoCloudUpload className="text-base" />}
                 text="Upload Excel"
-                variant="primary"
+                variant="info"
                 className="text-sm cursor-pointer shadow-sm"
                 onClick={() => setIsUploadModalOpen(true)}
               />
@@ -429,7 +437,7 @@ export default function TarifPotonganPage() {
                 <button
                   type="button"
                   onClick={() => setIsAksiDropdownOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors cursor-pointer"
+                  className="h-[34px] inline-flex items-center gap-1.5 px-3 text-sm font-medium rounded bg-amber-500 hover:bg-amber-500 text-white shadow-sm transition-colors cursor-pointer"
                 >
                   <IoSettingsSharp className="text-base" />
                   <span>Aksi</span>

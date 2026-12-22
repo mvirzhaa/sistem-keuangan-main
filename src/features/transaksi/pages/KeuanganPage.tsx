@@ -12,7 +12,7 @@ import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferens
 const searchCategories = [
   "-- Semua --",
   "Kode Transaksi",
-  "JenisTransaksi",
+  "Jenis Transaksi",
   "Periode",
   "Tanggal",
   "ID",
@@ -225,7 +225,7 @@ export default function KeuanganPage() {
       <div className="w-full bg-white shadow-md rounded-md border-t-2 border-t-green-800 p-4 mb-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <label className="text-sm font-semibold text-label whitespace-nowrap sm:w-28">
+            <label className="text-xs font-semibold text-blue-700 whitespace-nowrap sm:w-28">
               Periode
             </label>
             <Dropdown
@@ -238,7 +238,7 @@ export default function KeuanganPage() {
           </div>
 
           <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <label className="text-sm font-semibold text-label whitespace-nowrap sm:w-36">
+            <label className="text-xs font-semibold text-blue-700 whitespace-nowrap sm:w-36">
               Jenis Transaksi
             </label>
             <Dropdown

@@ -57,14 +57,28 @@ const DatePicker: React.FC<DatePickerProps> = ({
   // Untuk fokus pada kalender saat container diklik
   const handleContainerClick = () => {
     if (!disabled && dateInputRef.current) {
-      dateInputRef.current.showPicker();
+      if (typeof dateInputRef.current.showPicker === "function") {
+        try {
+          dateInputRef.current.showPicker();
+        } catch {
+          dateInputRef.current.focus();
+        }
+      } else {
+        dateInputRef.current.focus();
+      }
     }
   };
 
   return (
-    <div ref={containerRef} className={`relative ${className}`} onClick={handleContainerClick}>
+    <div
+      ref={containerRef}
+      className={`relative ${disabled ? "cursor-not-allowed" : ""} ${className}`}
+      onClick={handleContainerClick}
+    >
       <div
-        className={`relative border rounded bg-white ${
+        className={`relative border rounded ${
+          disabled ? "bg-gray-100" : "bg-white"
+        } ${
           error ? "border-red-500 ring-1 ring-red-500" : "border-gray-300"
         }`}
       >
@@ -86,7 +100,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
           onChange={handleDateChange}
           disabled={disabled}
           className={`w-full px-3 py-1.5 border-0 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-            disabled ? "bg-gray-100 text-gray-500" : ""
+            disabled ? "bg-gray-100 text-gray-500 cursor-not-allowed" : ""
           }`}
           style={{
             // Menyembunyikan tampilan default date input dari browser
@@ -100,7 +114,13 @@ const DatePicker: React.FC<DatePickerProps> = ({
         <div
           className={`absolute inset-0 flex items-center text-sm ${
             iconPosition === "left" ? "pl-11 pr-3" : "px-3 pr-9"
-          } ${!displayValue ? "text-gray-400" : "text-gray-800"}`}
+          } ${
+            disabled
+              ? "text-gray-500"
+              : !displayValue
+                ? "text-gray-400"
+                : "text-gray-800"
+          }`}
           style={{ pointerEvents: "none", zIndex: 0 }}
         >
           {displayValue || placeholder}

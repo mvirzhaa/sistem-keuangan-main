@@ -7,6 +7,7 @@ import IconButton from "../../../components/button/IconButton";
 import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifySuccess } from "../../../common/helpers/toast";
 import { IoArrowBack } from "react-icons/io5";
 import { IoMdSave } from "react-icons/io";
 import { upsertMockTarifUkt } from "../constants/mockTarif";
@@ -133,6 +134,7 @@ export default function DetailTarifUktPage() {
     });
 
     setIsSaveConfirmOpen(false);
+    notifySuccess("Tarif UKT berhasil ditambahkan");
     navigate(ROUTES.TARIF.UKT);
   };
 

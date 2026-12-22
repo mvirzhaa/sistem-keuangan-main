@@ -84,7 +84,7 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
       key: "idPendaftar",
       header: penerima === "Mahasiswa" ? "NIM" : "ID Pendaftar",
       sortable: true,
-      className: "font-mono text-xs text-gray-800",
+      className: "text-xs text-gray-800",
     },
     {
       key: "nama",
@@ -170,7 +170,7 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
                   e.stopPropagation();
                   handleSaveEdit(item);
                 }}
-                className="w-8 h-8 flex items-center justify-center bg-[#00c05b] hover:bg-[#00a64e] text-white rounded-lg cursor-pointer transition-colors shadow-xs"
+                className="w-8 h-8 flex items-center justify-center bg-green-600 hover:bg-green-700 text-white rounded-lg cursor-pointer transition-colors shadow-xs"
                 title="Simpan perubahan"
               >
                 <IoMdCheckmark size={18} />
@@ -181,7 +181,7 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
                   e.stopPropagation();
                   handleCancelEdit();
                 }}
-                className="w-8 h-8 flex items-center justify-center bg-[#ff3b30] hover:bg-[#e03126] text-white rounded-lg cursor-pointer transition-colors shadow-xs"
+                className="w-8 h-8 flex items-center justify-center bg-red-600 hover:bg-red-700 text-white rounded-lg cursor-pointer transition-colors shadow-xs"
                 title="Batalkan perubahan"
               >
                 <IoMdClose size={18} />
@@ -198,7 +198,7 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
                 e.stopPropagation();
                 handleEditClick(item);
               }}
-              className="w-8 h-8 flex items-center justify-center bg-[#f39c12] hover:bg-[#e08e0b] text-white rounded-lg cursor-pointer transition-colors shadow-xs"
+              className="w-8 h-8 flex items-center justify-center bg-amber-500 hover:bg-amber-500 text-white rounded-lg cursor-pointer transition-colors shadow-xs"
               title="Ubah nominal"
             >
               <MdEdit size={16} />
@@ -221,7 +221,7 @@ const VoucherTable: React.FC<VoucherTableProps> = ({
       selectable={true}
       onSelectionChange={handleSelectionChange}
       className="w-full text-xs"
-      headerClassName="text-xs bg-[#0c4a6e] text-white"
+      headerClassName="text-xs bg-navy text-white"
       loading={loading}
       emptyMessage="Tidak ada data voucher"
     />

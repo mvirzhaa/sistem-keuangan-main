@@ -73,7 +73,7 @@ export default function DashboardPage() {
       {/* Filter Periode Box */}
       <div className="container relative z-20 bg-white shadow-md rounded border-t-2 border-t-green-800 p-4 mb-4">
         <div className="flex space-x-20 space-y-3 flex-col sm:flex-row items-start sm:items-center">
-          <p className="text-label font-medium">Periode</p>
+          <p className="text-blue-700 font-medium">Periode</p>
           <Dropdown
             options={periodeOptions}
             defaultValue={selectedPeriode}

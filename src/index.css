@@ -9,7 +9,7 @@
 @theme {
   --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --color-green-800: #12a077;           /* hijau utama (header, menu aktif) */
-  --color-label: #697ac4;               /* warna label form */
+  --color-label: #1d4ed8;               /* warna label form (blue-700) */
   --color-navy: #003c75;                /* header tabel */
   /* skala huruf mengikuti UI SIAKAD: dasar 13px */
   --text-xs: 0.75rem;      --text-xs--line-height: 1.5;     /* 12px */

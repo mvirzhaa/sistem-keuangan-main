@@ -9,6 +9,7 @@ import {
 import { IoMdSearch } from "react-icons/io";
 import { BsCreditCard2Front } from "react-icons/bs";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifyWarning } from "../../../common/helpers/toast";
 import Dropdown from "../../../components/inputs/Dropdown";
 import TextField from "../../../components/inputs/TextField";
 import IconButton from "../../../components/button/IconButton";
@@ -90,7 +91,7 @@ export default function DetailPembayaranPage() {
       setSearchParams({ id: found.id });
       setSearchInput(`${found.nim} - ${found.nama}`);
     } else {
-      alert("Data pembayaran tidak ditemukan.");
+      notifyWarning("Data pembayaran tidak ditemukan");
     }
   };
 
@@ -120,7 +121,7 @@ export default function DetailPembayaranPage() {
       {
         key: "kodeTagihan",
         header: "Kode Tagihan",
-        className: "text-center font-mono text-sm py-2.5",
+        className: "text-center text-sm py-2.5",
       },
       {
         key: "jenisTagihan",
@@ -180,7 +181,7 @@ export default function DetailPembayaranPage() {
       {
         key: "kodeVirtualAccount",
         header: "Kode Virtual Account",
-        className: "text-center font-mono text-sm py-2.5",
+        className: "text-center text-sm py-2.5",
       },
       {
         key: "metodePembayaran",
@@ -318,7 +319,7 @@ export default function DetailPembayaranPage() {
                 {/* Left Column - Label Warna Biru */}
                 <div className="space-y-2">
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Kode Pembayaran
                     </span>
                     <span className="text-gray-900 font-medium">
@@ -326,13 +327,13 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Tanggal Pembayaran
                     </span>
                     <span className="text-gray-900">{pembayaran.tanggal}</span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Periode
                     </span>
                     <span className="text-gray-900">
@@ -340,7 +341,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       {pembayaran.penerima === "Pendaftar" ? "ID Pendaftar" : "NIM"}
                     </span>
                     <span className="text-gray-900 font-medium">
@@ -348,7 +349,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Nama
                     </span>
                     <span className="text-gray-900 font-semibold uppercase">
@@ -356,7 +357,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Metode Pembayaran
                     </span>
                     <span className="text-gray-900">
@@ -364,7 +365,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Channel
                     </span>
                     <span className="text-gray-900">{pembayaran.channel}</span>
@@ -374,7 +375,7 @@ export default function DetailPembayaranPage() {
                 {/* Right Column - Label Warna Biru */}
                 <div className="space-y-2">
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Online?
                     </span>
                     <span className="flex items-center">
@@ -386,7 +387,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Nominal
                     </span>
                     <span className="text-gray-900 font-medium">
@@ -394,7 +395,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Biaya Admin
                     </span>
                     <span className="text-gray-900">
@@ -402,7 +403,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Batal?
                     </span>
                     <span className="flex items-center">
@@ -414,7 +415,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Eksekutor
                     </span>
                     <span className="text-gray-900">
@@ -422,7 +423,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Dokumen Pendukung
                     </span>
                     <span className="text-gray-900">
@@ -430,7 +431,7 @@ export default function DetailPembayaranPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    <span className="w-48 font-semibold text-blue-600 shrink-0">
+                    <span className="w-48 font-semibold text-blue-700 shrink-0">
                       Keterangan
                     </span>
                     <span className="text-gray-900">

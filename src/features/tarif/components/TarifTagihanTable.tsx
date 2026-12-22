@@ -90,23 +90,25 @@ const TarifTagihanTable: React.FC<TarifTagihanTableProps> = ({ data, onDetail: o
         <div className="flex justify-center space-x-1">
           {onDetail && (
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onDetail(item);
               }}
-              className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600"
-              title="Edit tarif"
+              className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500 cursor-pointer transition-colors"
+              title="Detail tarif"
             >
               <IoEye size={16} />
             </button>
           )}
           {onDelete && (
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(item);
               }}
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+              className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer transition-colors"
               title="Hapus tarif"
             >
               <IoTrash size={16} />

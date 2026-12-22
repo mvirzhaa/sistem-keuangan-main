@@ -14,6 +14,7 @@ import transaksiApi, {
   type RiwayatPembayaranVAItem,
 } from "../services/transaksi.api";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 export default function DetailDataTransaksiVAPage() {
   document.title = "Virtual Account - Detail Data Transaksi VA";
@@ -230,10 +231,12 @@ export default function DetailDataTransaksiVAPage() {
       });
       setVaData((prev) => (prev ? { ...prev, status: "BATAL" } : null));
       setIsCancelModalOpen(false);
+      notifySuccess("Virtual Account berhasil dibatalkan");
     } catch (err) {
       console.error("Gagal membatalkan VA:", err);
       setVaData((prev) => (prev ? { ...prev, status: "BATAL" } : null));
       setIsCancelModalOpen(false);
+      notifyError("Gagal membatalkan Virtual Account");
     } finally {
       setCancelLoading(false);
     }
@@ -249,7 +252,7 @@ export default function DetailDataTransaksiVAPage() {
       key: "kodeTagihan",
       header: "Kode Tagihan",
       sortable: true,
-      className: "font-mono text-xs text-gray-800",
+      className: "text-xs text-gray-800",
     },
     {
       key: "jenisTagihan",
@@ -288,15 +291,15 @@ export default function DetailDataTransaksiVAPage() {
       key: "denda",
       header: "Denda",
       sortable: true,
-      className: "text-center text-xs text-gray-800",
-      render: (item) => item.denda || 0,
+      className: "text-right text-xs text-gray-800",
+      render: (item) => formatCurrency(item.denda || 0),
     },
     {
       key: "potongan",
       header: "Potongan",
       sortable: true,
-      className: "text-center text-xs text-gray-800",
-      render: (item) => item.potongan || 0,
+      className: "text-right text-xs text-gray-800",
+      render: (item) => formatCurrency(item.potongan || 0),
     },
     {
       key: "jumlahBayar",
@@ -362,7 +365,7 @@ export default function DetailDataTransaksiVAPage() {
       key: "kodePembayaran",
       header: "Kode Pembayaran",
       sortable: true,
-      className: "text-xs font-semibold text-[#00a65a] hover:underline cursor-pointer",
+      className: "text-xs font-semibold text-emerald-600 hover:underline cursor-pointer",
     },
     {
       key: "tanggal",
@@ -384,7 +387,7 @@ export default function DetailDataTransaksiVAPage() {
       className: "text-center text-xs",
       width: "120px",
       render: (item) => (
-        <span className="bg-[#5cb85c] text-white text-[11px] font-semibold px-2.5 py-0.5 rounded">
+        <span className="bg-green-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded">
           {item.status || "Terbayar"}
         </span>
       ),
@@ -410,12 +413,12 @@ export default function DetailDataTransaksiVAPage() {
     <>
       {/* Alert Banner Pengubahan data Virtual Account berhasil (Gambar 2) */}
       {showAlert && (
-        <div className="bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-3 rounded mb-4 flex justify-between items-center text-sm shadow-xs transition-all animate-fade-in">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded mb-4 flex justify-between items-center text-sm shadow-xs transition-all animate-fade-in">
           <span>Pengubahan data Virtual Account berhasil</span>
           <button
             type="button"
             onClick={() => setShowAlert(false)}
-            className="text-[#3c763d] hover:text-[#2b542c] font-bold text-lg cursor-pointer leading-none"
+            className="text-emerald-800 hover:text-emerald-900 font-bold text-lg cursor-pointer leading-none"
             title="Tutup"
           >
             &times;
@@ -437,7 +440,7 @@ export default function DetailDataTransaksiVAPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.TRANSAKSI.VIRTUAL_ACCOUNT)}
-            className="bg-cyan-500 hover:bg-cyan-600 text-white px-3.5 py-1.5 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+            className="bg-cyan-500 hover:bg-cyan-500 text-white px-3.5 py-1.5 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
           >
             <IoChevronBack size={15} />
             Kembali ke Daftar
@@ -447,7 +450,7 @@ export default function DetailDataTransaksiVAPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.TRANSAKSI.DATA_TRANSAKSI_VA)}
-            className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-1.5 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+            className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
           >
             <IoAdd size={16} />
             Tambah Baru
@@ -461,7 +464,7 @@ export default function DetailDataTransaksiVAPage() {
                 type="button"
                 onClick={() => fetchData(true)}
                 disabled={loading}
-                className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 py-1.5 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-1.5 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 title="Check status VA"
               >
                 <IoRefresh size={16} />
@@ -472,7 +475,7 @@ export default function DetailDataTransaksiVAPage() {
               <button
                 type="button"
                 onClick={() => setIsCancelModalOpen(true)}
-                className="bg-[#dd4b39] hover:bg-[#c9302c] text-white px-3.5 py-1.5 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded text-sm font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 title="Batalkan VA"
               >
                 <IoClose size={16} />
@@ -487,17 +490,17 @@ export default function DetailDataTransaksiVAPage() {
           {/* Kolom Kiri */}
           <div className="space-y-3.5">
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">NIM</span>
+              <span className="w-48 font-bold text-blue-700 shrink-0">NIM</span>
               <span className="text-gray-900 font-medium">{currentVA.nim}</span>
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">Nama</span>
+              <span className="w-48 font-bold text-blue-700 shrink-0">Nama</span>
               <span className="text-gray-900 font-medium">{currentVA.nama}</span>
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">
+              <span className="w-48 font-bold text-blue-700 shrink-0">
                 Program Studi
               </span>
               <span className="text-gray-900 font-medium">
@@ -506,7 +509,7 @@ export default function DetailDataTransaksiVAPage() {
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">
+              <span className="w-48 font-bold text-blue-700 shrink-0">
                 Metode Pembayaran
               </span>
               <span className="text-gray-900 font-medium">
@@ -515,7 +518,7 @@ export default function DetailDataTransaksiVAPage() {
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">
+              <span className="w-48 font-bold text-blue-700 shrink-0">
                 Kelompok Tagihan
               </span>
               <span className="text-gray-900 font-medium">
@@ -524,7 +527,7 @@ export default function DetailDataTransaksiVAPage() {
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">
+              <span className="w-48 font-bold text-blue-700 shrink-0">
                 Tanggal VA
               </span>
               <span className="text-gray-900 font-medium">
@@ -536,7 +539,7 @@ export default function DetailDataTransaksiVAPage() {
           {/* Kolom Kanan */}
           <div className="space-y-3.5">
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">
+              <span className="w-48 font-bold text-blue-700 shrink-0">
                 Tanggal Jatuh Tempo
               </span>
               <span className="text-gray-900 font-medium">
@@ -545,25 +548,25 @@ export default function DetailDataTransaksiVAPage() {
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">
+              <span className="w-48 font-bold text-blue-700 shrink-0">
                 Kode VA
               </span>
-              <span className="text-gray-900 font-medium font-mono">
+              <span className="text-gray-900 font-medium">
                 {currentVA.kodeVA}
               </span>
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">
+              <span className="w-48 font-bold text-blue-700 shrink-0">
                 Nominal
               </span>
               <span className="text-gray-900 font-medium">
-                {currentVA.nominal ? `${currentVA.nominal},00` : "0,00"}
+                {formatCurrency(currentVA.nominal || 0)}
               </span>
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">Status</span>
+              <span className="w-48 font-bold text-blue-700 shrink-0">Status</span>
               <span className="text-gray-900 font-medium">
                 {currentVA.status === "AKTIF"
                   ? "Aktif"
@@ -574,7 +577,7 @@ export default function DetailDataTransaksiVAPage() {
             </div>
 
             <div className="flex items-start">
-              <span className="w-48 font-bold text-blue-600 shrink-0">
+              <span className="w-48 font-bold text-blue-700 shrink-0">
                 Payment URL
               </span>
               <span className="text-gray-900 font-medium">
@@ -598,7 +601,7 @@ export default function DetailDataTransaksiVAPage() {
               showFooter={false}
               footerRow={footerRow}
               className="w-full text-xs"
-              headerClassName="text-xs bg-[#0c4a6e] text-white"
+              headerClassName="text-xs bg-navy text-white"
             />
           </div>
         </div>
@@ -620,7 +623,7 @@ export default function DetailDataTransaksiVAPage() {
                 showFooter={false}
                 footerRow={riwayatFooterRow}
                 className="w-full text-xs"
-                headerClassName="text-xs bg-[#0c4a6e] text-white"
+                headerClassName="text-xs bg-navy text-white"
               />
             </div>
           </div>

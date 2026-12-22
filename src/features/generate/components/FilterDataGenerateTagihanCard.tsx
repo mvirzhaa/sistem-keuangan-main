@@ -75,7 +75,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Baris 1 */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Frekuensi
           </label>
           <Dropdown
@@ -88,7 +88,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Periode Tagihan
           </label>
           <Dropdown
@@ -104,7 +104,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
 
         {/* Baris 2 */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Periode Masuk
           </label>
           <Dropdown
@@ -117,7 +117,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Gelombang
           </label>
           <Dropdown
@@ -131,7 +131,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
 
         {/* Baris 3 */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Jalur Pendaftaran
           </label>
           <Dropdown
@@ -144,7 +144,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Sistem Kuliah
           </label>
           <Dropdown
@@ -158,7 +158,7 @@ const FilterDataGenerateTagihanCard: React.FC<FilterDataGenerateTagihanProps> = 
 
         {/* Baris 4 */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Unit Kerja
           </label>
           <Dropdown

@@ -24,7 +24,7 @@ export default function StatistikPembayaranChart({
         type: "spline",
         backgroundColor: "#ffffff",
         style: {
-          fontFamily: "Inter, system-ui, sans-serif",
+          fontFamily: "Poppins, system-ui, sans-serif",
         },
         height: 420,
       },

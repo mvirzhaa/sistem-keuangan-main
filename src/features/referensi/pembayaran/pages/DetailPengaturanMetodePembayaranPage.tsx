@@ -4,6 +4,7 @@ import { IoChevronBack, IoPencil, IoSave, IoInformationCircle } from "react-icon
 import { IoMdRefresh, IoMdSearch } from "react-icons/io";
 import { ROUTES } from "../../../../common/routes/routes";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 
 interface MetodePembayaranDetailData {
   noUrut: string;
@@ -72,6 +73,7 @@ export default function DetailPengaturanMetodePembayaranPage() {
   const handleConfirmSave = () => {
     setIsConfirmSaveOpen(false);
     setIsEdit(false);
+    notifySuccess("Pengaturan metode pembayaran berhasil disimpan");
   };
 
   const handleCancel = () => {
@@ -119,7 +121,7 @@ export default function DetailPengaturanMetodePembayaranPage() {
               onClick={() =>
                 navigate(ROUTES.REFERENSI.PEMBAYARAN.PENGATURAN_METODE_PEMBAYARAN)
               }
-              className="bg-[#00c0ef] hover:bg-[#00a7d0] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              className="bg-cyan-500 hover:bg-cyan-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             >
               <IoChevronBack size={15} />
               <span>Kembali ke Daftar</span>
@@ -129,7 +131,7 @@ export default function DetailPengaturanMetodePembayaranPage() {
               <button
                 type="button"
                 onClick={() => setIsEdit(true)}
-                className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
                 <IoPencil size={15} />
                 <span>Edit</span>
@@ -139,7 +141,7 @@ export default function DetailPengaturanMetodePembayaranPage() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <IoSave size={15} />
                   <span>Simpan</span>
@@ -147,7 +149,7 @@ export default function DetailPengaturanMetodePembayaranPage() {
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <IoMdRefresh size={15} />
                   <span>Batal</span>
@@ -225,7 +227,7 @@ export default function DetailPengaturanMetodePembayaranPage() {
 
               <div className="py-2.5 flex items-center">
                 <span className="w-48 font-bold text-blue-700">Format</span>
-                <span className="flex-1 text-gray-800 font-normal font-mono text-xs">
+                <span className="flex-1 text-gray-800 font-normal text-xs">
                   {formData.format || ""}
                 </span>
               </div>
@@ -320,14 +322,14 @@ export default function DetailPengaturanMetodePembayaranPage() {
           </div>
 
           <div className="space-y-1.5">
-            <div className="text-sm font-bold text-[#337ab7]">
+            <div className="text-sm font-bold text-blue-700">
               Periode Masuk Mahasiswa & Pendaftar Baru
             </div>
             <div className="text-sm text-gray-700">
               Diterapkan pada semua periode masuk dan seterusnya
             </div>
             {isEdit && (
-              <div className="flex items-center gap-1.5 text-xs sm:text-sm text-[#337ab7] mt-3 bg-blue-50/50 p-2 rounded">
+              <div className="flex items-center gap-1.5 text-xs sm:text-sm text-blue-700 mt-3 bg-blue-50/50 p-2 rounded">
                 <IoInformationCircle className="text-base text-blue-600 shrink-0" />
                 <span>
                   Tidak dapat diubah, karena Aturan Periode Masuk tidak aktif

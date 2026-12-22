@@ -146,7 +146,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
               e.stopPropagation();
               onView && onView(item);
             }}
-            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600 cursor-pointer transition-colors"
+            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500 cursor-pointer transition-colors"
             title="Lihat detail"
           >
             <IoEye size={16} />
@@ -158,7 +158,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
                 e.stopPropagation();
                 onWarning && onWarning(item);
               }}
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
               title="Catatan potongan"
             >
               <IoWarning size={16} />
@@ -171,7 +171,7 @@ const TagihanTable: React.FC<TagihanTableProps> = ({
                 e.stopPropagation();
                 onDelete && onDelete(item);
               }}
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer transition-colors"
+              className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer transition-colors"
               title="Hapus tagihan"
             >
               <IoTrash size={16} />

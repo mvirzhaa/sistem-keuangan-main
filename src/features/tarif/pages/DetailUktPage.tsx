@@ -8,6 +8,7 @@ import IconButton from "../../../components/button/IconButton";
 import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifySuccess } from "../../../common/helpers/toast";
 import { IoArrowBack, IoAdd, IoPencil, IoTrash } from "react-icons/io5";
 import { IoMdClose, IoMdSave } from "react-icons/io";
 import {
@@ -175,6 +176,7 @@ export default function DetailUktPage() {
     setErrors({});
     setIsSaveConfirmOpen(false);
     setMode("view");
+    notifySuccess("Tarif UKT berhasil diperbarui");
   };
 
   const handleCancelEdit = () => {
@@ -186,6 +188,7 @@ export default function DetailUktPage() {
   const handleConfirmDelete = () => {
     if (currentItem?.id) {
       deleteMockTarifUkt(currentItem.id);
+      notifySuccess("Tarif UKT berhasil dihapus");
     }
     setIsDeleteModalOpen(false);
     navigate(ROUTES.TARIF.UKT);
@@ -298,7 +301,7 @@ export default function DetailUktPage() {
         message="Apakah anda yakin akan menghapus data ini?"
         cancelText="Batalkan"
         confirmText="Ya, Yakin"
-        confirmVariant="primary"
+        confirmVariant="danger"
       />
     </div>
   );

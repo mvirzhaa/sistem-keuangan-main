@@ -218,7 +218,7 @@ const UktMahasiswaTable: React.FC<UktMahasiswaTableProps> = ({
                   e.stopPropagation();
                   handleSave(item);
                 }}
-                className="w-7 h-7 flex items-center justify-center bg-[#00a65a] hover:bg-[#008d4c] text-white rounded transition-colors cursor-pointer shadow-xs"
+                className="w-7 h-7 flex items-center justify-center bg-green-600 hover:bg-green-700 text-white rounded transition-colors cursor-pointer shadow-xs"
                 title="Simpan"
               >
                 <IoMdSave size={16} />
@@ -229,7 +229,7 @@ const UktMahasiswaTable: React.FC<UktMahasiswaTableProps> = ({
                   e.stopPropagation();
                   handleResetOrCancel();
                 }}
-                className="w-7 h-7 flex items-center justify-center bg-[#f39c12] hover:bg-[#e08e0b] text-white rounded transition-colors cursor-pointer shadow-xs"
+                className="w-7 h-7 flex items-center justify-center bg-amber-500 hover:bg-amber-500 text-white rounded transition-colors cursor-pointer shadow-xs"
                 title="Batal / Reset"
               >
                 <IoMdRefresh size={16} />
@@ -246,7 +246,7 @@ const UktMahasiswaTable: React.FC<UktMahasiswaTableProps> = ({
                 e.stopPropagation();
                 handleStartEdit(item);
               }}
-              className="p-1.5 bg-[#E08E0B] text-white rounded hover:bg-[#c97f09] transition-colors cursor-pointer shadow-xs"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 transition-colors cursor-pointer shadow-xs"
               title={isPendaftar ? "Edit Kelompok Pendaftar" : "Edit Kelompok Mahasiswa"}
             >
               <MdEdit size={16} />

@@ -158,7 +158,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
         {/* Kolom Kiri 1: Penerima */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Penerima
           </label>
           <SearchableDropdown
@@ -172,7 +172,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 1: Periode Tagihan */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Periode Tagihan
           </label>
           <SearchableDropdown
@@ -186,7 +186,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 2: Kelompok */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Kelompok
           </label>
           <SearchableDropdown
@@ -200,7 +200,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 2: Jenis Tagihan */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Jenis Tagihan
           </label>
           <SearchableDropdown
@@ -214,7 +214,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 3: Cicilan Ke- */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Cicilan Ke-
           </label>
           <SearchableDropdown
@@ -228,7 +228,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 3: Status Tagihan */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Status Tagihan
           </label>
           <SearchableDropdown
@@ -242,7 +242,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 4: Angkatan */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Angkatan
           </label>
           <SearchableDropdown
@@ -256,7 +256,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 4: Program Studi */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Program Studi
           </label>
           <SearchableDropdown
@@ -270,7 +270,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 5: Gelombang */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Gelombang
           </label>
           <SearchableDropdown
@@ -284,7 +284,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kanan 5: Jalur Pendaftaran */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Jalur Pendaftaran
           </label>
           <SearchableDropdown
@@ -298,7 +298,7 @@ const FilterDataTagihanCard: React.FC<FilterDataTagihanProps> = ({
 
         {/* Kolom Kiri 6: Sistem Kuliah */}
         <div className="flex items-center justify-between">
-          <label className="w-36 font-semibold text-label text-sm">
+          <label className="w-36 font-semibold text-blue-700 text-xs">
             Sistem Kuliah
           </label>
           <SearchableDropdown

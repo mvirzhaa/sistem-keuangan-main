@@ -115,7 +115,7 @@ export default function DetailMonitoringTagihanMahasiswaPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.OPERASIONAL.MONITORING_TAGIHAN)}
-            className="px-3 py-1.5 bg-cyan-500 hover:bg-cyan-600 text-white rounded text-xs font-semibold flex items-center space-x-1 cursor-pointer shadow-xs transition-colors"
+            className="px-3 py-1.5 bg-cyan-500 hover:bg-cyan-500 text-white rounded text-xs font-semibold flex items-center space-x-1 cursor-pointer shadow-xs transition-colors"
           >
             <IoIosArrowBack size={15} />
             <span>Kembali ke Daftar</span>
@@ -123,54 +123,54 @@ export default function DetailMonitoringTagihanMahasiswaPage() {
         </div>
 
         {/* Kotak Informasi Metadata dengan Garis Kiri Biru */}
-        <div className="border-l-4 border-blue-200 bg-[#f0f7fe] p-3 sm:p-4 mb-4 text-[13px]">
+        <div className="border-l-4 border-blue-200 bg-blue-50 p-3 sm:p-4 mb-4 text-[13px]">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-12">
             <div className="space-y-1.5">
               <div className="flex items-center gap-x-10">
-                <span className="w-44 font-semibold text-[#517fa4]">
+                <span className="w-44 font-semibold text-blue-700">
                   Periode Tagihan
                 </span>
-                <span className="text-[#333333] font-normal">
+                <span className="text-gray-800 font-normal">
                   {detail.periodeTagihan}
                 </span>
               </div>
               <div className="flex items-center gap-x-10">
-                <span className="w-44 font-semibold text-[#517fa4]">
+                <span className="w-44 font-semibold text-blue-700">
                   Program Studi
                 </span>
-                <span className="text-[#333333] font-normal">{detail.unit}</span>
+                <span className="text-gray-800 font-normal">{detail.unit}</span>
               </div>
               <div className="flex items-center gap-x-10">
-                <span className="w-44 font-semibold text-[#517fa4]">
+                <span className="w-44 font-semibold text-blue-700">
                   Jalur Pendaftaran
                 </span>
-                <span className="text-[#333333] font-normal">
+                <span className="text-gray-800 font-normal">
                   {detail.jalurPendaftaran}
                 </span>
               </div>
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center gap-x-10">
-                <span className="w-44 font-semibold text-[#517fa4]">
+                <span className="w-44 font-semibold text-blue-700">
                   Periode Masuk
                 </span>
-                <span className="text-[#333333] font-normal">
+                <span className="text-gray-800 font-normal">
                   {detail.periodeMasuk}
                 </span>
               </div>
               <div className="flex items-center gap-x-10">
-                <span className="w-44 font-semibold text-[#517fa4]">
+                <span className="w-44 font-semibold text-blue-700">
                   Sistem Kuliah
                 </span>
-                <span className="text-[#333333] font-normal">
+                <span className="text-gray-800 font-normal">
                   {detail.sistemKuliah}
                 </span>
               </div>
               <div className="flex items-center gap-x-10">
-                <span className="w-44 font-semibold text-[#517fa4]">
+                <span className="w-44 font-semibold text-blue-700">
                   Gelombang
                 </span>
-                <span className="text-[#333333] font-normal">
+                <span className="text-gray-800 font-normal">
                   {detail.gelombang}
                 </span>
               </div>
@@ -179,14 +179,14 @@ export default function DetailMonitoringTagihanMahasiswaPage() {
         </div>
 
         {/* Kotak Keterangan dengan Garis Kiri Biru */}
-        <div className="border-l-4 border-blue-200 bg-[#f0f7fe] p-3 sm:p-4 mb-5 text-[13px] text-[#333333]">
-          <h3 className="font-bold text-[#333333] mb-1.5 text-xs">
+        <div className="border-l-4 border-blue-200 bg-blue-50 p-3 sm:p-4 mb-5 text-[13px] text-gray-800">
+          <h3 className="font-bold text-gray-800 mb-1.5 text-xs">
             Keterangan
           </h3>
           <ul className="space-y-1 leading-relaxed text-[13px]">
             <li className="flex items-center">
               <span className="mr-2 font-bold">•</span>
-              <span className="text-[#f05545] font-bold mr-1.5">✖</span>
+              <span className="text-red-600 font-bold mr-1.5">✖</span>
               <span>: Belum memiliki tagihan tetapi mempunyai tarif</span>
             </li>
             <li className="flex items-center">

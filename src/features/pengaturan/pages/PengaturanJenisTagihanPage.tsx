@@ -6,6 +6,7 @@ import PengaturanJenisTagihanTable, {
   type PengaturanJenisTagihanTableHandle,
 } from "../components/PengaturanJenisTagihanTable";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import { notifySuccess } from "../../../common/helpers/toast";
 
 let inMemoryJenisTagihanPeriode = "2024 Genap";
 
@@ -33,6 +34,7 @@ export default function PengaturanJenisTagihanPage() {
     tableRef.current?.save();
     setIsConfirmSaveOpen(false);
     setShowSuccessAlert(true);
+    notifySuccess("Pengaturan jenis tagihan berhasil disimpan");
   };
 
   return (
@@ -43,12 +45,12 @@ export default function PengaturanJenisTagihanPage() {
       </div>
 
       {showSuccessAlert && (
-        <div className="bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-3 rounded mb-4 flex justify-between items-center text-xs sm:text-sm shadow-xs transition-all">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded mb-4 flex justify-between items-center text-xs sm:text-sm shadow-xs transition-all">
           <span>Pengaturan jenis tagihan berhasil disimpan</span>
           <button
             type="button"
             onClick={() => setShowSuccessAlert(false)}
-            className="text-[#3c763d] hover:text-green-900 font-bold text-lg leading-none cursor-pointer opacity-70 hover:opacity-100"
+            className="text-emerald-800 hover:text-green-900 font-bold text-lg leading-none cursor-pointer opacity-70 hover:opacity-100"
             aria-label="Close"
           >
             &times;

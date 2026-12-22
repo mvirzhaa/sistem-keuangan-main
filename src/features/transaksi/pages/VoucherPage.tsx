@@ -9,6 +9,7 @@ import Dropdown from "../../../components/inputs/Dropdown";
 import IconButton from "../../../components/button/IconButton";
 import VoucherTable, { type VoucherData } from "../components/VoucherTable";
 import transaksiApi from "../services/transaksi.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 export default function VoucherPage() {
   document.title = "Penerima Voucher";
@@ -109,6 +110,7 @@ export default function VoucherPage() {
       // 2. Filter Voucher
       if (
         filters.voucher &&
+        filters.voucher !== "-- Semua Voucher --" &&
         filters.voucher !== "-- Semua Potongan --" &&
         item.voucher &&
         !item.voucher.toLowerCase().includes(filters.voucher.toLowerCase())
@@ -156,8 +158,10 @@ export default function VoucherPage() {
             : v
         )
       );
+      notifySuccess("Nominal voucher berhasil diperbarui");
     } catch (err) {
       console.error("Gagal mengupdate nominal voucher:", err);
+      notifyError("Gagal memperbarui nominal voucher");
       // Fallback update state lokal jika mock PATCH offline
       setDataList((prev) =>
         prev.map((v) =>

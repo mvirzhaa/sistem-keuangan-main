@@ -134,7 +134,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
         {/* Kolom Kiri */}
         <div className="space-y-3">
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-semibold text-label">
+            <label className="col-span-4 text-xs font-semibold text-blue-700">
               Periode Masuk<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -155,7 +155,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           </div>
 
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-semibold text-label">
+            <label className="col-span-4 text-xs font-semibold text-blue-700">
               Gelombang<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -176,7 +176,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           </div>
 
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-semibold text-label">
+            <label className="col-span-4 text-xs font-semibold text-blue-700">
               Sistem Kuliah<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -200,7 +200,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
         {/* Kolom Kanan */}
         <div className="space-y-3">
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-semibold text-label">
+            <label className="col-span-4 text-xs font-semibold text-blue-700">
               Jalur Pendaftaran<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -221,7 +221,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           </div>
 
           <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-            <label className="col-span-4 text-sm font-semibold text-label">
+            <label className="col-span-4 text-xs font-semibold text-blue-700">
               Program Studi<span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className="col-span-8 text-sm text-gray-800">
@@ -253,7 +253,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           {/* Kolom Kiri */}
           <div className="space-y-3">
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-semibold text-label">
+              <label className="col-span-4 text-xs font-semibold text-blue-700">
                 Kelompok UKT<span className="text-red-500 ml-0.5">*</span>
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -274,7 +274,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
             </div>
 
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-semibold text-label">
+              <label className="col-span-4 text-xs font-semibold text-blue-700">
                 Kuota Penerima UKT
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -295,7 +295,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           {/* Kolom Kanan */}
           <div className="space-y-3">
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-semibold text-label">
+              <label className="col-span-4 text-xs font-semibold text-blue-700">
                 Nominal Tarif (Rp.)
                 <span className="text-red-500 ml-0.5">*</span>
               </label>
@@ -316,7 +316,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
                           .formatted,
                       )
                     }
-                    error={errors.nominalTarif ? "true" : undefined}
+                    error={errors.nominalTarif ? "Nominal tarif wajib diisi" : undefined}
                     inputClassName={`text-right ${
                       errors.nominalTarif
                         ? "!border-red-500 ring-1 ring-red-500"
@@ -329,7 +329,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
             </div>
 
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-semibold text-label">
+              <label className="col-span-4 text-xs font-semibold text-blue-700">
                 Jml. Cicilan<span className="text-red-500 ml-0.5">*</span>
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -364,7 +364,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
                   key={item.index}
                   className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100"
                 >
-                  <label className="col-span-4 text-sm font-semibold text-label">
+                  <label className="col-span-4 text-xs font-semibold text-blue-700">
                     Nominal Cicilan Ke-{item.labelNo}
                   </label>
                   <div className="col-span-8 text-sm text-gray-800">
@@ -399,7 +399,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
                   key={item.index}
                   className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100"
                 >
-                  <label className="col-span-4 text-sm font-semibold text-label">
+                  <label className="col-span-4 text-xs font-semibold text-blue-700">
                     Nominal Cicilan Ke-{item.labelNo}
                   </label>
                   <div className="col-span-8 text-sm text-gray-800">
@@ -441,7 +441,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           {/* Kolom Kiri */}
           <div className="space-y-3">
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-semibold text-label">
+              <label className="col-span-4 text-xs font-semibold text-blue-700">
                 Frekuensi Denda
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -461,7 +461,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
             </div>
 
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-semibold text-label">
+              <label className="col-span-4 text-xs font-semibold text-blue-700">
                 Nominal Denda (Rp.)
               </label>
               <div className="col-span-8 text-sm text-gray-800">
@@ -491,7 +491,7 @@ const DetailTarifUktForm: React.FC<DetailTarifUktFormProps> = ({
           {/* Kolom Kanan */}
           <div className="space-y-3">
             <div className="grid grid-cols-12 items-center gap-4 py-1 border-b border-gray-100">
-              <label className="col-span-4 text-sm font-semibold text-label">
+              <label className="col-span-4 text-xs font-semibold text-blue-700">
                 Max. Denda (Rp.)
               </label>
               <div className="col-span-8 text-sm text-gray-800">

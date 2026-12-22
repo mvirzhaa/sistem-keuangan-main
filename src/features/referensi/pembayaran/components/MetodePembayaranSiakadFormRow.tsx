@@ -92,7 +92,7 @@ const MetodePembayaranSiakadFormRow: React.FC<
           <button
             type="button"
             onClick={handleSave}
-            className="p-1.5 bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white rounded transition-colors cursor-pointer shadow-xs"
+            className="p-1.5 bg-green-600 hover:bg-green-700 active:bg-green-800 text-white rounded transition-colors cursor-pointer shadow-xs"
             title="Simpan"
           >
             <IoSave size={15} />
@@ -100,7 +100,7 @@ const MetodePembayaranSiakadFormRow: React.FC<
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 bg-[#f39c12] hover:bg-[#e08e0b] active:bg-[#d68000] text-white rounded transition-colors cursor-pointer shadow-xs"
+            className="p-1.5 bg-amber-500 hover:bg-amber-500 active:bg-amber-700 text-white rounded transition-colors cursor-pointer shadow-xs"
             title="Batal"
           >
             <IoMdRefresh size={15} />

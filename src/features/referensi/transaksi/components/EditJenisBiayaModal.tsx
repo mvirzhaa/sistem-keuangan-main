@@ -93,7 +93,7 @@ const EditJenisBiayaModal: React.FC<EditJenisBiayaModalProps> = ({
     >
       <form onSubmit={handleSave}>
         <div className="flex items-start gap-4 mt-2 mb-8">
-          <label className="w-28 pt-2 text-sm font-bold text-label">
+          <label className="w-28 pt-2 text-xs font-bold text-blue-700">
             Jenis Biaya
           </label>
 
@@ -151,7 +151,7 @@ const EditJenisBiayaModal: React.FC<EditJenisBiayaModalProps> = ({
                           onClick={() => handleSelect(option)}
                           className={`px-3.5 py-2 text-sm cursor-pointer transition-colors ${
                             isSelected
-                              ? "bg-[#255799] text-white font-medium"
+                              ? "bg-blue-700 text-white font-medium"
                               : "text-gray-700 hover:bg-blue-50 hover:text-blue-800"
                           }`}
                         >
@@ -170,7 +170,7 @@ const EditJenisBiayaModal: React.FC<EditJenisBiayaModalProps> = ({
         <div className="flex justify-end pt-2 border-t border-gray-100">
           <button
             type="submit"
-            className="bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white px-5 py-2 rounded font-semibold text-sm flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            className="bg-green-600 hover:bg-green-700 active:bg-green-800 text-white px-5 py-2 rounded font-semibold text-sm flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
           >
             <IoMdSave size={18} />
             <span>Simpan</span>

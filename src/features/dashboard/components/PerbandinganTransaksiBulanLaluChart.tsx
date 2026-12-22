@@ -19,7 +19,7 @@ export default function PerbandinganTransaksiBulanLaluChart() {
         type: "spline",
         backgroundColor: "#ffffff",
         style: {
-          fontFamily: "Inter, system-ui, sans-serif",
+          fontFamily: "Poppins, system-ui, sans-serif",
         },
         height: 420,
       },
@@ -126,7 +126,7 @@ export default function PerbandinganTransaksiBulanLaluChart() {
           const point = ctx.point || ctx;
           const displayVal = point.formattedText || `${this.y}G`;
           return `
-            <div style="font-size: 12px; font-family: Inter, system-ui, sans-serif; line-height: 1.4;">
+            <div style="font-size: 12px; font-family: Poppins, system-ui, sans-serif; line-height: 1.4;">
               <div style="color: #475569; margin-bottom: 3px;">${this.x}</div>
               <div style="color: #1e293b; font-weight: 500;">
                 <span style="color: ${this.series.color}; font-size: 13px; margin-right: 4px;">●</span>${this.series.name}: <b>${displayVal}</b>

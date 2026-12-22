@@ -11,6 +11,7 @@ import PengaturanAturanAkademikTable, {
 import InformasiModal from "../../../components/modal/InformasiModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import { ROUTES } from "../../../common/routes/routes";
+import { notifySuccess } from "../../../common/helpers/toast";
 
 export default function PengaturanAturanAkademikPage() {
   document.title = "Pengaturan - Aturan Akademik";
@@ -292,9 +293,9 @@ export default function PengaturanAturanAkademikPage() {
     switch (activeTab) {
       case "cuti":
         return (
-          <div className="bg-[#fef9e7] border border-[#f9e7a2] rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-[#f59e0b] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+              <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                 !
               </div>
               <div>
@@ -311,7 +312,7 @@ export default function PengaturanAturanAkademikPage() {
               onClick={() =>
                 navigate(ROUTES.REFERENSI.TRANSAKSI.AKUN_TRANSAKSI)
               }
-              className="bg-[#d97706] hover:bg-[#b45309] text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
+              className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
             >
               Atur Jenis Tagihan
             </button>
@@ -320,9 +321,9 @@ export default function PengaturanAturanAkademikPage() {
 
       case "khs":
         return (
-          <div className="bg-[#fef9e7] border border-[#f9e7a2] rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-[#f59e0b] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+              <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                 !
               </div>
               <div>
@@ -341,7 +342,7 @@ export default function PengaturanAturanAkademikPage() {
                   'Silakan hubungi bagian akademik untuk mengubah data "Aturan Akademik - KHS" sebagai syarat pembayaran mahasiswa.',
                 )
               }
-              className="bg-[#d97706] hover:bg-[#b45309] text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
+              className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
             >
               Ubah Tanggal
             </button>
@@ -350,9 +351,9 @@ export default function PengaturanAturanAkademikPage() {
 
       case "krs_reguler":
         return (
-          <div className="bg-[#fef9e7] border border-[#f9e7a2] rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-[#f59e0b] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+              <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                 !
               </div>
               <div>
@@ -371,7 +372,7 @@ export default function PengaturanAturanAkademikPage() {
                   'Silakan hubungi bagian akademik untuk mengubah data "Aturan Akademik - KRS" sebagai syarat pembayaran mahasiswa.',
                 )
               }
-              className="bg-[#d97706] hover:bg-[#b45309] text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
+              className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
             >
               Ubah Tanggal
             </button>
@@ -380,9 +381,9 @@ export default function PengaturanAturanAkademikPage() {
 
       case "presensi":
         return (
-          <div className="bg-[#fef9e7] border border-[#f9e7a2] rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-[#f59e0b] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+              <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                 !
               </div>
               <div>
@@ -401,7 +402,7 @@ export default function PengaturanAturanAkademikPage() {
                   'Silakan hubungi bagian akademik untuk mengubah data "Aturan Akademik - Presensi" sebagai syarat pembayaran mahasiswa.',
                 )
               }
-              className="bg-[#d97706] hover:bg-[#b45309] text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
+              className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
             >
               Ubah Tanggal
             </button>
@@ -410,7 +411,7 @@ export default function PengaturanAturanAkademikPage() {
 
       case "proposal":
         return (
-          <div className="bg-[#fdf2f2] border border-[#f8b4b4] rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="bg-red-50 border border-red-200 rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-start gap-3">
               <div className="text-red-600 shrink-0 mt-0.5">
                 <IoWarning size={22} />
@@ -429,7 +430,7 @@ export default function PengaturanAturanAkademikPage() {
               onClick={() =>
                 navigate(ROUTES.REFERENSI.TRANSAKSI.AKUN_TRANSAKSI)
               }
-              className="bg-[#d9534f] hover:bg-[#c9302c] text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
             >
               Atur Jenis Tagihan
             </button>
@@ -438,9 +439,9 @@ export default function PengaturanAturanAkademikPage() {
 
       case "skripsi":
         return (
-          <div className="bg-[#fef9e7] border border-[#f9e7a2] rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-[#f59e0b] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+              <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                 !
               </div>
               <div>
@@ -457,7 +458,7 @@ export default function PengaturanAturanAkademikPage() {
               onClick={() =>
                 navigate(ROUTES.REFERENSI.TRANSAKSI.AKUN_TRANSAKSI)
               }
-              className="bg-[#d97706] hover:bg-[#b45309] text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
+              className="bg-amber-500 hover:bg-amber-500 text-white px-4 py-2 rounded text-xs font-medium cursor-pointer transition-colors shrink-0 shadow-xs"
             >
               Atur Jenis Tagihan
             </button>
@@ -466,9 +467,9 @@ export default function PengaturanAturanAkademikPage() {
 
       case "uas":
         return (
-          <div className="bg-[#fef9e7] border border-[#f9e7a2] rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-[#f59e0b] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+              <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                 !
               </div>
               <div>
@@ -496,9 +497,9 @@ export default function PengaturanAturanAkademikPage() {
 
       case "uts":
         return (
-          <div className="bg-[#fef9e7] border border-[#f9e7a2] rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-[#f59e0b] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+              <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                 !
               </div>
               <div>
@@ -536,7 +537,7 @@ export default function PengaturanAturanAkademikPage() {
         <div className="flex flex-col space-y-6">
           {/* Info Card */}
           <div className="border border-cyan-400 bg-cyan-50 rounded-lg p-3.5 text-xs flex items-center gap-2.5">
-            <div className="w-5 h-5 rounded-full bg-cyan-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
+            <div className="w-5 h-5 rounded-full bg-cyan-500 text-white font-bold flex items-center justify-center text-xs shrink-0">
               !
             </div>
             <span className="text-gray-800 font-medium">
@@ -546,7 +547,7 @@ export default function PengaturanAturanAkademikPage() {
 
           {/* Section 1: Universitas Ibn Khaldun */}
           <div>
-            <h2 className="text-base font-bold text-[#004e82] mb-3 pb-1 border-b-2 border-b-[#004e82]">
+            <h2 className="text-base font-bold text-navy mb-3 pb-1 border-b-2 border-b-navy">
               Universitas Ibn Khaldun
             </h2>
             <PengaturanAturanAkademikTable
@@ -560,7 +561,7 @@ export default function PengaturanAturanAkademikPage() {
 
           {/* Section 2: S1 - Pendidikan Masyarakat */}
           <div>
-            <h2 className="text-base font-bold text-[#004e82] mb-3 pb-1 border-b-2 border-b-[#004e82]">
+            <h2 className="text-base font-bold text-navy mb-3 pb-1 border-b-2 border-b-navy">
               S1 - Pendidikan Masyarakat
             </h2>
             <PengaturanAturanAkademikTable
@@ -580,7 +581,7 @@ export default function PengaturanAturanAkademikPage() {
         <div className="flex flex-col space-y-6">
           {/* Info Card */}
           <div className="border border-cyan-400 bg-cyan-50 rounded-lg p-3.5 text-xs flex items-center gap-2.5">
-            <div className="w-5 h-5 rounded-full bg-cyan-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
+            <div className="w-5 h-5 rounded-full bg-cyan-500 text-white font-bold flex items-center justify-center text-xs shrink-0">
               !
             </div>
             <span className="text-gray-800 font-medium">
@@ -590,7 +591,7 @@ export default function PengaturanAturanAkademikPage() {
 
           {/* Section 1: Fakultas Teknik dan Sains */}
           <div>
-            <h2 className="text-base font-bold text-[#004e82] mb-3 pb-1 border-b-2 border-b-[#004e82]">
+            <h2 className="text-base font-bold text-navy mb-3 pb-1 border-b-2 border-b-navy">
               Fakultas Teknik dan Sains
             </h2>
             <PengaturanAturanAkademikTable
@@ -604,7 +605,7 @@ export default function PengaturanAturanAkademikPage() {
 
           {/* Section 2: Fakultas Ilmu Kesehatan */}
           <div>
-            <h2 className="text-base font-bold text-[#004e82] mb-3 pb-1 border-b-2 border-b-[#004e82]">
+            <h2 className="text-base font-bold text-navy mb-3 pb-1 border-b-2 border-b-navy">
               Fakultas Ilmu Kesehatan
             </h2>
             <PengaturanAturanAkademikTable
@@ -628,7 +629,7 @@ export default function PengaturanAturanAkademikPage() {
 
     return (
       <div>
-        <h2 className="text-base font-bold text-[#004e82] mb-3 pb-1 border-b-2 border-b-[#004e82]">
+        <h2 className="text-base font-bold text-navy mb-3 pb-1 border-b-2 border-b-navy">
           Universitas Ibn Khaldun
         </h2>
 
@@ -660,7 +661,7 @@ export default function PengaturanAturanAkademikPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.PENGATURAN.DETAIL_ATURAN_AKADEMIK)}
-            className="bg-[#00a65a] hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <IoMdAdd size={16} />
             Tambah
@@ -668,7 +669,7 @@ export default function PengaturanAturanAkademikPage() {
           <button
             type="button"
             onClick={handleBatchDelete}
-            className="bg-[#dd4b39] hover:bg-red-600 text-white px-3.5 py-1.5 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="bg-red-600 hover:bg-red-600 text-white px-3.5 py-1.5 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <IoMdTrash size={16} />
             Hapus
@@ -720,6 +721,7 @@ export default function PengaturanAturanAkademikPage() {
         onConfirm={() => {
           setShowDeleteModal(false);
           setSelectedIds([]);
+          notifySuccess("Aturan akademik berhasil dihapus");
         }}
         title="Konfirmasi"
         message="Apakah anda yakin akan menghapus data ini?"

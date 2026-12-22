@@ -16,6 +16,7 @@ import TagihanTable, {
 import IconButton from "../../../components/button/IconButton";
 import HighlightText from "../../../components/highlightText/HighLightText";
 import { operasionalApi } from "../services/operasional.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 export interface Student extends MahasiswaData {
   id?: string;
@@ -212,11 +213,12 @@ export default function PembayaranPage() {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(payload.totalBayar);
-      setPaymentSuccess(
-        `Pembayaran ${payload.items.length} tagihan untuk ${displayName} (${identifier}) sebesar Rp ${formattedTotal} berhasil diproses.`,
-      );
+      const successMsg = `Pembayaran ${payload.items.length} tagihan untuk ${displayName} (${identifier}) sebesar Rp ${formattedTotal} berhasil diproses.`;
+      setPaymentSuccess(successMsg);
+      notifySuccess("Pembayaran berhasil diproses", successMsg);
     } catch (err) {
       console.error("Gagal memproses pembayaran tagihan:", err);
+      notifyError("Gagal memproses pembayaran tagihan");
     } finally {
       setSubmittingPayment(false);
     }

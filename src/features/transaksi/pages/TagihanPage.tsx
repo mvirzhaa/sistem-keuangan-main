@@ -23,6 +23,7 @@ import UpdateDataTagihanModal from "../../../components/modal/UpdateDataTagihanM
 import ImportTransaksiModal from "../../../components/modal/ImportTransaksiModal";
 import { ROUTES } from "../../../common/routes/routes";
 import transaksiApi from "../services/transaksi.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 import { TRANSAKSI_REFERENSI as referensi } from "../constants/transaksiReferensi";
 
 const buildSearchCategoryOptions = (penerima?: string) => [
@@ -201,17 +202,21 @@ export default function TagihanPage() {
         await transaksiApi.deleteTagihan(itemToDelete.id).catch(() => {});
         setTagihanList((prev) => prev.filter((item) => item.id !== itemToDelete.id));
         setSelectedTagihan((prev) => prev.filter((item) => item.id !== itemToDelete.id));
+        notifySuccess("Data tagihan berhasil dihapus");
       } else if (selectedTagihan.length > 0) {
         // Hapus batch yang dipilih
+        const count = selectedTagihan.length;
         const idsToDelete = new Set(selectedTagihan.map((item) => item.id));
         for (const item of selectedTagihan) {
           await transaksiApi.deleteTagihan(item.id).catch(() => {});
         }
         setTagihanList((prev) => prev.filter((item) => !idsToDelete.has(item.id)));
         setSelectedTagihan([]);
+        notifySuccess(`${count} data tagihan berhasil dihapus`);
       }
     } catch (err) {
       console.error("Gagal menghapus tagihan:", err);
+      notifyError("Gagal menghapus data tagihan");
     } finally {
       setDeleteLoading(false);
       setIsKonfirmasiModalOpen(false);
@@ -273,6 +278,7 @@ export default function TagihanPage() {
       );
     }
     setIsJatuhTempoModalOpen(false);
+    notifySuccess(`Tanggal jatuh tempo berhasil diatur ke ${tanggalFormatted}`);
   };
 
   // 2. Eksekusi Set Tgl. Akhir Dispensasi (Gambar 2)
@@ -297,6 +303,7 @@ export default function TagihanPage() {
       );
     }
     setIsDispensasiModalOpen(false);
+    notifySuccess(`Tanggal akhir dispensasi berhasil diatur ke ${tanggalFormatted}`);
   };
 
   // 3. Eksekusi Batal Dispensasi / Unset Dispensasi (Gambar 3)
@@ -321,44 +328,35 @@ export default function TagihanPage() {
       );
     }
     setIsBatalDispensasiModalOpen(false);
+    notifySuccess("Dispensasi tagihan berhasil dibatalkan");
   };
 
   // 4. Eksekusi Kirim Notifikasi (Gambar 4)
   const handleConfirmKirimNotifikasi = () => {
     const targetCount =
       selectedTagihan.length > 0 ? selectedTagihan.length : tagihanList.length;
-    console.log(
-      `Notifikasi tagihan berhasil dikirim untuk ${targetCount} tagihan (${
-        selectedTagihan.length > 0 ? "berdasarkan data pilihan" : "ke semua orang"
-      })`
-    );
     setIsKirimNotifikasiModalOpen(false);
+    notifySuccess(`Notifikasi berhasil dikirim untuk ${targetCount} tagihan`);
   };
 
   // 5. Eksekusi Kirim Email (Gambar 5)
   const handleConfirmKirimEmail = () => {
     const targetCount =
       selectedTagihan.length > 0 ? selectedTagihan.length : tagihanList.length;
-    console.log(
-      `Email detail tagihan berhasil dikirim untuk ${targetCount} tagihan (${
-        selectedTagihan.length > 0 ? "berdasarkan data pilihan" : "ke semua orang"
-      })`
-    );
     setIsKirimEmailModalOpen(false);
+    notifySuccess(`Email detail tagihan berhasil dikirim untuk ${targetCount} tagihan`);
   };
 
   // 6. Eksekusi Update Data Tagihan via Excel
   const handleUpdateDataTagihan = (file: File) => {
-    console.log("File Excel update diterima:", file.name);
-    alert(`File ${file.name} berhasil diunggah untuk update data tagihan.`);
     setIsUpdateModalOpen(false);
+    notifySuccess(`File "${file.name}" berhasil diunggah untuk update data tagihan`);
   };
 
   // 7. Eksekusi Import Transaksi via Excel
   const handleImportTransaksi = (file: File) => {
-    console.log("File Excel import diterima:", file.name);
-    alert(`File ${file.name} berhasil diimpor.`);
     setIsImportModalOpen(false);
+    notifySuccess(`File "${file.name}" berhasil diimpor`);
   };
 
   // Filter Data gabungan (Filter Card + Search)
@@ -632,7 +630,7 @@ export default function TagihanPage() {
               <button
                 type="button"
                 onClick={() => setIsAksiOpen((prev) => !prev)}
-                className="h-[34px] px-3 bg-[#E08E0B] hover:bg-[#c97f0a] text-white text-xs font-medium rounded flex items-center justify-center space-x-1.5 transition-colors cursor-pointer shadow-xs"
+                className="h-[34px] px-3 bg-amber-500 hover:bg-amber-500 text-white text-xs font-medium rounded flex items-center justify-center space-x-1.5 transition-colors cursor-pointer shadow-xs"
                 title="Menu Aksi"
               >
                 <IoMdSettings className="text-base" />

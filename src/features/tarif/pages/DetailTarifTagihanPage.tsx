@@ -20,6 +20,7 @@ import DistribusiTagihanPerSemesterTable, {
 } from "../components/DistribusiTagihanPerSemesterTable";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
 import InformasiModal from "../../../components/modal/InformasiModal";
+import { notifySuccess } from "../../../common/helpers/toast";
 import {
   formatCurrencyID,
   parseCurrencyInput,
@@ -252,6 +253,11 @@ export default function DetailTarifTagihanPage() {
     const saved = tarifTagihanService.save(toSave);
     setCurrentItem(saved);
     setIsSaveConfirmOpen(false);
+    notifySuccess(
+      mode === "edit"
+        ? "Tarif tagihan berhasil diperbarui"
+        : "Tarif tagihan berhasil ditambahkan",
+    );
     navigate(ROUTES.TARIF.TAGIHAN);
   };
 
@@ -259,6 +265,7 @@ export default function DetailTarifTagihanPage() {
   const handleConfirmDelete = () => {
     if (currentItem?.id) {
       tarifTagihanService.delete(currentItem.id);
+      notifySuccess("Tarif tagihan berhasil dihapus");
     }
     setIsDeleteModalOpen(false);
     navigate(ROUTES.TARIF.TAGIHAN);
@@ -284,7 +291,10 @@ export default function DetailTarifTagihanPage() {
 
   // Format currency helper
   const formatCurrency = (amount: number) => {
-    return `${amount.toLocaleString("id-ID")},00`;
+    return Number(amount || 0).toLocaleString("id-ID", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   };
 
   return (
@@ -406,7 +416,7 @@ export default function DetailTarifTagihanPage() {
             {/* Left Column */}
             <div>
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Periode Masuk
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -415,7 +425,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Gelombang
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -424,7 +434,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Sistem Kuliah
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -433,7 +443,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Jalur Pendaftaran
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -442,7 +452,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Program Studi
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -451,7 +461,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Jenis Akun
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -460,7 +470,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Jml. Cicilan
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -472,7 +482,7 @@ export default function DetailTarifTagihanPage() {
             {/* Right Column */}
             <div>
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   SKS Semester (Rp.)
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -483,7 +493,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Nominal Tarif (Rp.)
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -492,7 +502,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Frekuensi Denda
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -504,7 +514,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Nominal Denda (Rp.)
                 </span>
                 <span className="text-sm text-gray-800 font-normal">
@@ -513,7 +523,7 @@ export default function DetailTarifTagihanPage() {
               </div>
 
               <div className="flex items-center py-2.5">
-                <span className="w-48 text-sm font-semibold text-blue-600 flex-shrink-0">
+                <span className="w-48 text-xs font-semibold text-blue-700 flex-shrink-0">
                   Max. Denda (Rp.)
                 </span>
                 <span className="text-sm text-gray-800 font-normal">

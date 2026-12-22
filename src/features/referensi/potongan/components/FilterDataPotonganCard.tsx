@@ -92,7 +92,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label text-sm">
+          <label className="w-32 font-semibold text-blue-700 text-xs">
             Jenis Potongan
           </label>
           <Dropdown
@@ -105,7 +105,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label text-sm">
+          <label className="w-32 font-semibold text-blue-700 text-xs">
             Rekanan
           </label>
           <Dropdown
@@ -118,7 +118,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label text-sm">
+          <label className="w-32 font-semibold text-blue-700 text-xs">
             Jenis Tagihan
           </label>
           <Dropdown
@@ -131,7 +131,7 @@ const FilterDataPotonganCard: React.FC<FilterDataPotonganCardProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-32 font-semibold text-label text-sm">
+          <label className="w-32 font-semibold text-blue-700 text-xs">
             Tipe Potongan
           </label>
           <Dropdown

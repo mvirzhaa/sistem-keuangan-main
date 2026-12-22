@@ -9,7 +9,7 @@ export interface FilterVoucherValues {
 }
 
 export const defaultFilterVoucherValues: FilterVoucherValues = {
-  voucher: "-- Semua Potongan --",
+  voucher: "-- Semua Voucher --",
   penerima: "Pendaftar",
   periodeAkademik: "-- Semua Periode --",
 };
@@ -38,7 +38,7 @@ const FilterDataVoucherCard: React.FC<FilterDataVoucherProps> = ({
 
   // Options untuk dropdown
   const voucherOptions = [
-    "-- Semua Potongan --",
+    "-- Semua Voucher --",
     "KIP Sekolah Undangan",
     "Voucher Registrasi Ulang",
     "Voucher Pendaftaran",
@@ -100,7 +100,7 @@ const FilterDataVoucherCard: React.FC<FilterDataVoucherProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Baris 1: Voucher & Penerima */}
         <div className="flex items-center">
-          <label className="w-40 font-semibold text-label text-sm shrink-0">
+          <label className="w-40 font-semibold text-blue-700 text-xs shrink-0">
             Voucher
           </label>
           <div className="flex-1">
@@ -115,7 +115,7 @@ const FilterDataVoucherCard: React.FC<FilterDataVoucherProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-40 font-semibold text-label text-sm shrink-0">
+          <label className="w-40 font-semibold text-blue-700 text-xs shrink-0">
             Penerima
           </label>
           <div className="flex-1">
@@ -129,7 +129,7 @@ const FilterDataVoucherCard: React.FC<FilterDataVoucherProps> = ({
           </div>
         </div>
         <div className="flex items-center">
-          <label className="w-40 font-semibold text-label text-sm shrink-0">
+          <label className="w-40 font-semibold text-blue-700 text-xs shrink-0">
             Periode Akademik
           </label>
           <div className="flex-1">

@@ -24,7 +24,7 @@ export default function KelompokPage() {
 
       <div className="shadow-md bg-white border-t-2 border-t-green-800 rounded-md p-5 text-xs mb-4">
         <div className="flex items-center max-w-lg">
-          <label className="w-36 font-semibold text-sm text-label shrink-0">
+          <label className="w-36 font-semibold text-xs text-blue-700 shrink-0">
             Jenis Transaksi
           </label>
           <Dropdown

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { IoChevronBack, IoPencil, IoSearch, IoTrash } from "react-icons/io5";
 import { IoMdAdd, IoMdRefresh, IoMdSave } from "react-icons/io";
 import { ROUTES } from "../../../../common/routes/routes";
+import { notifySuccess } from "../../../../common/helpers/toast";
 import DetailPotonganForm, {
   type DetailPotonganFormData,
 } from "../components/DetailPotonganForm";
@@ -223,6 +224,7 @@ export default function DetailPotonganPage() {
 
     setIsSaveConfirmOpen(false);
     if (mode === "create") {
+      notifySuccess("Data potongan berhasil ditambahkan");
       navigate(ROUTES.REFERENSI.POTONGAN.POTONGAN);
       return;
     }
@@ -232,11 +234,13 @@ export default function DetailPotonganPage() {
     setAturanList(saved.aturanList || []);
     setErrors({});
     setMode("view");
+    notifySuccess("Data potongan berhasil diperbarui");
   };
 
   const handleConfirmDelete = () => {
     if (currentItem?.id) {
       deleteMockPotongan(currentItem.id);
+      notifySuccess("Data potongan berhasil dihapus");
     }
     setIsDeleteModalOpen(false);
     navigate(ROUTES.REFERENSI.POTONGAN.POTONGAN);
@@ -276,7 +280,7 @@ export default function DetailPotonganPage() {
             <button
               type="button"
               onClick={() => navigate(ROUTES.REFERENSI.POTONGAN.POTONGAN)}
-              className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              className="bg-cyan-500 hover:bg-cyan-500 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             >
               <IoChevronBack size={16} />
               <span>Kembali ke Daftar</span>
@@ -287,7 +291,7 @@ export default function DetailPotonganPage() {
                 <button
                   type="button"
                   onClick={handleSwitchToCreate}
-                  className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <IoMdAdd size={16} />
                   <span>Tambah Baru</span>
@@ -295,7 +299,7 @@ export default function DetailPotonganPage() {
                 <button
                   type="button"
                   onClick={handleSwitchToEdit}
-                  className="bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <IoPencil size={15} />
                   <span>Edit</span>
@@ -303,7 +307,7 @@ export default function DetailPotonganPage() {
                 <button
                   type="button"
                   onClick={() => setIsDeleteModalOpen(true)}
-                  className="bg-red-500 hover:bg-red-600 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <IoTrash size={15} />
                   <span>Hapus</span>
@@ -315,7 +319,7 @@ export default function DetailPotonganPage() {
               <button
                 type="button"
                 onClick={handleSave}
-                className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
                 <IoMdSave size={16} />
                 <span>Simpan</span>
@@ -327,7 +331,7 @@ export default function DetailPotonganPage() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <IoMdSave size={16} />
                   <span>Simpan</span>
@@ -335,7 +339,7 @@ export default function DetailPotonganPage() {
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="bg-amber-500 hover:bg-amber-500 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <IoMdRefresh size={16} />
                   <span>Batal</span>
@@ -343,7 +347,7 @@ export default function DetailPotonganPage() {
                 <button
                   type="button"
                   onClick={() => setIsDeleteModalOpen(true)}
-                  className="bg-red-500 hover:bg-red-600 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <IoTrash size={15} />
                   <span>Hapus</span>

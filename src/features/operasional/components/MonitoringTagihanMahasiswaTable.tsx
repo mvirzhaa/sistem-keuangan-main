@@ -75,7 +75,7 @@ const MonitoringTagihanMahasiswaTable: React.FC<MonitoringTagihanMahasiswaTableP
               e.stopPropagation();
               onView && onView(item);
             }}
-            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600"
+            className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500"
             title="Lihat detail"
           >
             <IoEye />
@@ -105,7 +105,7 @@ const MonitoringTagihanMahasiswaTable: React.FC<MonitoringTagihanMahasiswaTableP
         emptyMessage="Tidak ada data monitoring tagihan mahasiswa"
       />
 
-      {data.length > 0 && <div className="mt-2 p-3 bg-blue-50 text-blue-800 text-xs rounded">Hanya menampilkan info mahasiswa yang belum memiliki tagihan sesuai tarif yang sudah di atur</div>}
+      {data.length > 0 && <div className="mt-2 p-3 bg-blue-50 text-blue-800 text-xs rounded">Hanya menampilkan info mahasiswa yang belum memiliki tagihan sesuai tarif yang sudah diatur</div>}
     </div>
   );
 };

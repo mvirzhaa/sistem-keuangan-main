@@ -175,7 +175,7 @@ const AturanAkademikTable: React.FC<AturanAkademikTableProps> = ({
         rowKey={(item) => item.id}
         selectable={selectable}
         onSelectionChange={onSelectionChange}
-        headerClassName="text-white text-base text-xs"
+        headerClassName="text-white text-xs"
         showFooter={false}
         emptyMessage="Tidak ada data aturan akademik"
       />

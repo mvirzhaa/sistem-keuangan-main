@@ -31,9 +31,9 @@ const KonfirmasiCekalModal: React.FC<KonfirmasiCekalModalProps> = ({
       className="p-6 sm:p-7 rounded-2xl"
     >
       {/* Ikon Kuning Halo Info */}
-      <div className="w-10 h-10 rounded-full bg-[#fef3c7] flex items-center justify-center mb-4">
-        <div className="w-7 h-7 rounded-full bg-[#f59e0b] flex items-center justify-center text-white shadow-xs">
-          <span className="text-white font-serif font-bold text-sm leading-none italic">
+      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+        <div className="w-7 h-7 rounded-full bg-amber-500 flex items-center justify-center text-white shadow-xs">
+          <span className="text-white font-bold text-sm leading-none">
             i
           </span>
         </div>
@@ -61,7 +61,11 @@ const KonfirmasiCekalModal: React.FC<KonfirmasiCekalModalProps> = ({
         <button
           type="button"
           onClick={onConfirm}
-          className="flex-1 py-2.5 px-5 bg-[#255799] hover:bg-[#1c457c] active:bg-[#163663] text-white font-medium rounded-lg text-sm transition-colors cursor-pointer text-center shadow-sm"
+          className={`flex-1 py-2.5 px-5 ${
+            isBatal
+              ? "bg-green-600 hover:bg-green-700 active:bg-green-800"
+              : "bg-red-600 hover:bg-red-700 active:bg-red-800"
+          } text-white font-medium rounded-lg text-sm transition-colors cursor-pointer text-center shadow-sm`}
         >
           Ya, Yakin
         </button>

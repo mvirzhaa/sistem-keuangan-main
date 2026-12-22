@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import operasionalApi from "../services/operasional.api";
+import { notifySuccess } from "../../../common/helpers/toast";
 import { IoMdRefresh, IoMdSearch } from "react-icons/io";
 import { FaBan, FaUndo } from "react-icons/fa";
 import IconButton from "../../../components/button/IconButton";
@@ -277,6 +278,7 @@ export default function MonitoringTagihanSemesterPage() {
 
   // Eksekusi Konfirmasi Cekal / Batal Cekal
   const handleConfirmAction = () => {
+    const count = selectedIds.length;
     if (confirmModalType === "cekal") {
       setDataList((prev) =>
         prev.map((item) =>
@@ -289,6 +291,7 @@ export default function MonitoringTagihanSemesterPage() {
             : item,
         ),
       );
+      notifySuccess(`Cekal keuangan berhasil diterapkan ke ${count} mahasiswa`);
     } else {
       setDataList((prev) =>
         prev.map((item) =>
@@ -307,6 +310,7 @@ export default function MonitoringTagihanSemesterPage() {
             : item,
         ),
       );
+      notifySuccess(`Cekal keuangan berhasil dibatalkan untuk ${count} mahasiswa`);
     }
 
     setIsConfirmModalOpen(false);
@@ -386,7 +390,7 @@ export default function MonitoringTagihanSemesterPage() {
               <button
                 type="button"
                 onClick={handleOpenCekal}
-                className="bg-[#f56954] hover:bg-[#e05743] active:bg-[#cc4936] text-white px-3.5 py-2 rounded font-medium text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                className="bg-red-600 hover:bg-red-700 active:bg-red-800 text-white px-3.5 py-2 rounded font-medium text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
               >
                 <FaBan size={12} />
                 <span>Cekal Keuangan</span>
@@ -395,7 +399,7 @@ export default function MonitoringTagihanSemesterPage() {
               <button
                 type="button"
                 onClick={handleOpenBatalCekal}
-                className="bg-[#00a65a] hover:bg-[#008d4c] active:bg-[#00733e] text-white px-3.5 py-2 rounded font-medium text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                className="bg-green-600 hover:bg-green-700 active:bg-green-800 text-white px-3.5 py-2 rounded font-medium text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
               >
                 <FaUndo size={12} />
                 <span>Batal Cekal Keuangan</span>

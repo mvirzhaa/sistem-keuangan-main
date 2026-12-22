@@ -290,7 +290,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5">
           {/* Kolom Kiri 1 */}
           <div className="flex items-center">
-            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
               Periode Tagihan
             </label>
             <Dropdown
@@ -303,7 +303,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
 
           {/* Kolom Kanan 1 */}
           <div className="flex items-center">
-            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
               Periode Masuk
             </label>
             <Dropdown
@@ -316,7 +316,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
 
           {/* Kolom Kiri 2 */}
           <div className="flex items-center">
-            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
               Gelombang
             </label>
             <Dropdown
@@ -329,7 +329,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
 
           {/* Kolom Kanan 2 */}
           <div className="flex items-center">
-            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
               Jalur
             </label>
             <Dropdown
@@ -342,7 +342,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
 
           {/* Kolom Kiri 3 */}
           <div className="flex items-center">
-            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
               Sistem Kuliah
             </label>
             <Dropdown
@@ -355,7 +355,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
 
           {/* Kolom Kanan 3 */}
           <div className="flex items-center">
-            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
               Unit
             </label>
             <Dropdown
@@ -368,7 +368,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
 
           {/* Kolom Kiri 4 */}
           <div className="flex items-center">
-            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
               Frekuensi
             </label>
             <Dropdown
@@ -381,7 +381,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
 
           {/* Kolom Kanan 4 */}
           <div className="flex items-center">
-            <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+            <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
               Status
             </label>
             <Dropdown
@@ -447,7 +447,7 @@ export default function DetailMonitoringGenerateTagihanMahasiswaPage() {
           pageSize={10}
           pageSizeOptions={[10, 25, 50, 100]}
           className="w-full text-xs bg-white"
-          headerClassName="bg-[#002f6c] text-white text-xs font-semibold"
+          headerClassName="bg-navy text-white text-xs font-semibold"
           emptyMessage="Data kosong"
           loading={loading}
         />

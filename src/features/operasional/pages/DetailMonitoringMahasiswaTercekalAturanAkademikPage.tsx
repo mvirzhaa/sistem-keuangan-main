@@ -6,6 +6,7 @@ import InformationCard, { type FieldItem } from "../../../components/card/Inform
 import ListTable, { type Column } from "../../../components/tables/ListTable";
 import { ROUTES } from "../../../common/routes/routes";
 import operasionalApi from "../services/operasional.api";
+import { getStatusKuliahBadgeClass } from "../utils/statusBadgeColor";
 
 export interface MahasiswaTercekalItem {
   id: string;
@@ -158,7 +159,9 @@ export default function DetailMonitoringMahasiswaTercekalAturanAkademikPage() {
       className: "text-center",
       width: "128px",
       render: (item) => (
-        <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">
+        <span
+          className={`px-2.5 py-0.5 rounded text-xs font-medium ${getStatusKuliahBadgeClass(item.status)}`}
+        >
           {item.status}
         </span>
       ),
@@ -211,9 +214,9 @@ export default function DetailMonitoringMahasiswaTercekalAturanAkademikPage() {
         <div className="mb-5">
           <InformationCard
             fields={infoFields}
-            bgColorClass="bg-[#f0f6fe]"
-            borderColorClass="border-[#84b5ea]"
-            labelColorClass="text-[#517fa4]"
+            bgColorClass="bg-blue-50"
+            borderColorClass="border-blue-300"
+            labelColorClass="text-blue-700"
             className="rounded-sm text-[13px]"
           />
         </div>

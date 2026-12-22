@@ -124,7 +124,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
         {/* Periode Masuk */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Periode Masuk
           </label>
           <Dropdown
@@ -137,7 +137,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Gelombang */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Gelombang
           </label>
           <Dropdown
@@ -150,7 +150,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Jalur Pendaftaran */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Jalur Pendaftaran
           </label>
           <Dropdown
@@ -163,7 +163,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Sistem Kuliah */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Sistem Kuliah
           </label>
           <Dropdown
@@ -176,7 +176,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Program Studi */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Program Studi
           </label>
           <Dropdown
@@ -189,7 +189,7 @@ const FilterDataTarifTagihanCard: React.FC<FilterDataTarifTagihanProps> = ({
 
         {/* Jenis Akun */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Jenis Akun
           </label>
           <Dropdown

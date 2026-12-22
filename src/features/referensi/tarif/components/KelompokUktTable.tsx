@@ -7,6 +7,7 @@ import ListTable, {
 import TextField from "../../../../components/inputs/TextField";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 import InformasiModal from "../../../../components/modal/InformasiModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 
 interface KelompokUkt {
   id: string;
@@ -158,6 +159,7 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
       });
       setAddError(false);
       if (onAddClose) onAddClose();
+      notifySuccess("Kelompok UKT berhasil ditambahkan");
     } else if (confirmAction === "edit" && editingRowId) {
       setKelompokUktData((prev) =>
         prev.map((item) =>
@@ -177,11 +179,13 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
       setEditingRowId(null);
       setEditFormData({});
       setEditError(false);
+      notifySuccess("Kelompok UKT berhasil diperbarui");
     } else if (confirmAction === "delete" && itemToDelete) {
       setKelompokUktData((prev) =>
         prev.filter((item) => item.id !== itemToDelete.id),
       );
       setItemToDelete(null);
+      notifySuccess("Kelompok UKT berhasil dihapus");
     }
     setConfirmAction(null);
   };
@@ -345,7 +349,7 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelNew}
               >
@@ -368,7 +372,7 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
               </button>
               <button
                 type="button"
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
                 title="Batal"
                 onClick={handleCancelEdit}
               >
@@ -382,7 +386,7 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
           <div className="flex justify-center space-x-1 ">
             <button
               type="button"
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer"
               title="Edit"
               onClick={() => handleStartEdit(item)}
             >
@@ -390,7 +394,7 @@ const KelompokUktTable: React.FC<KelompokUktTableProps> = ({
             </button>
             <button
               type="button"
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer"
+              className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer"
               title="Hapus"
               onClick={() => {
                 setItemToDelete(item);

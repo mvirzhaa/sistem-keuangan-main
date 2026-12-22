@@ -108,7 +108,7 @@ const TarifUktTable: React.FC<TarifUktTableProps> = ({
                 e.stopPropagation();
                 onDetail(item);
               }}
-              className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-600"
+              className="p-1.5 bg-cyan-500 text-white rounded hover:bg-cyan-500"
               title="Detail UKT"
             >
               <IoEye size={16} />
@@ -120,7 +120,7 @@ const TarifUktTable: React.FC<TarifUktTableProps> = ({
                 e.stopPropagation();
                 onEdit(item);
               }}
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500"
               title="Edit UKT"
             >
               <IoPencil size={16} />
@@ -132,7 +132,7 @@ const TarifUktTable: React.FC<TarifUktTableProps> = ({
                 e.stopPropagation();
                 onDelete(item);
               }}
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600"
+              className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700"
               title="Hapus UKT"
             >
               <IoTrash size={16} />

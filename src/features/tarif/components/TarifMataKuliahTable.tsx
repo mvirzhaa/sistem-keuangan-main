@@ -92,7 +92,11 @@ const TarifMataKuliahTable: React.FC<TarifMataKuliahTableProps> = ({
       sortable: true,
       className: "text-right",
       width: "150px",
-      render: (item) => item.nominalTarif,
+      render: (item) =>
+        Number(item.nominalTarif || 0).toLocaleString("id-ID", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }),
     },
   ];
 

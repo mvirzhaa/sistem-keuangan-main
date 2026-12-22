@@ -57,7 +57,7 @@ const FilterDataPromoEdufinCard: React.FC<FilterDataPromoEdufinCardProps> = ({
       className={`bg-white border-t-2 border-t-green-800 rounded-md shadow-md p-5 text-xs ${className}`}
     >
       <div className="flex items-center max-w-lg">
-        <label className="w-24 font-semibold text-label text-sm shrink-0">
+        <label className="w-24 font-semibold text-blue-700 text-xs shrink-0">
           Channel
         </label>
         <Dropdown

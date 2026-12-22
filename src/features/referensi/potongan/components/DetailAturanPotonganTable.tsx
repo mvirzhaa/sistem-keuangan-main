@@ -165,7 +165,7 @@ const DetailAturanPotonganTable: React.FC<DetailAturanPotonganTableProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteAturan?.(item.id)}
-                    className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer shadow-xs"
+                    className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer shadow-xs"
                     title="Hapus"
                   >
                     <IoMdClose size={14} />

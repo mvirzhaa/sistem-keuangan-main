@@ -7,11 +7,11 @@ export default function PengaturanMetodePembayaran() {
   document.title = "Pengaturan Metode Pembayaran";
 
   // Tab state management
-  const [activeTab, setActiveTab] = useState("edufuin");
+  const [activeTab, setActiveTab] = useState("edufin");
 
   // Tab configuration
   const tabs = [
-    { label: "Metode pembayaran edufuin", value: "edufuin" },
+    { label: "Metode pembayaran edufin", value: "edufin" },
     { label: "Metode pembayaran siakad", value: "siakad" },
   ];
 
@@ -35,7 +35,7 @@ export default function PengaturanMetodePembayaran() {
 
       {/* Tab Content */}
       <div className="shadow-md rounded-md p-4 bg-white">
-        {activeTab === "edufuin" && <BuildChannelEdufin />}
+        {activeTab === "edufin" && <BuildChannelEdufin />}
 
         {activeTab === "siakad" && <BuildChannelSiakad />}
       </div>

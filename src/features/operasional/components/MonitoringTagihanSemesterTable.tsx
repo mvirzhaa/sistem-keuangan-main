@@ -96,28 +96,28 @@ const MonitoringTagihanSemesterTable: React.FC<
       key: "tagihan",
       header: "Tagihan",
       sortable: true,
-      className: "text-right font-mono",
+      className: "text-right",
       render: (item) => item.tagihan || "",
     },
     {
       key: "denda",
       header: "Denda",
       sortable: true,
-      className: "text-right font-mono",
+      className: "text-right",
       render: (item) => item.denda || "",
     },
     {
       key: "potongan",
       header: "Potongan",
       sortable: true,
-      className: "text-right font-mono",
+      className: "text-right",
       render: (item) => item.potongan || "",
     },
     {
       key: "pembayaran",
       header: "Pembayaran",
       sortable: true,
-      className: "text-right font-mono",
+      className: "text-right",
       render: (item) => item.pembayaran || "",
     },
     {
@@ -151,7 +151,7 @@ const MonitoringTagihanSemesterTable: React.FC<
               e.stopPropagation();
               onViewDetail(item);
             }}
-            className="p-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white rounded shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center"
+            className="p-1.5 bg-cyan-500 hover:bg-cyan-500 text-white rounded shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center"
             title="Lihat Detail Tagihan"
           >
             <IoEye size={15} />

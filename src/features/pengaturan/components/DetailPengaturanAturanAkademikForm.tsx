@@ -297,7 +297,7 @@ export default function DetailPengaturanAturanAkademikForm({
                 }
               >
                 <div className="w-1/2">
-                  <label className="text-label font-semibold text-sm">
+                  <label className="text-blue-700 font-semibold text-xs">
                     {field.label}
                     {isEdit && field.required && (
                       <span className="text-red-500 ml-0.5">*</span>
@@ -323,7 +323,7 @@ export default function DetailPengaturanAturanAkademikForm({
                 }
               >
                 <div className="w-1/2">
-                  <label className="text-label font-semibold text-sm">
+                  <label className="text-blue-700 font-semibold text-xs">
                     {field.label}
                     {isEdit && field.required && (
                       <span className="text-red-500 ml-0.5">*</span>

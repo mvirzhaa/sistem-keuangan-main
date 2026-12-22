@@ -77,7 +77,7 @@ export default function SaldoDepositModal({
       {
         key: "nim",
         header: "NIM",
-        className: "text-center font-mono text-sm py-3",
+        className: "text-center text-sm py-3",
         sortable: true,
       },
       {
@@ -104,7 +104,7 @@ export default function SaldoDepositModal({
   );
 
   const footerRow = (
-    <tr className="bg-[#f8fafc] text-sm text-gray-900 border-t border-slate-300">
+    <tr className="bg-gray-50 text-sm text-gray-900 border-t border-slate-300">
       <td
         colSpan={4}
         className="p-3 text-right font-bold text-gray-800 border-r border-slate-300 pr-4 text-sm"
@@ -133,7 +133,7 @@ export default function SaldoDepositModal({
         <button
           type="button"
           onClick={onClose}
-          className="text-[#2b3a67] hover:text-[#182346] p-1 transition-colors cursor-pointer"
+          className="text-navy hover:text-blue-950 p-1 transition-colors cursor-pointer"
           aria-label="Tutup modal"
         >
           <IoClose size={24} />
@@ -152,7 +152,7 @@ export default function SaldoDepositModal({
       </div>
 
       {/* ListTable without pagination, with Total row, text-sm, and blue bottom border */}
-      <div className="w-full bg-white rounded-md overflow-hidden border border-slate-300 border-b-[3px] border-b-[#004b87] overflow-y-auto max-h-[55vh]">
+      <div className="w-full bg-white rounded-md overflow-hidden border border-slate-300 border-b-[3px] border-b-navy overflow-y-auto max-h-[55vh]">
         <ListTable<SaldoDepositMahasiswaItem>
           data={filteredData}
           columns={columns}

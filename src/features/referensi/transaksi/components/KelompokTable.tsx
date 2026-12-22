@@ -8,6 +8,7 @@ import ListTable, {
 import TextField from "../../../../components/inputs/TextField";
 import KonfirmasiModal from "../../../../components/modal/KonfirmasiModal";
 import InformasiModal from "../../../../components/modal/InformasiModal";
+import { notifySuccess } from "../../../../common/helpers/toast";
 
 export interface KelompokItem {
   id: string;
@@ -191,6 +192,7 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
       setItems((prev) => [created, ...prev]);
       setIsAdding(false);
       setAddError(false);
+      notifySuccess("Data kelompok berhasil ditambahkan");
     } else if (confirmAction === "edit" && editingId) {
       setItems((prev) =>
         prev.map((item) =>
@@ -206,12 +208,14 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
       );
       setEditingId(null);
       setEditError(false);
+      notifySuccess("Data kelompok berhasil diperbarui");
     } else if (confirmAction === "delete" && itemToDeleteId) {
       setItems((prev) => prev.filter((item) => item.id !== itemToDeleteId));
       if (editingId === itemToDeleteId) {
         setEditingId(null);
       }
       setItemToDeleteId(null);
+      notifySuccess("Data kelompok berhasil dihapus");
     }
     setConfirmAction(null);
   };
@@ -322,7 +326,7 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
               <button
                 type="button"
                 onClick={handleCancelEdit}
-                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+                className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
                 title="Batal"
               >
                 <IoMdRefresh size={16} />
@@ -335,7 +339,7 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
             <button
               type="button"
               onClick={() => handleStartEdit(item)}
-              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+              className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
               title="Edit"
             >
               <IoPencil size={15} />
@@ -343,7 +347,7 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
             <button
               type="button"
               onClick={() => handleDeleteClick(item.id)}
-              className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer transition-colors"
+              className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer transition-colors"
               title="Hapus"
             >
               <IoTrash size={15} />
@@ -411,7 +415,7 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
           <button
             type="button"
             onClick={handleCancelNew}
-            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
             title="Batal"
           >
             <IoMdRefresh size={16} />
@@ -428,7 +432,7 @@ const KelompokTable: React.FC<KelompokTableProps> = ({
           type="button"
           onClick={handleAddClick}
           disabled={isAdding}
-          className="bg-emerald-600 text-white px-4 py-2 rounded-md flex items-center gap-1 hover:bg-emerald-700 disabled:opacity-50 cursor-pointer text-xs font-medium"
+          className="bg-green-600 text-white px-4 py-2 rounded-md flex items-center gap-1 hover:bg-green-700 disabled:opacity-50 cursor-pointer text-xs font-medium"
         >
           <IoMdAdd size={16} />
           <span>Tambah</span>

@@ -101,7 +101,7 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Baris 1: Jenis Potongan & Beasiswa */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs shrink-0">
             Jenis Potongan
           </label>
           <div className="flex-1">
@@ -116,7 +116,7 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs shrink-0">
             Beasiswa
           </label>
           <div className="flex-1">
@@ -132,7 +132,7 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
 
         {/* Baris 2: Penerima & Periode Akademik */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs shrink-0">
             Penerima
           </label>
           <div className="flex-1">
@@ -147,7 +147,7 @@ const FilterDataPotonganDanBeasiswaCard: React.FC<
         </div>
 
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs shrink-0">
             Periode Akademik
           </label>
           <div className="flex-1">

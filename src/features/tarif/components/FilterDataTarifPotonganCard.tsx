@@ -95,7 +95,7 @@ const FilterDataTarifPotonganCard: React.FC<FilterDataTarifPotonganProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
         {/* Jenis Potongan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Jenis Potongan
           </label>
           <Dropdown
@@ -108,7 +108,7 @@ const FilterDataTarifPotonganCard: React.FC<FilterDataTarifPotonganProps> = ({
 
         {/* Potongan */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Potongan
           </label>
           <Dropdown
@@ -121,7 +121,7 @@ const FilterDataTarifPotonganCard: React.FC<FilterDataTarifPotonganProps> = ({
 
         {/* Penerima */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Penerima
           </label>
           <Dropdown
@@ -134,7 +134,7 @@ const FilterDataTarifPotonganCard: React.FC<FilterDataTarifPotonganProps> = ({
 
         {/* Periode Mulai */}
         <div className="flex items-center">
-          <label className="w-36 font-semibold text-label text-sm flex-shrink-0">
+          <label className="w-36 font-semibold text-blue-700 text-xs flex-shrink-0">
             Periode Mulai
           </label>
           <Dropdown

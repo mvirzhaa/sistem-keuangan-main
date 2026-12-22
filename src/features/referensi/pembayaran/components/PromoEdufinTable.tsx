@@ -120,7 +120,7 @@ const PromoEdufinTable: React.FC<PromoEdufinTableProps> = ({
         <div className="flex justify-center space-x-1">
           <button
             type="button"
-            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-600 cursor-pointer transition-colors"
+            className="p-1.5 bg-amber-500 text-white rounded hover:bg-amber-500 cursor-pointer transition-colors"
             title="Edit"
             onClick={() => setEditing(item.id)}
           >
@@ -128,7 +128,7 @@ const PromoEdufinTable: React.FC<PromoEdufinTableProps> = ({
           </button>
           <button
             type="button"
-            className="p-1.5 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer transition-colors"
+            className="p-1.5 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer transition-colors"
             title="Hapus"
             onClick={() => onDeleteItem?.(item)}
           >

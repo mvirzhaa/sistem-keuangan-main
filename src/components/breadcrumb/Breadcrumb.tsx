@@ -82,9 +82,9 @@ function Breadcrumb() {
 
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-[#222]">
+      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-gray-800">
         <li>
-          <Link to="/dashboard" className="flex items-center gap-2 text-[#222] hover:text-green-800 transition-colors">
+          <Link to="/dashboard" className="flex items-center gap-2 text-gray-800 hover:text-green-800 transition-colors">
             <FaFile className="text-[11px]" />
             Beranda
           </Link>
@@ -94,15 +94,15 @@ function Breadcrumb() {
           .filter((item) => !(item.label === "Dashboard" && item.path === "/dashboard"))
           .map((item, index) => (
             <li key={`${item.path}-${index}`} className="flex items-center gap-2">
-              <FaChevronRight className="text-[9px] text-[#bbb]" />
+              <FaChevronRight className="text-[9px] text-gray-400" />
               {item.active ? (
-                <span className="text-[#222]">{item.label}</span>
+                <span className="text-gray-800">{item.label}</span>
               ) : item.path && item.path !== "#" ? (
-                <Link to={item.path} className="text-[#8e8e8e] hover:text-green-800 transition-colors">
+                <Link to={item.path} className="text-gray-500 hover:text-green-800 transition-colors">
                   {item.label}
                 </Link>
               ) : (
-                <span className="text-[#8e8e8e] cursor-default">{item.label}</span>
+                <span className="text-gray-500 cursor-default">{item.label}</span>
               )}
             </li>
           ))}

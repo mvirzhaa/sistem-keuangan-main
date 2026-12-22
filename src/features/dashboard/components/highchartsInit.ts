@@ -84,7 +84,7 @@ export function getHighcharts(): typeof Highcharts {
             padding: "8px 16px",
             color: "#374151",
             fontSize: "12px",
-            fontFamily: "Inter, system-ui, sans-serif",
+            fontFamily: "Poppins, system-ui, sans-serif",
           },
           menuItemHoverStyle: {
             background: "#f3f4f6",

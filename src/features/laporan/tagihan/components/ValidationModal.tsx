@@ -25,8 +25,8 @@ export const ValidationModal: React.FC<ValidationModalProps> = ({
       className="rounded-lg p-6 sm:p-7"
     >
       {/* Round Yellow Info Icon */}
-        <div className="w-8 h-8 rounded-full bg-[#fef3c7] flex items-center justify-center mb-3">
-          <IoInformationCircle className="text-[#f59e0b] text-3xl" />
+        <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center mb-3">
+          <IoInformationCircle className="text-amber-500 text-3xl" />
         </div>
 
         {/* Modal Title */}
@@ -39,7 +39,7 @@ export const ValidationModal: React.FC<ValidationModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-2.5 px-4 bg-[#274fb8] hover:bg-[#1e3e96] text-white font-medium rounded-lg text-sm transition-colors cursor-pointer shadow-sm focus:outline-none"
+          className="w-full py-2.5 px-4 bg-blue-700 hover:bg-blue-800 text-white font-medium rounded-lg text-sm transition-colors cursor-pointer shadow-sm focus:outline-none"
         >
           Oke
         </button>

@@ -141,7 +141,7 @@ export const SearchableJenisTagihan = forwardRef<
                     }}
                     className={`px-3 py-2 cursor-pointer text-xs flex items-center justify-between hover:bg-blue-50 transition-colors ${
                       isSelected
-                        ? "bg-blue-50 text-[#1e3a8a] font-semibold"
+                        ? "bg-blue-50 text-navy font-semibold"
                         : "text-gray-700"
                     }`}
                   >

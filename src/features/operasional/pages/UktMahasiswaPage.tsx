@@ -14,6 +14,7 @@ import IconButton from "../../../components/button/IconButton";
 import { IoMdCloudUpload, IoMdRefresh, IoMdSearch } from "react-icons/io";
 import { MdEdit } from "react-icons/md";
 import { operasionalApi } from "../services/operasional.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 
 const defaultFilters: FilterData = {
   penerima: "Mahasiswa",
@@ -250,8 +251,10 @@ export default function UktMahasiswaPage() {
 
     try {
       await operasionalApi.updateUktMahasiswa(updatedStudent.id, updatedStudent);
+      notifySuccess("Data UKT mahasiswa berhasil diperbarui");
     } catch (err) {
       console.error("Gagal menyimpan perubahan ke database:", err);
+      notifyError("Gagal menyimpan perubahan data UKT");
       fetchUktMahasiswa();
     }
   };
@@ -289,8 +292,10 @@ export default function UktMahasiswaPage() {
 
       // Re-fetch data terbaru dari database json
       await fetchUktMahasiswa();
+      notifySuccess("Kelompok UKT berhasil diperbarui");
     } catch (err) {
       console.error("Gagal menyimpan data kelompok UKT:", err);
+      notifyError("Gagal menyimpan data kelompok UKT");
       fetchUktMahasiswa();
     } finally {
       setLoading(false);
@@ -298,11 +303,12 @@ export default function UktMahasiswaPage() {
   };
 
   // Handle proses Unggah Excel
-  const handleUploadExcel = (_fileName: string) => {
+  const handleUploadExcel = (fileName: string) => {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
       setIsUploadModalOpen(false);
+      notifySuccess(`File "${fileName}" berhasil diunggah`);
     }, 500);
   };
 

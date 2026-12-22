@@ -12,6 +12,7 @@ import SalinDataTarifFormulirModal, {
   type SalinDataTarifFormulirPayload,
 } from "../components/SalinDataTarifFormulirModal";
 import KonfirmasiModal from "../../../components/modal/KonfirmasiModal";
+import { notifySuccess } from "../../../common/helpers/toast";
 
 const defaultFilters: FilterValues = {
   periode: "-- Semua Periode --",
@@ -82,6 +83,7 @@ export default function TarifFormulirPage() {
     if (pendingAction.type === "add") {
       setDataList((prev) => [pendingAction.item, ...prev]);
       setIsAdding(false);
+      notifySuccess("Tarif formulir berhasil ditambahkan");
     } else if (pendingAction.type === "edit") {
       setDataList((prev) =>
         prev.map((row) =>
@@ -89,6 +91,7 @@ export default function TarifFormulirPage() {
         ),
       );
       setEditingId(null);
+      notifySuccess("Tarif formulir berhasil diperbarui");
     } else if (pendingAction.type === "delete") {
       setDataList((prev) =>
         prev.filter((row) => row.id !== pendingAction.item.id),
@@ -96,6 +99,7 @@ export default function TarifFormulirPage() {
       if (editingId === pendingAction.item.id) {
         setEditingId(null);
       }
+      notifySuccess("Tarif formulir berhasil dihapus");
     }
 
     setPendingAction(null);
@@ -104,6 +108,7 @@ export default function TarifFormulirPage() {
   const handleSalinData = (payload: SalinDataTarifFormulirPayload) => {
     console.log("Salin data:", payload);
     setIsSalinModalOpen(false);
+    notifySuccess("Data tarif formulir berhasil disalin");
   };
 
   const filteredData = useMemo(() => {

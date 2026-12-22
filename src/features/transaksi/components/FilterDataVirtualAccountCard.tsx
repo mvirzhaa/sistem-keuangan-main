@@ -145,7 +145,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Baris 1 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Penerima Tagihan
           </label>
           <Dropdown
@@ -158,7 +158,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Status VA
           </label>
           <Dropdown
@@ -172,7 +172,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
 
         {/* Baris 2 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Kelompok Tagihan
           </label>
           <Dropdown
@@ -185,7 +185,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Metode Pembayaran
           </label>
           <Dropdown
@@ -201,7 +201,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
 
         {/* Baris 3 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Angkatan
           </label>
           <Dropdown
@@ -214,7 +214,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Unit Kerja
           </label>
           <Dropdown
@@ -228,7 +228,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
 
         {/* Baris 4 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Gelombang
           </label>
           <Dropdown
@@ -241,7 +241,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
         </div>
 
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Jalur Pendaftaran
           </label>
           <Dropdown
@@ -255,7 +255,7 @@ const FilterDataVirtualAccountCard: React.FC<FilterDataVirtualAccountProps> = ({
 
         {/* Baris 5 */}
         <div className="flex items-center">
-          <label className="w-44 font-semibold text-label text-sm shrink-0">
+          <label className="w-44 font-semibold text-blue-700 text-xs shrink-0">
             Sistem Kuliah
           </label>
           <Dropdown

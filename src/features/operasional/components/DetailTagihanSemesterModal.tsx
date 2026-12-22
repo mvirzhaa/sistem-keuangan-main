@@ -126,28 +126,28 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
       className="p-5 sm:p-6"
     >
       {/* Header Modal */}
-      <div className="border-b-2 border-[#004e82] pb-2 mb-4">
-        <h2 className="text-lg font-bold text-[#004e82]">
+      <div className="border-b-2 border-navy pb-2 mb-4">
+        <h2 className="text-lg font-bold text-navy">
           Daftar Tagihan Periode {periode}
         </h2>
       </div>
 
       {/* Informasi Mahasiswa Box (Background Biru Muda) */}
-      <div className="bg-[#f0f6fe] border border-[#cce0f5] rounded-sm p-4 mb-5 text-xs sm:text-sm">
+      <div className="bg-blue-50 border border-blue-200 rounded-sm p-4 mb-5 text-xs sm:text-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
           {/* Baris 1: NIM & Nama */}
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">NIM</span>
+            <span className="w-36 text-blue-700 font-semibold">NIM</span>
             <span className="text-gray-800 font-normal">{mahasiswa.nim}</span>
           </div>
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">Nama</span>
+            <span className="w-36 text-blue-700 font-semibold">Nama</span>
             <span className="text-gray-800 font-normal">{mahasiswa.nama}</span>
           </div>
 
           {/* Baris 2: Program Studi & Angkatan */}
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">
+            <span className="w-36 text-blue-700 font-semibold">
               Program Studi
             </span>
             <span className="text-gray-800 font-normal">
@@ -155,7 +155,7 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
             </span>
           </div>
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">
+            <span className="w-36 text-blue-700 font-semibold">
               Angkatan
             </span>
             <span className="text-gray-800 font-normal">
@@ -165,7 +165,7 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
 
           {/* Baris 3: No. Telepon & Email (Warna Hijau) */}
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">
+            <span className="w-36 text-blue-700 font-semibold">
               No. Telepon
             </span>
             <span className="text-emerald-600 font-medium">
@@ -173,7 +173,7 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
             </span>
           </div>
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">Email</span>
+            <span className="w-36 text-blue-700 font-semibold">Email</span>
             <span className="text-emerald-600 font-medium">
               {mahasiswa.email || "fikriahdika02@gmail.com"}
             </span>
@@ -181,7 +181,7 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
 
           {/* Baris 4: Status Kuliah & SKS Semester */}
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">
+            <span className="w-36 text-blue-700 font-semibold">
               Status Kuliah
             </span>
             <span>
@@ -193,7 +193,7 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
             </span>
           </div>
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">
+            <span className="w-36 text-blue-700 font-semibold">
               SKS Semester
             </span>
             <span className="text-gray-800 font-normal">
@@ -203,7 +203,7 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
 
           {/* Baris 5: Status Tagihan & Tagihan Harus Dibayar */}
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">
+            <span className="w-36 text-blue-700 font-semibold">
               Status Tagihan
             </span>
             <span>
@@ -215,7 +215,7 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
             </span>
           </div>
           <div className="flex items-center">
-            <span className="w-36 text-[#337ab7] font-semibold">
+            <span className="w-36 text-blue-700 font-semibold">
               Tagihan Harus Dibayar
             </span>
             <span className="text-gray-800 font-normal">
@@ -243,7 +243,7 @@ const DetailTagihanSemesterModal: React.FC<DetailTagihanSemesterModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="bg-[#00c0ef] hover:bg-[#00acd6] active:bg-[#0097be] text-white px-4 py-2 rounded font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+          className="bg-cyan-500 hover:bg-cyan-500 active:bg-cyan-700 text-white px-4 py-2 rounded font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
         >
           <span className="text-sm font-black leading-none">✕</span>
           <span>Tutup</span>

@@ -305,7 +305,7 @@ export default function CetakLaporanManualPage() {
             <div className="flex justify-end gap-3 pt-6 mt-4 border-t border-gray-100">
               <button
                 type="submit"
-                className="bg-[#274fb8] hover:bg-[#1e3e96] text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
+                className="bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
               >
                 <IoEye size={18} />
                 <span>Tampilkan</span>
@@ -313,7 +313,7 @@ export default function CetakLaporanManualPage() {
               <button
                 type="button"
                 onClick={handleLihatTabBaru}
-                className="bg-[#274fb8] hover:bg-[#1e3e96] text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
+                className="bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
               >
                 <IoOpenOutline size={18} />
                 <span>Lihat di Tab Baru</span>

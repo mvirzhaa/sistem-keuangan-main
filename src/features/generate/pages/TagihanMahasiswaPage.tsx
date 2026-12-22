@@ -7,6 +7,7 @@ import FilterDataGenerateTagihanCard, {
 import TagihanMahasiswaTable from "../components/TagihanMahasiswaTable";
 import GenerateTagihanActionModal from "../components/GenerateTagihanActionModal";
 import generateApi from "../services/generate.api";
+import { notifyError, notifySuccess } from "../../../common/helpers/toast";
 import {
   GENERATE_MAHASISWA_COLUMNS,
   buildGenerateUnitTree,
@@ -96,11 +97,14 @@ export default function TagihanMahasiswaPage() {
     try {
       if (mode === "generate") {
         await generateApi.generateTagihanMahasiswa(payload);
+        notifySuccess("Generate tagihan mahasiswa berhasil diproses");
       } else {
         await generateApi.batalkanTagihanMahasiswa(payload);
+        notifySuccess("Tagihan mahasiswa berhasil dibatalkan");
       }
     } catch (err) {
       console.error("Gagal memproses aksi generate tagihan:", err);
+      notifyError("Gagal memproses aksi generate tagihan");
     } finally {
       setModalState((prev) => ({ ...prev, isOpen: false }));
     }
