@@ -243,7 +243,9 @@ export default function TarifUktPage() {
               variant="success"
               className="text-sm cursor-pointer"
               onClick={() => {
-                navigate(ROUTES.TARIF.DETAIL_TARIF_UKT);
+                navigate(ROUTES.TARIF.DETAIL_TARIF_UKT, {
+                  state: { mode: "create" },
+                });
               }}
             />
             <IconButton
@@ -278,7 +280,9 @@ export default function TarifUktPage() {
             data={filteredData}
             onSelectionChange={setSelectedItems}
             onDetail={(item) =>
-              navigate(ROUTES.TARIF.DETAIL_UKT, { state: { item } })
+              navigate(`${ROUTES.TARIF.DETAIL_TARIF_UKT}?id=${item.id}`, {
+                state: { item, mode: "view" },
+              })
             }
             onDelete={(item) => {
               setItemToDelete(item as TarifUktItem);

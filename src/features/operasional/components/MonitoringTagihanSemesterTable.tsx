@@ -30,7 +30,7 @@ interface MonitoringTagihanSemesterTableProps {
 
 const MonitoringTagihanSemesterTable: React.FC<
   MonitoringTagihanSemesterTableProps
-> = ({ data, onSelectionChange, onViewDetail, loading = false }) => {
+> = ({ data, selectedIds = [], onSelectionChange, onViewDetail, loading = false }) => {
   const handleSelectionChange = (items: MahasiswaSemesterItem[]) => {
     if (onSelectionChange) {
       onSelectionChange(items.map((item) => item.id));
@@ -151,7 +151,7 @@ const MonitoringTagihanSemesterTable: React.FC<
               e.stopPropagation();
               onViewDetail(item);
             }}
-            className="p-1.5 bg-cyan-500 hover:bg-cyan-500 text-white rounded shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center"
+            className="p-1.5 bg-cyan-500 hover:bg-cyan-600 text-white rounded shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center"
             title="Lihat Detail Tagihan"
           >
             <IoEye size={15} />
@@ -171,6 +171,7 @@ const MonitoringTagihanSemesterTable: React.FC<
       pageSize={10}
       pageSizeOptions={[10, 25, 50, 100]}
       selectable={true}
+      selectedRowKeys={selectedIds}
       onSelectionChange={handleSelectionChange}
       className="w-full text-xs"
       headerClassName="text-xs"

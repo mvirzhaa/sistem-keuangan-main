@@ -40,6 +40,7 @@ interface ComplexTableProps {
   isSelectable?: boolean;
   selectedRows?: number[];
   onRowSelect?: (index: number) => void;
+  onSelectAll?: (selectAll: boolean) => void;
   id?: string;
   additionalContent?: ReactNode;
 }
@@ -57,6 +58,7 @@ const ComplexTable: React.FC<ComplexTableProps> = ({
   isSelectable,
   selectedRows = [],
   onRowSelect,
+  onSelectAll,
   id,
   additionalContent,
 }) => {
@@ -88,13 +90,38 @@ const ComplexTable: React.FC<ComplexTableProps> = ({
   };
 
   // Render header standar
+  const allSelected = data.length > 0 && selectedRows.length === data.length;
+
+  const handleToggleSelectAll = () => {
+    const nextSelectAll = !allSelected;
+    if (onSelectAll) {
+      onSelectAll(nextSelectAll);
+      return;
+    }
+    if (onRowSelect) {
+      data.forEach((_, idx) => {
+        const isCurrentlySelected = selectedRows.includes(idx);
+        if (nextSelectAll && !isCurrentlySelected) {
+          onRowSelect(idx);
+        } else if (!nextSelectAll && isCurrentlySelected) {
+          onRowSelect(idx);
+        }
+      });
+    }
+  };
+
   const renderStandardHeader = () => {
     return (
       <thead className={`bg-navy text-white text-xs ${headerClassName}`}>
         <tr>
           {isSelectable && (
             <th className="p-2 border-b border-r border-gray-300 w-10">
-              <input type="checkbox" onChange={() => {}} className="form-checkbox h-4 w-4" />
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={handleToggleSelectAll}
+                className="form-checkbox h-4 w-4 cursor-pointer"
+              />
             </th>
           )}
           {columns.map((column, index) => (

@@ -28,14 +28,32 @@ interface AturanVoucherTableProps {
   selectedVoucher?: string;
 }
 
+const DEFAULT_ATURAN_BY_VOUCHER: Record<string, AturanVoucher[]> = {
+  "KIP Aspirasi PKS 150 Kota Bogor - KIPASPUIKA25": [
+    { id: "1", jenisAkun: "Formulir", maksimalNominal: 300000.0 },
+  ],
+};
+
 const AturanVoucherTable: React.FC<AturanVoucherTableProps> = ({
   showAddForm = false,
   onAddClose,
+  selectedVoucher = "KIP Aspirasi PKS 150 Kota Bogor - KIPASPUIKA25",
 }) => {
-  // Sample data
-  const [aturanVoucherData, setAturanVoucherData] = useState<AturanVoucher[]>([
-    { id: "1", jenisAkun: "Formulir", maksimalNominal: 300000.0 },
-  ]);
+  // Sample data per voucher
+  const [aturanByVoucher, setAturanByVoucher] = useState<
+    Record<string, AturanVoucher[]>
+  >(DEFAULT_ATURAN_BY_VOUCHER);
+
+  const aturanVoucherData = aturanByVoucher[selectedVoucher] || [];
+
+  const setAturanVoucherData = (
+    updater: (prev: AturanVoucher[]) => AturanVoucher[],
+  ) => {
+    setAturanByVoucher((prev) => ({
+      ...prev,
+      [selectedVoucher]: updater(prev[selectedVoucher] || []),
+    }));
+  };
 
   // Info & confirmation modal state
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);

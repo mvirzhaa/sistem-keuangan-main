@@ -246,11 +246,12 @@ export function exportLaporanPenerimaPotonganToExcel(
     jenisPotongan,
     namaPotongan,
     penerima,
+    useKop,
     data,
   } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     ["LAPORAN PENERIMA POTONGAN"],
     [],
     ["Tahun Akademik", tahunAkademik],
@@ -505,10 +506,10 @@ export async function exportRekapPotonganBeasiswaToPdf(
 export function exportRekapPotonganBeasiswaToExcel(
   params: ExportRekapPotonganParams
 ): void {
-  const { jenisPotongan, rekanan, periodeAwal, periodeAkhir, data } = params;
+  const { jenisPotongan, rekanan, periodeAwal, periodeAkhir, useKop, data } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     ["REKAP POTONGAN / BEASISWA"],
     [],
     ["Jenis Potongan", jenisPotongan],

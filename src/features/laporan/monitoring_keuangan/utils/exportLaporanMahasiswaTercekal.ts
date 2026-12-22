@@ -231,11 +231,12 @@ export function exportLaporanMahasiswaTercekalToExcel(
     aturanAkademik,
     periodeMasuk,
     statusSemester,
+    useKop,
     data,
   } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     ["LAPORAN MAHASISWA TERCEKAL ATURAN AKADEMIK"],
     [],
     ["Unit Kerja", unitKerja],

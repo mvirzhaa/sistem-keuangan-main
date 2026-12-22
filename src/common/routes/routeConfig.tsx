@@ -7,9 +7,13 @@ import { withSuspense } from "../pages/LazyWrapper";
 import LoginPage from "../../features/auth/pages/LoginPage";
 import ProtectedRoute from "../components/ProtectedRoute";
 import UnauthorizedPage from "../pages/UnauthorizedPage";
+import { Roles } from "../enums/enums";
 
-// Route configuration
-export const routeConfig: RouteObject[] = [
+const ALL_ROLES = Object.values(Roles);
+const PUBLIC_PATHS = new Set<string>(["/", "*", "/unauthorized", ROUTES.LOGIN]);
+
+// Raw route definitions
+const rawRouteConfig: RouteObject[] = [
   {
     path: "/",
     element: <Navigate to="/dashboard" replace />,
@@ -28,12 +32,8 @@ export const routeConfig: RouteObject[] = [
   },
   {
     path: ROUTES.DASHBOARD,
-    element: (
-      <ProtectedRoute requiredRole="SUPER_ADMIN">
-        {withSuspense(
-          lazy(() => import("../../features/dashboard/pages/DashboardPage")),
-        )}
-      </ProtectedRoute>
+    element: withSuspense(
+      lazy(() => import("../../features/dashboard/pages/DashboardPage")),
     ),
   },
   {
@@ -313,12 +313,6 @@ export const routeConfig: RouteObject[] = [
     path: ROUTES.TARIF.UKT,
     element: withSuspense(
       lazy(() => import("../../features/tarif/pages/TarifUktPage")),
-    ),
-  },
-  {
-    path: ROUTES.TARIF.DETAIL_UKT,
-    element: withSuspense(
-      lazy(() => import("../../features/tarif/pages/DetailUktPage"))
     ),
   },
   {
@@ -790,5 +784,28 @@ export const routeConfig: RouteObject[] = [
     ),
   },
 ];
+
+// Wrap semua route terproteksi dengan ProtectedRoute & role sesuai MenuData.ts
+export const routeConfig: RouteObject[] = rawRouteConfig.map((route) => {
+  if (!route.path || PUBLIC_PATHS.has(route.path) || !route.element) {
+    return route;
+  }
+
+  const isAllRolesRoute =
+    route.path === ROUTES.DASHBOARD ||
+    route.path === ROUTES.PROFILE ||
+    route.path.startsWith("/laporan");
+
+  return {
+    ...route,
+    element: (
+      <ProtectedRoute
+        requiredRole={isAllRolesRoute ? ALL_ROLES : [Roles.SUPER_ADMIN]}
+      >
+        {route.element}
+      </ProtectedRoute>
+    ),
+  };
+});
 
 

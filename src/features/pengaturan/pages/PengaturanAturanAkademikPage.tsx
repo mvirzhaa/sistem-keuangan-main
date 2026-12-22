@@ -23,6 +23,7 @@ export default function PengaturanAturanAkademikPage() {
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
   const [infoModalMessage, setInfoModalMessage] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [itemToDeleteId, setItemToDeleteId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const openInfoModal = (msg: string) => {
@@ -40,8 +41,14 @@ export default function PengaturanAturanAkademikPage() {
     if (selectedIds.length === 0) {
       openInfoModal("Silakan centang data yang ingin dihapus terlebih dahulu");
     } else {
+      setItemToDeleteId(null);
       setShowDeleteModal(true);
     }
+  };
+
+  const handleSingleDelete = (id: string) => {
+    setItemToDeleteId(id);
+    setShowDeleteModal(true);
   };
 
   const handleViewDetail = (item: AkademikTableRow) => {
@@ -78,7 +85,7 @@ export default function PengaturanAturanAkademikPage() {
   ];
 
   // Data for Daftar Ulang (Image 2)
-  const daftarUlangData: AkademikTableRow[] = [
+  const [daftarUlangData, setDaftarUlangData] = useState<AkademikTableRow[]>([
     {
       id: "du-1",
       jenisTagihan: "Wakaf Masjid Ibn Khaldun",
@@ -103,10 +110,10 @@ export default function PengaturanAturanAkademikPage() {
       pembayaranMinimal: "200.000,00",
       status: "Aktif",
     },
-  ];
+  ]);
 
   // Data for KRS Reguler (Image 4 prev)
-  const krsRegulerData: AkademikTableRow[] = [
+  const [krsRegulerData, setKrsRegulerData] = useState<AkademikTableRow[]>([
     {
       id: "1",
       jenisTagihan: "Uang Gedung Tahap 1",
@@ -149,10 +156,10 @@ export default function PengaturanAturanAkademikPage() {
       pembayaranMinimal: "100.00%",
       status: "Aktif",
     },
-  ];
+  ]);
 
   // Data for KRS Pendek (Image 5 prev)
-  const krsPendekData: AkademikTableRow[] = [
+  const [krsPendekData, setKrsPendekData] = useState<AkademikTableRow[]>([
     {
       id: "1",
       jenisTagihan: "Uang Gedung Tahap 1",
@@ -195,10 +202,10 @@ export default function PengaturanAturanAkademikPage() {
       pembayaranMinimal: "100.00%",
       status: "Tidak Aktif",
     },
-  ];
+  ]);
 
   // Data for UAS (Image 4 new)
-  const uasUnivData: AkademikTableRow[] = [
+  const [uasUnivData, setUasUnivData] = useState<AkademikTableRow[]>([
     {
       id: "uas-1",
       jenisTagihan: "Ujian Akhir Semester",
@@ -215,9 +222,9 @@ export default function PengaturanAturanAkademikPage() {
       pembayaranMinimal: "100.00%",
       status: "Aktif",
     },
-  ];
+  ]);
 
-  const uasProdiData: AkademikTableRow[] = [
+  const [uasProdiData, setUasProdiData] = useState<AkademikTableRow[]>([
     {
       id: "uas-3",
       jenisTagihan: "Ujian Akhir Semester",
@@ -236,10 +243,10 @@ export default function PengaturanAturanAkademikPage() {
       pembayaranMinimal: "100.00%",
       status: "Aktif",
     },
-  ];
+  ]);
 
   // Data for UTS (Image 5 new)
-  const utsTeknikData: AkademikTableRow[] = [
+  const [utsTeknikData, setUtsTeknikData] = useState<AkademikTableRow[]>([
     {
       id: "uts-1",
       jenisTagihan: "SKS",
@@ -248,9 +255,9 @@ export default function PengaturanAturanAkademikPage() {
       pembayaranMinimal: "200.000,00",
       status: "Tidak Aktif",
     },
-  ];
+  ]);
 
-  const utsKesehatanData: AkademikTableRow[] = [
+  const [utsKesehatanData, setUtsKesehatanData] = useState<AkademikTableRow[]>([
     {
       id: "uts-2",
       jenisTagihan: "SKS Semester 1",
@@ -286,7 +293,38 @@ export default function PengaturanAturanAkademikPage() {
       pembayaranMinimal: "100.00%",
       status: "Aktif",
     },
-  ];
+  ]);
+
+  const handleConfirmDelete = () => {
+    const idsToDelete = new Set(
+      itemToDeleteId ? [itemToDeleteId] : selectedIds,
+    );
+    const removeIds = (rows: AkademikTableRow[]) =>
+      rows.filter((row) => !idsToDelete.has(row.id));
+
+    if (activeTab === "daftar_ulang") {
+      setDaftarUlangData(removeIds);
+    } else if (activeTab === "krs_reguler") {
+      setKrsRegulerData(removeIds);
+    } else if (activeTab === "krs_pendek") {
+      setKrsPendekData(removeIds);
+    } else if (activeTab === "uas") {
+      setUasUnivData(removeIds);
+      setUasProdiData(removeIds);
+    } else if (activeTab === "uts") {
+      setUtsTeknikData(removeIds);
+      setUtsKesehatanData(removeIds);
+    }
+
+    setSelectedIds((prev) => prev.filter((id) => !idsToDelete.has(id)));
+    setItemToDeleteId(null);
+    setShowDeleteModal(false);
+    notifySuccess(
+      itemToDeleteId
+        ? "Aturan akademik berhasil dihapus"
+        : `${idsToDelete.size} aturan akademik berhasil dihapus`,
+    );
+  };
 
   // Render Top Banner based on Active Tab
   const renderTopBanner = () => {
@@ -555,7 +593,7 @@ export default function PengaturanAturanAkademikPage() {
               selectedIds={selectedIds}
               onToggleSelect={handleToggleSelect}
               onView={handleViewDetail}
-              onDelete={() => setShowDeleteModal(true)}
+              onDelete={handleSingleDelete}
             />
           </div>
 
@@ -569,7 +607,7 @@ export default function PengaturanAturanAkademikPage() {
               selectedIds={selectedIds}
               onToggleSelect={handleToggleSelect}
               onView={handleViewDetail}
-              onDelete={() => setShowDeleteModal(true)}
+              onDelete={handleSingleDelete}
             />
           </div>
         </div>
@@ -599,7 +637,7 @@ export default function PengaturanAturanAkademikPage() {
               selectedIds={selectedIds}
               onToggleSelect={handleToggleSelect}
               onView={handleViewDetail}
-              onDelete={() => setShowDeleteModal(true)}
+              onDelete={handleSingleDelete}
             />
           </div>
 
@@ -613,7 +651,7 @@ export default function PengaturanAturanAkademikPage() {
               selectedIds={selectedIds}
               onToggleSelect={handleToggleSelect}
               onView={handleViewDetail}
-              onDelete={() => setShowDeleteModal(true)}
+              onDelete={handleSingleDelete}
             />
           </div>
         </div>
@@ -638,7 +676,7 @@ export default function PengaturanAturanAkademikPage() {
           selectedIds={selectedIds}
           onToggleSelect={handleToggleSelect}
           onView={handleViewDetail}
-          onDelete={() => setShowDeleteModal(true)}
+          onDelete={handleSingleDelete}
         />
       </div>
     );
@@ -669,7 +707,7 @@ export default function PengaturanAturanAkademikPage() {
           <button
             type="button"
             onClick={handleBatchDelete}
-            className="bg-red-600 hover:bg-red-600 text-white px-3.5 py-1.5 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <IoMdTrash size={16} />
             Hapus
@@ -717,16 +755,16 @@ export default function PengaturanAturanAkademikPage() {
       {/* Modal Konfirmasi Hapus */}
       <KonfirmasiModal
         isOpen={showDeleteModal}
-        onClose={() => setShowDeleteModal(false)}
-        onConfirm={() => {
+        onClose={() => {
           setShowDeleteModal(false);
-          setSelectedIds([]);
-          notifySuccess("Aturan akademik berhasil dihapus");
+          setItemToDeleteId(null);
         }}
+        onConfirm={handleConfirmDelete}
         title="Konfirmasi"
         message="Apakah anda yakin akan menghapus data ini?"
         cancelText="Batalkan"
         confirmText="Ya, Yakin"
+        confirmVariant="danger"
       />
     </>
   );

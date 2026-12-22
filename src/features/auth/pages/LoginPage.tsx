@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { useAuth } from "../hooks/useAuth";
 import { notifyError, notifySuccess } from "../../../common/helpers/toast";
@@ -11,6 +11,13 @@ import damask from "../../../assets/damask-light.png";
 export default function LoginPage() {
   document.title = "Login - Sistem Keuangan";
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTarget =
+    (location.state as { from?: { pathname?: string; search?: string } } | null)
+      ?.from;
+  const redirectPath = redirectTarget?.pathname
+    ? `${redirectTarget.pathname}${redirectTarget.search || ""}`
+    : "/dashboard";
 
   // Auth Hook
   const { isLoginLoading, error, isAuthenticated, login, clearError } = useAuth();
@@ -30,19 +37,17 @@ export default function LoginPage() {
   // Redirect jika sudah login
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/dashboard");
+      navigate(redirectPath, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
-
-  // Clear error ketika user mengetik
-  useEffect(() => {
-    if (error) {
-      clearError();
-    }
-  }, [formData.email, formData.password, error, clearError]);
+  }, [isAuthenticated, navigate, redirectPath]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+
+    // Clear API error when user starts typing
+    if (error) {
+      clearError();
+    }
 
     // Clear field error when user starts typing
     if (errors[field as keyof typeof errors]) {
@@ -76,7 +81,7 @@ export default function LoginPage() {
 
     if (result.success) {
       notifySuccess("Login berhasil", "Selamat datang di Sistem Informasi Keuangan.");
-      navigate("/dashboard");
+      navigate(redirectPath, { replace: true });
     } else {
       notifyError("Login gagal", result.error || "Periksa kembali email dan kata sandi Anda.");
     }
@@ -120,10 +125,6 @@ export default function LoginPage() {
             Silakan masuk menggunakan akun petugas keuangan yang terdaftar.
           </p>
 
-          {error && (
-            <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded text-[13px] text-red-700">{error}</div>
-          )}
-
           <form onSubmit={handleSubmit} className="flex flex-col" noValidate>
             <label htmlFor="email" className="text-[13.5px] text-gray-800 font-medium mt-3.5">
               Email<span className="text-red-600">*</span>
@@ -165,6 +166,15 @@ export default function LoginPage() {
               </button>
             </div>
             {errors.password && <span className="text-xs text-red-600 mt-1">{errors.password}</span>}
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-3 p-2.5 bg-red-50 border border-red-200 rounded text-xs text-red-600 font-medium"
+              >
+                {error}
+              </div>
+            )}
 
             <div className="flex items-center justify-between mt-2.5 text-[12.5px]">
               <label htmlFor="rememberMe" className="flex items-center gap-1.5 cursor-pointer select-none text-gray-600">

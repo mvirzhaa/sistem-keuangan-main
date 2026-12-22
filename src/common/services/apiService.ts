@@ -170,6 +170,7 @@ class ApiService {
       localStorage.removeItem("auth_token");
       localStorage.removeItem("refresh_token");
       localStorage.removeItem("user_data");
+      localStorage.removeItem("auth-storage");
     }
   }
 

@@ -33,8 +33,8 @@ export default function PivotPembayaranPage() {
   // Form State (Default values matching Image 2)
   const [unitKerja, setUnitKerja] = useState("Universitas Ibn Khaldun");
   const [metodePembayaran, setMetodePembayaran] = useState("");
-  const [tglAwal, setTglAwal] = useState("01-10-2026");
-  const [tglAkhir, setTglAkhir] = useState("21-10-2026");
+  const [tglAwal, setTglAwal] = useState("2026-10-01");
+  const [tglAkhir, setTglAkhir] = useState("2026-10-21");
   const [kolomPivot, setKolomPivot] = useState("");
   const [angkatan, setAngkatan] = useState("");
   const [jalurPendaftaran, setJalurPendaftaran] = useState("");

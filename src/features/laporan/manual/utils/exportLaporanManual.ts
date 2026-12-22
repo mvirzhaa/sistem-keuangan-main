@@ -223,11 +223,12 @@ export function exportLaporanManualToExcel(
     gelombang,
     jalur,
     sistemKuliah,
+    useKop,
     data,
   } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     [namaLaporan.toUpperCase()],
     [],
     ["Periode Masuk", periodeMasuk || "Semua"],

@@ -170,6 +170,15 @@ export default function KeuanganPage() {
         const q = searchQuery.toLowerCase().trim();
         if (searchCategory === "Kode Transaksi") {
           return item.kodeTransaksi?.toLowerCase().includes(q);
+        } else if (searchCategory === "Jenis Transaksi") {
+          return item.jenisTransaksi?.toLowerCase().includes(q);
+        } else if (searchCategory === "Periode") {
+          return (
+            item.periode?.toLowerCase().includes(q) ||
+            item.periodeNama?.toLowerCase().includes(q)
+          );
+        } else if (searchCategory === "Tanggal") {
+          return item.tanggal?.toLowerCase().includes(q);
         } else if (
           searchCategory === "ID / NIM" ||
           searchCategory === "NIM" ||
@@ -186,7 +195,9 @@ export default function KeuanganPage() {
             item.idPengguna?.toLowerCase().includes(q) ||
             item.nama?.toLowerCase().includes(q) ||
             item.uraian?.toLowerCase().includes(q) ||
-            item.jenisTransaksi?.toLowerCase().includes(q)
+            item.jenisTransaksi?.toLowerCase().includes(q) ||
+            item.periode?.toLowerCase().includes(q) ||
+            item.tanggal?.toLowerCase().includes(q)
           );
         }
       }
@@ -206,14 +217,16 @@ export default function KeuanganPage() {
   };
 
   // Filter langsung diterapkan saat nilai berubah (tanpa tombol "Simpan Filter")
-  const lastApplied_handleApplyFilter = useRef(JSON.stringify(selectedPeriode));
+  const lastApplied_handleApplyFilter = useRef(
+    JSON.stringify([selectedPeriode, selectedJenisTransaksi]),
+  );
   useEffect(() => {
-    const next = JSON.stringify(selectedPeriode);
+    const next = JSON.stringify([selectedPeriode, selectedJenisTransaksi]);
     if (next === lastApplied_handleApplyFilter.current) return;
     lastApplied_handleApplyFilter.current = next;
     handleApplyFilter();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedPeriode]);
+  }, [selectedPeriode, selectedJenisTransaksi]);
 
   return (
     <>

@@ -57,10 +57,8 @@ export const ROUTES = {
     TAGIHAN: "/tarif/tagihan",
     DETAIL_TARIF_TAGIHAN: "/tarif/tagihan/detail_tarif_tagihan",
     MATA_KULIAH: "/tarif/mata_kuliah",
-    DENDA: "/tarif/denda",
     FORMULIR: "/tarif/formulir",
     UKT: "/tarif/ukt",
-    DETAIL_UKT: "/tarif/ukt/detail",
     DETAIL_TARIF_UKT: "/tarif/ukt/detail_tarif_ukt",
     POTONGAN: "/tarif/potongan",
     DETAIL_PENERIMA_POTONGAN: "/tarif/potongan/detail_penerima_potongan",
@@ -106,7 +104,6 @@ export const ROUTES = {
     ATURAN_AKADEMIK: "/pengaturan/aturan_akademik",
     DETAIL_ATURAN_AKADEMIK:
       "/pengaturan/aturan_akademik/detail_aturan_akademik",
-    ATURAN_SWITCHING_BANK: "/pengaturan/aturan_switching_bank",
     JENIS_TAGIHAN: "/pengaturan/jenis_tagihan",
     PERIODE_PEMBAYARAN: "/pengaturan/periode_pembayaran",
     SETTING_APLIKASI: "/pengaturan/setting_aplikasi",

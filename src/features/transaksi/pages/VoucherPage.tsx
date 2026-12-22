@@ -142,19 +142,20 @@ export default function VoucherPage() {
     });
   }, [dataList, activeSearch, searchCategory, filters]);
 
-  // Handle Inline Save Edit Nominal & Digunakan
+  // Handle Inline Save Edit Nominal (tidak menimpa nilai digunakan)
   const handleEditNominal = async (item: VoucherData, newValue: number) => {
+    const nextDigunakan = Math.min(item.digunakan ?? 0, newValue);
     try {
       await transaksiApi.updatePenerimaVoucher(item.id, {
         nominal: newValue,
-        digunakan: newValue,
+        digunakan: nextDigunakan,
       });
 
       // Update state data lokal
       setDataList((prev) =>
         prev.map((v) =>
           v.id === item.id
-            ? { ...v, nominal: newValue, digunakan: newValue }
+            ? { ...v, nominal: newValue, digunakan: nextDigunakan }
             : v
         )
       );
@@ -166,7 +167,7 @@ export default function VoucherPage() {
       setDataList((prev) =>
         prev.map((v) =>
           v.id === item.id
-            ? { ...v, nominal: newValue, digunakan: newValue }
+            ? { ...v, nominal: newValue, digunakan: nextDigunakan }
             : v
         )
       );

@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { menuList } from "./MenuData";
 import type { MenuItem } from "./MenuData";
+import { filterMenuByRole } from "../../common/helpers/helpers";
+import { useAuth } from "../../features/auth/hooks/useAuth";
 
 function SidebarDropdown({ items, level = 0, openPath, setOpenPath, parentPath = [], onClose }: { items: MenuItem[]; level?: number; openPath: string[]; setOpenPath: (val: string[]) => void; parentPath?: string[]; onClose: () => void }) {
   // Filter items yang akan ditampilkan di sidebar
@@ -45,6 +47,8 @@ function SidebarDropdown({ items, level = 0, openPath, setOpenPath, parentPath =
 function SidebarMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [openPath, setOpenPath] = useState<string[]>([]);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const { activeRole } = useAuth();
+  const filteredMenuList = filterMenuByRole(menuList, activeRole);
 
   // Close sidebar when click outside
   useEffect(() => {
@@ -73,7 +77,7 @@ function SidebarMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
         </button>
       </div>
       <div className="overflow-y-auto flex-grow">
-        <SidebarDropdown items={menuList} openPath={openPath} setOpenPath={setOpenPath} onClose={onClose} />
+        <SidebarDropdown items={filteredMenuList} openPath={openPath} setOpenPath={setOpenPath} onClose={onClose} />
       </div>
     </div>
   );

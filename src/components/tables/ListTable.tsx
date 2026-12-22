@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   IoIosArrowUp,
   IoIosArrowDown,
@@ -27,6 +27,7 @@ interface ListTableProps<T> {
   pageSizeOptions?: number[];
   onRowClick?: (item: T) => void;
   selectable?: boolean;
+  selectedRowKeys?: (string | number)[];
   onSelectionChange?: (selectedItems: T[]) => void;
   showFooter?: boolean;
   footerRow?: React.ReactNode;
@@ -54,6 +55,7 @@ function ListTable<T>({
   pageSizeOptions = [10, 25, 50, 100],
   onRowClick,
   selectable = false,
+  selectedRowKeys,
   onSelectionChange,
   showFooter = true,
   footerRow,
@@ -83,16 +85,34 @@ function ListTable<T>({
   );
   const [selectAll, setSelectAll] = useState(false);
 
+  const onSelectionChangeRef = useRef(onSelectionChange);
+  onSelectionChangeRef.current = onSelectionChange;
+
   // Reset pagination when data changes
   useEffect(() => {
     setCurrentPage(1);
   }, [data.length]);
 
-  // Reset selection when data changes
+  // Sync controlled selectedRowKeys if provided
   useEffect(() => {
-    setSelectedRows(new Set());
+    if (selectedRowKeys !== undefined) {
+      const nextSet = new Set(selectedRowKeys);
+      setSelectedRows(nextSet);
+      setSelectAll(data.length > 0 && nextSet.size >= data.length);
+    }
+  }, [selectedRowKeys, data.length]);
+
+  // Reset selection when data changes (uncontrolled mode)
+  useEffect(() => {
+    if (selectedRowKeys !== undefined) return;
+    setSelectedRows((prev) => {
+      if (prev.size > 0 && onSelectionChangeRef.current) {
+        queueMicrotask(() => onSelectionChangeRef.current?.([]));
+      }
+      return new Set();
+    });
     setSelectAll(false);
-  }, [data]);
+  }, [data, selectedRowKeys]);
 
   // Handle sorting
   const handleSort = (column: string, sortable?: boolean) => {
@@ -140,6 +160,7 @@ function ListTable<T>({
       newSelectedRows.add(rowId);
     }
     setSelectedRows(newSelectedRows);
+    setSelectAll(sortedData.length > 0 && newSelectedRows.size === sortedData.length);
 
     if (onSelectionChange) {
       const selectedItems = sortedData.filter((item) =>
@@ -291,15 +312,16 @@ function ListTable<T>({
                     onClick={onRowClick ? () => onRowClick(item) : undefined}
                   >
                     {selectable && (
-                      <td className="p-2 text-center border border-slate-300">
+                      <td
+                        className="p-2 text-center border border-slate-300"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <input
                           type="checkbox"
                           checked={isSelected}
-                          onChange={(e) => {
-                            e.stopPropagation();
-                            toggleSelect();
-                          }}
-                          className="form-checkbox h-4 w-4"
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={() => toggleSelect()}
+                          className="form-checkbox h-4 w-4 cursor-pointer"
                         />
                       </td>
                     )}

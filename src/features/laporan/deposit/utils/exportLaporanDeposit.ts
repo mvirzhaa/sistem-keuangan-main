@@ -247,11 +247,12 @@ export function exportLaporanDepositToExcel(params: ExportDepositParams): void {
     metodePembayaran,
     channel,
     penerima,
+    useKop,
     data,
   } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     ["LAPORAN DEPOSIT"],
     [],
     ["Tahun Akademik", tahunAkademik],
@@ -499,11 +500,12 @@ export function exportLaporanRekapDepositToExcel(
     channel,
     tglAwal,
     tglAkhir,
+    useKop,
     data,
   } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     ["LAPORAN REKAP DEPOSIT"],
     [],
     ["Tahun Akademik", tahunAkademik],

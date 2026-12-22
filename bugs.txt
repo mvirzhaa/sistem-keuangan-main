@@ -1,0 +1,357 @@
+========================================================================
+DAFTAR BUG ALUR CRUD & NAVIGASI — SISTEM KEUANGAN
+========================================================================
+Catatan:
+Setiap bug sudah diberi nomor (contoh: 1.1, 2.3, 3.2) supaya kamu gampang
+pilih dan balas nomor mana saja yang mau diperbaiki duluan.
+
+
+========================================================================
+BAGIAN 1: DATA TAMBAH / EDIT / HAPUS TIDAK TERSIMPAN ATAU HILANG
+========================================================================
+
+[1.1] Pengaturan > Aturan Akademik
+      File: PengaturanAturanAkademikPage, DetailPengaturanAturanAkademikPage
+      Masalah:
+        - Data masih statis; tambah/edit di halaman Detail langsung hilang
+          saat kembali ke daftar.
+        - Klik Hapus > Ya, Yakin hanya menutup modal tanpa menghapus baris.
+        - Buka Detail aturan Fakultas/Prodi selalu menampilkan unit
+          "Universitas Ibn Khaldun".
+      Solusi:
+        - Buat store/service bersama untuk Aturan Akademik.
+        - Sambungkan Tambah/Edit/Hapus ke store tersebut.
+        - Kirim unitKerja saat buka Detail, dan arahkan kembali ke daftar
+          setelah berhasil tambah data.
+
+[1.2] Pengaturan > Tagihan
+      File: PengaturanTagihanPage, PengaturanTagihanTable
+      Masalah:
+        - Klik "Simpan Pengaturan" hanya menampilkan notifikasi, isi tabel
+          tidak disimpan. Pindah menu membuat semua perubahan reset.
+      Solusi:
+        - Simpan state tabel ke store/memory (atau API) saat tombol Simpan
+          diklik agar perubahan tetap bertahan saat pindah halaman.
+
+[1.3] Pengaturan > Setting Aplikasi
+      File: InformasiKeuanganSection, DanacitaSection, SistemPembayaranSection
+      Masalah:
+        - Setiap toggle digeser langsung tersimpan otomatis sebelum tombol
+          "Simpan Perubahan" ditekan (tombol Simpan hanya formalitas).
+      Solusi:
+        - Simpan perubahan di state lokal dulu, baru simpan ke store/API
+          saat tombol "Simpan Perubahan" diklik.
+
+[1.4] Referensi > Pengaturan Metode Pembayaran (Detail)
+      File: DetailPengaturanMetodePembayaranPage
+      Masalah:
+        - Klik Edit memunculkan tombol Simpan/Batal, tetapi tidak ada satu
+          pun input yang bisa diedit, dan Simpan tidak mengubah daftar utama.
+      Solusi:
+        - Jadikan field editable saat mode Edit dan simpan hasilnya ke store
+          bersama yang dibaca MetodePembayaranEdufinTable.
+
+[1.5] Tarif > Formulir
+      File: TarifFormulirPage, TarifFormulirTable
+      Masalah:
+        - Tabel selalu mulai kosong ([]) dan data yang ditambah hilang saat
+          pindah halaman.
+        - Baris baru tidak menyimpan periode/jalur/gelombang sehingga tidak
+          terfilter.
+      Solusi:
+        - Buat store bersama dengan data awal, simpan nilai filter aktif ke
+          baris baru, dan tambahkan validasi program & nominal.
+
+[1.6] Tarif > Tagihan (Tab Distribusi per Semester)
+      File: DetailTarifTagihanPage, tarifTagihanService
+      Masalah:
+        - Rincian cicilan per semester di tab Distribusi tidak disimpan;
+          saat dibuka ulang tabel selalu kosong.
+      Solusi:
+        - Tambahkan field distribusiSemester pada TarifTagihanItem dan
+          simpan/muat ulang lewat tarifTagihanService.
+
+[1.7] Tarif > Potongan
+      File: TarifPotonganPage, DetailPenerimaPotonganPage
+      Masalah:
+        - Data hanya di state lokal sehingga hilang saat pindah halaman.
+        - Ada halaman DetailPenerimaPotonganPage yang tidak pernah dipakai,
+          dan hasil simpannya diabaikan halaman daftar.
+      Solusi:
+        - Pindahkan data penerima potongan ke store bersama.
+        - Rapikan: pakai inline edit saja (hapus halaman yatim) atau
+          sambungkan tombol Tambah/Detail ke halaman tersebut dengan benar.
+
+[1.8] Operasional > Pembayaran <-> Transaksi > Pembayaran
+      File: operasional/PembayaranPage, mockOperasional, mockTransaksi
+      Masalah:
+        - Klik Tambah di Transaksi > Pembayaran mengarah ke Operasional >
+          Pembayaran, tetapi setelah bayar selesai transaksi baru tidak
+          muncul di daftar Transaksi > Pembayaran.
+      Solusi:
+        - Saat pembayaran berhasil di operasionalApi, tambahkan juga record
+          pembayaran baru ke store transaksi agar langsung tampil di riwayat
+          pembayaran dan bisa dicetak kwitansinya.
+
+[1.9] Operasional > Pembayaran (Tipe Pendaftar)
+      File: operasional/PembayaranPage
+      Masalah:
+        - Jika pilih tipe Pendaftar lalu klik Inquiry, kode langsung
+          mengosongkan tabel dan berhenti (return), sehingga tagihan
+          pendaftar tidak pernah tampil.
+      Solusi:
+        - Hapus blokir if (isPendaftarTarget) return; dan tarik tagihan
+          pendaftar dari operasionalApi.getTagihanPembayaran(idPendaftar).
+
+[1.10] Generate > Tagihan Mahasiswa & Pendaftar
+       File: TagihanMahasiswaPage, TagihanPendaftarPage, mockGenerate
+       Masalah:
+         - Semua angka di tabel tree tampil 0,00 (tidak menjumlahkan dari
+           data detail).
+         - Klik Generate / Batalkan tidak mengubah data angka di tabel.
+         - Di Tagihan Pendaftar belum ada tombol Generate & Batalkan.
+       Solusi:
+         - Hitung ringkasan tree dari data detail, perbarui data saat
+           Generate/Batalkan dijalankan, dan tambahkan modal Generate/Batal
+           di halaman Tagihan Pendaftar.
+
+[1.11] Operasional > Monitoring Tagihan Semester (Cekal)
+       File: MonitoringTagihanSemesterPage, MonitoringTagihanSemesterTable
+       Masalah:
+         - Status Cekal / Batal Cekal hilang saat refresh atau pindah menu.
+         - Setelah Cekal selesai, checkbox tabel tetap terlihat tercentang
+           padahal state pilihan sudah dikosongkan.
+       Solusi:
+         - Simpan status cekal ke store/API dan sambungkan prop selectedIds
+           di MonitoringTagihanSemesterTable agar checkbox ikut ter-reset.
+
+[1.12] Tombol Salin Data, Import Excel, Upload Excel, Sync, Kirim Notif/Email
+       File: TarifTagihan, TarifUkt, TarifFormulir, TarifPotongan,
+             UktMahasiswa, Tagihan, Deposit, Potongan, ChannelPembayaran,
+             PromoEdufin
+       Masalah:
+         - Tombol-tombol ini saat ini masih dummy (hanya log / tampil notif)
+           tanpa benar-benar menyalin atau mengimpor data ke tabel.
+       Solusi:
+         - Implementasikan aksi nyata ke store/API: salin baris ke periode
+           tujuan, baca file Excel dengan library xlsx lalu masukkan ke data,
+           dan sambungkan tombol Sync Channel EduFin.
+
+
+========================================================================
+BAGIAN 2: BUG NAVIGASI, ROUTE & REFRESH HALAMAN DETAIL
+========================================================================
+
+[2.1] Tarif > UKT Terpecah Jadi 2 Halaman Detail
+      File: TarifUktPage, DetailTarifUktPage, DetailUktPage, MenuData.ts
+      Masalah:
+        - Klik Tambah masuk ke /tarif/ukt/detail_tarif_ukt (setelah Simpan
+          balik ke daftar).
+        - Klik Detail masuk ke /tarif/ukt/detail (setelah Simpan tetap di
+          detail, dan tidak terdaftar di MenuData.ts sehingga breadcrumb
+          tidak tampil lengkap).
+      Solusi:
+        - Satukan menjadi 1 halaman detail (mode create, view, edit) dengan
+          1 route dan perilaku setelah Simpan yang seragam.
+
+[2.2] Breadcrumb Patah & Route Duplikat
+      File: MenuData.ts, routeConfig.tsx, routes.ts
+      Masalah:
+        - Beberapa halaman detail (Detail Metode Pembayaran, Detail UKT,
+          Detail Transaksi VA, Detail Potongan & Beasiswa) tidak terdaftar
+          di MenuData.ts sehingga breadcrumb jatuh ke "Beranda".
+        - Ada route yang didaftarkan 2 kali dengan URL berbeda, serta route
+          mati (TARIF.DENDA, ATURAN_SWITCHING_BANK).
+      Solusi:
+        - Daftarkan semua route detail di MenuData.ts (showInNavbar: false)
+          di bawah menu induknya, lalu bersihkan route duplikat/mati.
+
+[2.3] Halaman Detail Monitoring Rusak Saat Browser Di-Refresh (F5)
+      File: DetailMonitoringTarifPage, DetailMonitoringTagihanMahasiswaPage,
+            DetailMonitoringMahasiswaTercekalAturanAkademikPage,
+            DetailMonitoringUktPage
+      Masalah:
+        - Data hanya dikirim lewat location.state tanpa query ?id=. Saat
+          browser di-refresh, data berubah jadi data dummy bawaan yang salah.
+      Solusi:
+        - Selalu sertakan ?id=<id> di URL saat navigasi, dan ambil ulang
+          data berdasarkan id dari API/store bila location.state kosong.
+
+[2.4] [SUDAH DIPERBAIKI] Nama File Salah Kapitalisasi (FIlterData...)
+      Status: Sudah di-rename ke FilterDataTagihanCard.tsx dan
+              FilterDataTarifMataKuliahCard.tsx agar build aman di Linux.
+
+
+========================================================================
+BAGIAN 3: BUG LOGIKA DATA, FORM & FILTER
+========================================================================
+
+[3.1] Transaksi > Detail Tagihan (Menampilkan Pembayaran Palsu)
+      File: DetailTagihanPage
+      Masalah:
+        - Tagihan yang belum dibayar (bayar: 0) malah menampilkan 1 baris
+          pembayaran palsu (PAY/20261/0003360).
+        - Box ringkasan memakai "bayar || nominal", sehingga tagihan yang
+          bayar = 0 tampil seolah-olah sudah dibayar penuh.
+        - Hitungan sisa tagihan belum memasukkan denda.
+      Solusi:
+        - Tampilkan tabel riwayat pembayaran kosong jika memang belum ada.
+        - Ganti "tagihan.bayar || tagihan.nominal" menjadi "tagihan.bayar ?? 0".
+        - Hitung sisa tagihan = nominal + denda - potongan - bayar.
+
+[3.2] Transaksi > Detail Deposit (Kode Periode Salah Saat Tambah)
+      File: DetailDepositPage
+      Masalah:
+        - Saat Tambah Deposit, kode periode disimpan "2026Ganjil" bukan
+          "20261" (padahal saat Edit sudah benar "20261"), sehingga filter
+          periode tidak cocok.
+      Solusi:
+        - Pakai helper konversi periode yang sama (Ganjil -> 1, Genap -> 2)
+          untuk mode Tambah maupun Edit.
+
+[3.3] Transaksi > Virtual Account (Status AKTIF Tampil "JATUH TEMPO")
+      File: VirtualAccountTable, DetailDataTransaksiVAPage
+      Masalah:
+        - Semua VA berstatus AKTIF justru tampil badge "JATUH TEMPO".
+        - Di halaman Detail, meski VA sudah BATAL, tombol Check dan Batal
+          masih muncul dan bisa diklik.
+        - Total Denda & Potongan di footer masih hardcoded "0".
+      Solusi:
+        - Pisahkan badge AKTIF (hijau/biru) dari JATUH TEMPO (abu/merah).
+        - Sembunyikan tombol Check & Batal jika status bukan AKTIF.
+        - Hitung total Denda & Potongan dari jumlah baris tabel.
+
+[3.4] Transaksi > Voucher (Edit Nominal Merusak Nilai "Digunakan")
+      File: VoucherPage
+      Masalah:
+        - Mengubah nominal voucher ikut menimpa field "digunakan = nominal".
+          Akibatnya voucher yang belum dipakai langsung dianggap 100% habis.
+      Solusi:
+        - Saat edit nominal, hanya ubah field "nominal" (jangan menimpa
+          "digunakan", cukup jaga agar digunakan <= nominal).
+
+[3.5] Referensi > Potongan Persentase Rusak Saat Edit
+      File: DetailPotonganPage
+      Masalah:
+        - Potongan berbentuk persen (misal 25%) kehilangan nilainya saat
+          dibuka di mode Edit dan gagal validasi ketika disimpan.
+      Solusi:
+        - Baca dan simpan field persentase saat metodePotongan === "Persentase".
+
+[3.6] Filter & Pencarian Tidak Jalan / Tidak Cocok Dengan Data
+      Daftar halaman yang bermasalah:
+        a) Transaksi > Keuangan:
+           Ganti dropdown Jenis Transaksi tidak memicu filter kecuali
+           Periode juga ikut diganti.
+        b) Referensi > Rekanan:
+           Kotak cari belum terhubung ke tabel, dan pilihannya berisi "NIM"
+           (padahal Rekanan tidak punya kolom NIM).
+        c) Referensi > Aturan Voucher:
+           Ganti dropdown Voucher di atas tidak mengubah isi tabel.
+        d) Transaksi > Detail Pembayaran:
+           Kotak cari otomatis terisi "NIM - NAMA", sehingga langsung klik
+           Inquiry selalu gagal "Data pembayaran tidak ditemukan".
+        e) 4 Halaman Laporan Pembayaran (Distribusi* & PivotPembayaran):
+           Tanggal awal diisi format "01-10-2026" bukan "2026-10-01",
+           sehingga input tanggal di browser tampil kosong.
+        f) 9 Fungsi Export Excel di Laporan:
+           Uncheck "Gunakan KOP" diabaikan (KOP tetap ikut ter-export).
+      Solusi:
+        - Perbaiki dependency filter & mapping opsi di masing-masing halaman,
+          ubah tanggal awal <input type="date"> ke YYYY-MM-DD, dan cek flag
+          useKop di semua export Excel.
+
+[3.7] Komponen Tabel Global (ListTable & ComplexTable)
+      File: ListTable.tsx, ComplexTable.tsx
+      Masalah:
+        - Di ListTable, klik checkbox baris ikut memicu klik baris (onRowClick),
+          dan saat data berubah pilihan di parent tidak ikut di-reset.
+        - Di ComplexTable, checkbox "pilih semua" di header belum berfungsi.
+      Solusi:
+        - Pindahkan e.stopPropagation() ke onClick checkbox, panggil
+          onSelectionChange([]) saat data berubah, dan sambungkan handler
+          select-all di ComplexTable.
+
+
+========================================================================
+BAGIAN 4: BUG LOGIN, AUTH & HAK AKSES (ROLE)
+========================================================================
+
+[4.1] LoginPage (Pesan Error Langsung Hilang)
+      File: LoginPage.tsx
+      Masalah:
+        - Saat login gagal, pesan error langsung terhapus otomatis dalam
+          1 frame karena useEffect memasukkan "error" di dependency lalu
+          memanggil clearError().
+        - Setelah login selalu diarahkan ke /dashboard, mengabaikan halaman
+          tujuan sebelumnya (location.state.from).
+      Solusi:
+        - Hapus "error" dari useEffect (cukup panggil clearError() saat user
+          mulai mengetik di handleInputChange), dan arahkan ke state.from
+          jika tersedia.
+
+[4.2] Proteksi Route & Role (ProtectedRoute & Sidebar Mobile)
+      File: routeConfig.tsx, SidebarMenu.tsx
+      Masalah:
+        - Dari 80+ halaman, hanya /dashboard yang dibungkus ProtectedRoute;
+          halaman lain bisa dibuka langsung tanpa login.
+        - /dashboard memaksa requiredRole="SUPER_ADMIN" padahal 8 role lain
+          diizinkan di MenuData.ts -> user non-Super Admin terkena redirect
+          loop /dashboard <-> /unauthorized.
+        - Di tampilan HP (SidebarMenu), menu tidak disaring berdasarkan role.
+      Solusi:
+        - Bungkus semua halaman internal dengan ProtectedRoute.
+        - Samakan allowedRoles /dashboard dengan 8 role di MenuData.ts.
+        - Pakai filterMenuByRole di SidebarMenu.tsx.
+
+[4.3] Token Expired 401 Tidak Membersihkan Auth Zustand
+      File: apiService.ts, authStore.ts
+      Masalah:
+        - Saat server membalas 401, apiService.logout() menghapus token
+          tetapi lupa menghapus "auth-storage" milik Zustand, sehingga user
+          bisa terpental bolak-balik antara /login dan /dashboard.
+      Solusi:
+        - Hapus juga localStorage.removeItem("auth-storage") (atau reset
+          authStore) saat logout / 401.
+
+[4.4] Foto Profil Tidak Sinkron Dengan Navbar
+      File: ProfilePage.tsx, Navbar.tsx, NavbarProfileModal.tsx
+      Masalah:
+        - Foto profil yang diunggah disimpan ke localStorage, tetapi avatar
+          di Navbar dan modal profil tidak pernah membacanya.
+      Solusi:
+        - Baca foto profil dari localStorage / authStore di Navbar dan
+          NavbarProfileModal, serta perbarui otomatis saat foto diganti/dihapus.
+
+
+Jawabannya:
+
+1.1 kenapa masih statis karna belum ada api nya jadi sengaja, saat klik hapus dan ya harusnya udah bisa ngehapus data sih walaupun ketika di reload ada lagi nanti/pindah halaman, untuk menampilkan unit kayaknya nanti dulu deh aku juga kurang paham yang ikut
+1.2 nanti kalo ada api nya harusnya udah bisa sih jadi seperti itu dulu ya
+1.3 biarin aja dulu gitu
+1.4 nah itu biarin dulu karna aku ini jatoh nya coding clone web makanya seperti itu dulu
+1.5 nah ini biarin dulu karna nanti ada api nya karna misal tambah data udah bisa dulu walaupun kalo nanti direfresh ilang
+1.6 ini juga nanti pake api nya 
+1.7 ini juga sama nanti soalnya pake api
+1.8 ini juga sama nanti pake api nya soalnya memang gabakl ke record riwayatnya sih
+1.9 ini memang sengaja soalnya nanti ada halaman buat tipe pendaftar kan
+1.10 ini biarin dulu aku belum paham
+1.11 ini juga nanti pake api nya
+1.12 ini juga sama nanti pake api nya
+
+2.1 ya ini boleh diperbaiki
+2.2 ini jangan diapa apakan dulu tari route mati nya hapus
+2.3 ini juga biarin dulu soalnya nanti ada api nya
+
+3.1 ini biarin dulu aku belum paham juga
+3.2 ini nanti udah bener emang gitu aku juga belum paham sih
+3.3 ini biarin aja dulu aku juga belum paham
+3.4 emang gitu ya? harusnya ngikut gasih yang benar gimana nih
+3.5 harusnya - aja gasih biasany gadisebutin persenya jadi cuma formalitas
+3.6 ya karna ini butuh api gasih makanya belum berfungsi
+3.7 ini aku gapaham maksudnya apa jelasin lagi
+
+4.1 ini gausah karna nanti pake sso jadi halaman login cuma formalitas cuku tambahin kalo username sama passwordnya salah muncul error aja dibawahnya karna itu belum ada
+4.2 ya ini tolong perbaiki ya
+4.3 ya ini tolong perbaiki ya
+4.4 foto profilnya gapapa kan emang gitu ya harusnya karna itu nanti pake foto profil sso juga kan atau gimana

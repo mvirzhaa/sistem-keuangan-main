@@ -243,11 +243,12 @@ export function exportLaporanPenerimaUktToExcel(
     jalurPendaftaran,
     gelombang,
     penerima,
+    useKop,
     data,
   } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     ["LAPORAN PENERIMA UKT"],
     [],
     ["Tahun Akademik", tahunAkademik],
@@ -477,11 +478,12 @@ export function exportLaporanTarifUktToExcel(
     sistemKuliah,
     jalurPendaftaran,
     gelombang,
+    useKop,
     data,
   } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     ["LAPORAN TARIF UKT"],
     [],
     ["Tahun Akademik", tahunAkademik],
@@ -711,11 +713,12 @@ export function exportLaporanTarifTagihanToExcel(
     jalurPendaftaran,
     gelombang,
     jenisTagihan,
+    useKop,
     data,
   } = params;
 
   const rows: (string | number)[][] = [
-    ["UNIVERSITAS IBN KHALDUN BOGOR"],
+    ...(useKop ? [["UNIVERSITAS IBN KHALDUN BOGOR"]] : []),
     ["LAPORAN TARIF TAGIHAN"],
     [],
     ["Tahun Akademik", tahunAkademik],

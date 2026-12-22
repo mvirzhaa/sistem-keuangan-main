@@ -23,11 +23,15 @@ interface Rekanan {
 interface RekananTableProps {
   showAddForm?: boolean;
   onAddClose?: () => void;
+  searchCategory?: string;
+  searchQuery?: string;
 }
 
 const RekananTable: React.FC<RekananTableProps> = ({
   showAddForm = false,
   onAddClose,
+  searchCategory = "-- Semua --",
+  searchQuery = "",
 }) => {
   // Sample data
   const [rekananData, setRekananData] = useState<Rekanan[]>([
@@ -258,7 +262,31 @@ const RekananTable: React.FC<RekananTableProps> = ({
 
   // Prepare data for ListTable
   const tableData = React.useMemo(() => {
-    if (!showAddForm) return rekananData;
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = !q
+      ? rekananData
+      : rekananData.filter((item) => {
+          if (searchCategory === "Nama") {
+            return item.nama.toLowerCase().includes(q);
+          }
+          if (searchCategory === "Kota") {
+            return item.kota.toLowerCase().includes(q);
+          }
+          if (searchCategory === "Telepon") {
+            return item.telepon.toLowerCase().includes(q);
+          }
+          if (searchCategory === "Alamat Email") {
+            return item.alamatEmail.toLowerCase().includes(q);
+          }
+          return (
+            item.nama.toLowerCase().includes(q) ||
+            item.kota.toLowerCase().includes(q) ||
+            item.telepon.toLowerCase().includes(q) ||
+            item.alamatEmail.toLowerCase().includes(q)
+          );
+        });
+
+    if (!showAddForm) return filtered;
 
     // Add a virtual "form" row at the top
     return [
@@ -271,9 +299,9 @@ const RekananTable: React.FC<RekananTableProps> = ({
         alamatEmail: "",
         isAddForm: true,
       } as Rekanan,
-      ...rekananData,
+      ...filtered,
     ];
-  }, [rekananData, showAddForm]);
+  }, [rekananData, showAddForm, searchCategory, searchQuery]);
 
   // Define columns for ListTable
   const columns: Column<Rekanan>[] = [

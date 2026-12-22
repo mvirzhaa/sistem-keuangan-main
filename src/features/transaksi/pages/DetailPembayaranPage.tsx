@@ -78,13 +78,21 @@ export default function DetailPembayaranPage() {
   // Handle tombol Inquiry / Search
   const handleInquiry = () => {
     if (!searchInput.trim()) return;
-    const query = searchInput.trim().toLowerCase();
-    const found = pembayaranList.find(
-      (p) =>
-        p.nim?.toLowerCase().includes(query) ||
-        p.nama?.toLowerCase().includes(query) ||
-        p.kodePembayaran?.toLowerCase().includes(query)
-    );
+    const raw = searchInput.trim().toLowerCase();
+    const firstPart = raw.split(" - ")[0].trim();
+    const found = pembayaranList.find((p) => {
+      const nim = (p.nim || "").toLowerCase();
+      const nama = (p.nama || "").toLowerCase();
+      const kode = (p.kodePembayaran || "").toLowerCase();
+      const combined = `${nim} - ${nama}`;
+      return (
+        combined.includes(raw) ||
+        nim.includes(raw) ||
+        nama.includes(raw) ||
+        kode.includes(raw) ||
+        (firstPart !== "" && nim === firstPart)
+      );
+    });
 
     if (found) {
       setPembayaran(found);

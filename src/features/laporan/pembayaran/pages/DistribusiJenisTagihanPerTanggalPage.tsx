@@ -31,8 +31,8 @@ export default function DistribusiJenisTagihanPerTanggalPage() {
   // Form State (Default values matching Image 3)
   const [unitKerja, setUnitKerja] = useState("Universitas Ibn Khaldun");
   const [metodePembayaran, setMetodePembayaran] = useState("");
-  const [tglAwal, setTglAwal] = useState("01-10-2026");
-  const [tglAkhir, setTglAkhir] = useState("21-10-2026");
+  const [tglAwal, setTglAwal] = useState("2026-10-01");
+  const [tglAkhir, setTglAkhir] = useState("2026-10-21");
   const [angkatan, setAngkatan] = useState("");
   const [jalurPendaftaran, setJalurPendaftaran] = useState("");
   const [gelombang, setGelombang] = useState("");
